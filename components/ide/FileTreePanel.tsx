@@ -12,6 +12,8 @@ const projectFiles = [
   { name: "physicshub-contrib.md", href: "/projects" as const },
 ];
 
+const certificateFiles = [{ name: "CSIRT-BMKG.pdf", href: "/CSIRT-BMKG.pdf" }];
+
 export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void }) {
   const t = useTranslations("ide.tree");
   const pathname = usePathname();
@@ -34,6 +36,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
 
   const projectsVisible = projectFiles.filter((f) => match(f.name));
   const showProjectsDir = match("projects/") || projectsVisible.length > 0;
+  const certificatesVisible = certificateFiles.filter((f) => match(f.name));
+  const showCertificatesDir = match("certificates/") || certificatesVisible.length > 0;
   const showBlog = match("blog/") || match("index");
   const showAbout = match("about.md");
   const showExp = match("experience.json");
@@ -42,6 +46,7 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
   const showResume = match("resume.pdf");
   const empty =
     !showProjectsDir &&
+    !showCertificatesDir &&
     !showBlog &&
     !showAbout &&
     !showExp &&
@@ -77,7 +82,9 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
           </span>
         </div>
         <button
-          onClick={() => setCollapsed(new Set(collapsed.size > 0 ? [] : ["projects", "blog"]))}
+          onClick={() =>
+            setCollapsed(new Set(collapsed.size > 0 ? [] : ["projects", "certificates", "blog"]))
+          }
           aria-label={collapsed.size > 0 ? t("expandAll") : t("collapseAll")}
           title={collapsed.size > 0 ? t("expandAll") : t("collapseAll")}
           className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-6 lg:h-6 flex items-center justify-center text-outline hover:text-on-surface transition-colors"
@@ -129,6 +136,26 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
                   <FileIcon filename={f.name} />
                   <span>{f.name}</span>
                 </Link>
+              ))}
+          </>
+        )}
+
+        {showCertificatesDir && (
+          <>
+            {dirBtn("certificates", t("certificates"), !collapsed.has("certificates"))}
+            {!collapsed.has("certificates") &&
+              certificatesVisible.map((f) => (
+                <a
+                  key={f.name}
+                  href={f.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={onNavigate}
+                  className={leaf}
+                >
+                  <FileIcon filename={f.name} />
+                  <span>{f.name}</span>
+                </a>
               ))}
           </>
         )}

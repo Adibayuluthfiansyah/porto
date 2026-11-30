@@ -122,13 +122,17 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
                 close
               </span>
             </button>
-            <Suspense fallback={null}>
-              <ExplorerSidebar onNavigate={() => setDrawer(false)} />
-            </Suspense>
+            <div className="shrink-0">
+              <Suspense fallback={null}>
+                <ExplorerSidebar onNavigate={() => setDrawer(false)} />
+              </Suspense>
+            </div>
             <div className="mx-space-md h-px bg-outline-variant/40" aria-hidden="true" />
-            <Suspense fallback={null}>
-              <FileTreePanel onNavigate={() => setDrawer(false)} />
-            </Suspense>
+            <div className="shrink-0">
+              <Suspense fallback={null}>
+                <FileTreePanel onNavigate={() => setDrawer(false)} />
+              </Suspense>
+            </div>
           </div>
         </div>
       )}

@@ -28,6 +28,21 @@
     "nextImage": "Next image",
     "goToImage": "Go to image {number}",
     "imageAlt": "{title} - image {number}",
+    "certificates": {
+      "label": "Certificates",
+      "heading": "Certificates.",
+      "viewCredential": "View certificate",
+      "items": [
+        {
+          "id": "csirt-bmkg",
+          "title": "BMKG Certificate of Appreciation",
+          "description": "Recognized for coordinating vulnerability findings and reporting them ethically to BMKG.",
+          "url": "/CSIRT-BMKG.pdf",
+          "image": "/csirt-bmkg.webp",
+          "imageAlt": "Certificate of Appreciation from BMKG awarded to Adibayu Luthfiansyah Setyawan"
+        }
+      ]
+    },
     "noImage": "Preview unavailable",
     "items": [
       {
@@ -105,8 +120,8 @@
       "dashboardLabel": "Dashboard",
       "skipToContent": "Skip to content",
       "languageLabel": "Language",
-      "switchToEnglish": "Switch to English",
-      "switchToIndonesian": "Switch to Indonesian",
+      "switchToEnglish": "Switch to English (EN)",
+      "switchToIndonesian": "Switch to Indonesian (ID)",
       "avatarAlt": "Portrait of Adibayu Luthfiansyah"
     },
     "tree": {
@@ -117,6 +132,7 @@
       "collapseAll": "Collapse all",
       "expandAll": "Expand all",
       "projects": "projects/",
+      "certificates": "certificates/",
       "blog": "blog/",
       "blogIndex": "index -> writing",
       "about": "about.md",

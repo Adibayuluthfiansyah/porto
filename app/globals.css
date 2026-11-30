@@ -256,18 +256,18 @@ body {
   --color-on-background: #e2e1f1;
   --color-surface-variant: #333440;
 
-  --font-headline-xl: "JetBrains Mono", ui-monospace, monospace;
-  --font-headline-xl-mobile: "JetBrains Mono", ui-monospace, monospace;
-  --font-headline-lg: "JetBrains Mono", ui-monospace, monospace;
-  --font-headline-lg-mobile: "JetBrains Mono", ui-monospace, monospace;
-  --font-headline-md: "JetBrains Mono", ui-monospace, monospace;
-  --font-body-lg: "JetBrains Mono", ui-monospace, monospace;
-  --font-body-md: "JetBrains Mono", ui-monospace, monospace;
-  --font-body-sm: "JetBrains Mono", ui-monospace, monospace;
-  --font-label-lg: "JetBrains Mono", ui-monospace, monospace;
-  --font-label-md: "JetBrains Mono", ui-monospace, monospace;
-  --font-label-sm: "JetBrains Mono", ui-monospace, monospace;
-  --font-code-inline: "JetBrains Mono", ui-monospace, monospace;
+  --font-headline-xl: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-headline-xl-mobile: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-headline-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-headline-lg-mobile: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-headline-md: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-body-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-body-md: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-body-sm: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-label-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-label-md: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-label-sm: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-code-inline: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   --text-headline-xl: 36px;
   --text-headline-xl--line-height: 44px;

@@ -28,6 +28,9 @@ export async function generateMetadata({
       "Web Development Portfolio",
       "Midtrans Integration",
       "Prisma ORM",
+      "Certificates",
+      "BMKG",
+      "Vulnerability Disclosure",
     ],
   });
 }
