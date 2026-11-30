@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "../globals.css";
 import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
@@ -8,9 +8,13 @@ import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { notFound } from "next/navigation";
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+/* Self-hosted so builds never depend on a Google Fonts fetch.
+   next/font/google intermittently fails on Turbopack when Google returns
+   extensionless /l/font?kit=... URLs (vercel/next.js#99114). */
+const jetbrainsMono = localFont({
+  src: "../fonts/JetBrainsMono-latin.woff2",
+  weight: "400 700",
+  style: "normal",
   variable: "--font-jetbrains-mono",
   display: "swap",
   preload: true,
@@ -127,7 +131,7 @@ export default async function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=account_tree,alternate_email,arrow_back,arrow_forward,arrow_outward,bolt,chevron_left,chevron_right,close,code,data_object,database,deployed_code,description,draft,error,expand_more,folder,folder_open,fork_right,markdown,menu,menu_book,person_search,picture_as_pdf,schedule,search,terminal,unfold_less,unfold_more,workspace_premium&display=swap"
         />
         {gaId && (
           <>
@@ -145,10 +149,8 @@ export default async function RootLayout({
             </Script>
           </>
         )}
-        <Script
-          id="json-ld"
+        <script
           type="application/ld+json"
-          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",

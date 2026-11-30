@@ -28,6 +28,21 @@
     "nextImage": "Gambar berikutnya",
     "goToImage": "Ke gambar {number}",
     "imageAlt": "{title} - gambar {number}",
+    "certificates": {
+      "label": "Sertifikat",
+      "heading": "Sertifikat.",
+      "viewCredential": "Lihat sertifikat",
+      "items": [
+        {
+          "id": "csirt-bmkg",
+          "title": "Sertifikat Apresiasi BMKG",
+          "description": "Diberikan atas koordinasi temuan kerentanan dan pelaporan secara etis kepada BMKG.",
+          "url": "/CSIRT-BMKG.pdf",
+          "image": "/csirt-bmkg.webp",
+          "imageAlt": "Sertifikat Apresiasi dari BMKG untuk Adibayu Luthfiansyah Setyawan"
+        }
+      ]
+    },
     "noImage": "Pratinjau tidak tersedia",
     "items": [
       {
@@ -105,8 +120,8 @@
       "dashboardLabel": "Dasbor",
       "skipToContent": "Langsung ke konten",
       "languageLabel": "Bahasa",
-      "switchToEnglish": "Ganti ke Inggris",
-      "switchToIndonesian": "Ganti ke Indonesia",
+      "switchToEnglish": "Ganti ke Inggris (EN)",
+      "switchToIndonesian": "Ganti ke Indonesia (ID)",
       "avatarAlt": "Potret Adibayu Luthfiansyah"
     },
     "tree": {
@@ -117,6 +132,7 @@
       "collapseAll": "Ciutkan semua",
       "expandAll": "Bentangkan semua",
       "projects": "projects/",
+      "certificates": "certificates/",
       "blog": "blog/",
       "blogIndex": "index -> tulisan",
       "about": "about.md",

@@ -48,13 +48,13 @@ export default function BufferlineHeader({
               key={tab.id}
               href={tab.href}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center h-full px-space-md font-code-inline text-code-inline whitespace-nowrap transition-colors min-h-[44px] lg:min-h-0 ${
+              className={`flex items-center h-full px-space-sm md:px-space-md font-code-inline text-code-inline whitespace-nowrap transition-colors min-h-[44px] lg:min-h-0 ${
                 isActive
                   ? "bg-surface-container-low text-secondary"
                   : "text-outline hover:text-on-surface"
               }`}
             >
-              <span className={`font-label-md text-label-md mr-space-xs ${isActive ? "text-primary-container" : "text-outline"}`}>
+              <span className={`hidden sm:inline font-label-md text-label-md mr-space-xs ${isActive ? "text-primary-container" : "text-outline"}`}>
                 {tab.n}
               </span>
               <span>{tab.label}</span>
