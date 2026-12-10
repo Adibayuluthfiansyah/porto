@@ -1,87 +1,90 @@
 "use client";
 
-import Image from "next/image";
 import { Link, usePathname } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 
+export const TMUX_WINDOWS = [
+  { index: 0, key: "1", name: "home", href: "/" as const },
+  { index: 1, key: "2", name: "about", href: "/about" as const },
+  { index: 2, key: "3", name: "projects", href: "/projects" as const },
+  { index: 3, key: "4", name: "blog", href: "/blog" as const },
+  { index: 4, key: "5", name: "resume", href: "/resume" as const },
+  { index: 5, key: "6", name: "contact", href: "/contact" as const },
+];
+
 export default function BufferlineHeader({
-  onMenu,
-  menuBtnRef,
-  menuExpanded,
-  menuControls,
+  onOpenCommand,
+  cmdBtnRef,
 }: {
-  onMenu: () => void;
-  menuBtnRef?: React.Ref<HTMLButtonElement>;
-  menuExpanded?: boolean;
-  menuControls?: string;
+  onOpenCommand: () => void;
+  cmdBtnRef?: React.Ref<HTMLButtonElement>;
 }) {
-  const t = useTranslations("ide.tabs");
   const th = useTranslations("ide.header");
   const pathname = usePathname();
 
-  const tabs = [
-    { id: "about", n: "[1]", label: t("about"), href: "/about" as const },
-    { id: "projects", n: "[2]", label: t("projects"), href: "/projects" as const },
-    { id: "home", n: "[3]", label: t("home"), href: "/" as const },
-  ];
-  const active = tabs.find((tab) => tab.href === pathname)?.id ?? "";
-
   return (
-    <header className="fixed top-0 left-0 lg:left-[34rem] right-0 h-11 bg-surface-container-lowest z-30 flex items-center justify-between">
-      <div className="flex items-center h-full overflow-x-auto">
-        <button
-          ref={menuBtnRef}
-          onClick={onMenu}
-          aria-label={th("openMenu")}
-          aria-expanded={menuExpanded}
-          aria-controls={menuControls}
-          className="lg:hidden shrink-0 w-11 h-11 flex items-center justify-center text-outline hover:text-on-surface"
+    <header className="fixed inset-x-0 top-0 z-30 h-(--tmux-topbar) border-b border-border/70 bg-background/90 font-mono text-xs backdrop-blur-sm">
+      <div className="mx-auto flex h-full w-full max-w-[80rem] items-center justify-between gap-2 px-3 sm:px-6">
+        {/* Left: Calm terminal session identity */}
+        <Link
+          href="/"
+          className="hidden shrink-0 items-center gap-2 py-1 text-on-surface transition-colors hover:text-primary md:flex"
         >
-          <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
-            menu
-          </span>
-        </button>
-        {tabs.map((tab) => {
-          const isActive = active === tab.id;
-          return (
-            <Link
-              key={tab.id}
-              href={tab.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex items-center h-full px-space-sm md:px-space-md font-code-inline text-code-inline whitespace-nowrap transition-colors min-h-[44px] lg:min-h-0 ${
-                isActive
-                  ? "bg-surface-container-low text-secondary"
-                  : "text-outline hover:text-on-surface"
-              }`}
-            >
-              <span className={`hidden sm:inline font-label-md text-label-md mr-space-xs ${isActive ? "text-primary-container" : "text-outline"}`}>
-                {tab.n}
-              </span>
-              <span>{tab.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-      <div className="hidden md:flex items-center gap-space-md px-space-md font-code-inline text-code-inline shrink-0">
-        <span className="flex items-center gap-space-xs text-outline">
-          <span aria-hidden="true" className="material-symbols-outlined text-[15px]">
-            folder
-          </span>
-          <span>{th("path")}</span>
-        </span>
-        <span className="flex items-center gap-space-xs text-outline">
-          <span aria-hidden="true" className="material-symbols-outlined text-[15px]">
-            fork_right
-          </span>
-          <span>{th("branch")}</span>
-        </span>
-        <Image
-          src="/hero.webp"
-          alt={th("avatarAlt")}
-          width={28}
-          height={28}
-          className="w-7 h-7 object-cover grayscale"
-        />
+          <span aria-hidden="true" className="size-1.5 bg-primary" />
+          <span className="font-semibold tracking-tight">adibayu</span>
+          <span aria-hidden="true" className="text-outline/70">~/</span>
+        </Link>
+
+        {/* Center: Clean borderless Tmux window strip */}
+        <nav
+          aria-label={th("menuLabel")}
+          className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:justify-center"
+        >
+          {TMUX_WINDOWS.map((win) => {
+            const isActive =
+              win.href === "/"
+                ? pathname === "/"
+                : pathname === win.href || pathname.startsWith(`${win.href}/`);
+            return (
+              <Link
+                key={win.href}
+                href={win.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative flex min-h-11 shrink-0 items-center px-2.5 whitespace-nowrap transition-colors focus-visible:-outline-offset-4 sm:min-h-8 sm:px-3 ${
+                  isActive
+                    ? "bg-surface-container-high/90 font-medium text-primary"
+                    : "text-on-surface-variant hover:bg-surface-container/80 hover:text-on-surface"
+                }`}
+              >
+                <span className={isActive ? "text-primary/80" : "text-outline/70"}>
+                  {win.index}:
+                </span>
+                <span>{win.name}</span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right: Sleek command keycap trigger */}
+        <div className="flex shrink-0 items-center">
+          <button
+            ref={cmdBtnRef}
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="Open command palette"
+            title="Command palette ( : or / )"
+            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 border border-border/80 bg-surface-container px-2.5 text-[11px] text-on-surface-variant transition-colors hover:border-primary/60 hover:text-on-surface sm:min-h-7 sm:min-w-0"
+          >
+            <span className="font-semibold text-primary">:</span>
+            <span className="hidden sm:inline">cmd</span>
+          </button>
+        </div>
       </div>
     </header>
   );

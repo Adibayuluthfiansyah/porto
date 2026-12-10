@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export function useVimKeys(handler: (key: string) => void, enabled = true) {
+export function useVimKeys(handler: (key: string) => boolean) {
   const ref = useRef(handler);
 
   useEffect(() => {
@@ -10,14 +10,16 @@ export function useVimKeys(handler: (key: string) => void, enabled = true) {
   });
 
   useEffect(() => {
-    if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      ref.current(e.key.toLowerCase());
+      if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest('input, textarea, [aria-modal="true"]'))
+      ) return;
+      if (ref.current(e.key.toLowerCase())) e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [enabled]);
+  }, []);
 }

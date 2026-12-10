@@ -1,5 +1,3 @@
-"use client";
-
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
@@ -7,7 +5,7 @@ import { Link } from "@/i18n/routing";
 interface BlogPost {
   slug: string;
   title: string;
-  date: string;
+  date?: string;
   description: string;
   image: string;
 }
@@ -20,30 +18,37 @@ export default function BlogGrid({ posts }: BlogGridProps) {
   const t = useTranslations("blog");
 
   return (
-    <section className="px-space-md md:px-space-xl py-space-md md:py-space-lg">
-      <div className="max-w-5xl mx-auto flex flex-col gap-space-lg">
-        <div>
-          <p className="font-label-lg text-label-lg text-primary tracking-wider uppercase mb-space-xs">
-            ~/blog/
-          </p>
-          <h1 className="font-headline-lg text-headline-lg md:text-headline-xl text-on-surface font-bold">
-            {t("heading")}
-          </h1>
-        </div>
+    <section className="workspace-page">
+      <div className="flex flex-col gap-6">
+        <header>
+          <p className="workspace-kicker mb-2">~ $ ls -la ~/blog</p>
+          <h1 className="workspace-heading">{t("heading")}</h1>
+        </header>
 
         {posts.length === 0 ? (
-          <p role="status" className="font-body-md text-body-md text-outline">
+          <p role="status" className="tui-pane p-5 font-mono text-sm text-outline">
             {t("empty")}
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
-            {posts.map((post) => (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {posts.map((post, idx) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                className="group flex flex-col bg-surface-container-lowest border border-outline-variant/40 hover:border-outline transition-colors overflow-hidden"
+                className="tui-pane group flex min-w-0 flex-col transition-colors hover:border-primary"
               >
-                <div className="relative w-full aspect-[16/10] overflow-hidden bg-surface border-b border-outline-variant/40">
+                <div className="tui-pane-header">
+                  <span className="truncate">
+                    <span className="tui-pane-index">[{String(idx + 1).padStart(2, "0")}]</span>{" "}
+                    <span className="text-on-surface-variant">{post.slug}.mdx</span>
+                  </span>
+                  {post.date && (
+                    <time dateTime={post.date} className="shrink-0 tabular-nums text-outline">
+                      {post.date}
+                    </time>
+                  )}
+                </div>
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface">
                   <Image
                     src={post.image}
                     alt={post.title}
@@ -52,21 +57,16 @@ export default function BlogGrid({ posts }: BlogGridProps) {
                     className="object-cover"
                   />
                 </div>
-                <div className="p-space-md flex flex-col flex-grow">
-                  <span className="inline-block w-fit px-space-xs py-0.5 mb-space-sm font-label-md text-label-md border border-outline-variant/40 text-on-surface-variant">
-                    {post.date}
-                  </span>
-                  <h3 className="font-headline-md text-headline-md text-on-surface font-semibold mb-space-xs group-hover:text-secondary transition-colors">
+                <div className="flex grow flex-col p-4 sm:p-5">
+                  <h2 className="mb-2 font-mono text-lg leading-snug font-semibold text-on-surface transition-colors group-hover:text-primary">
                     {post.title}
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed flex-grow mb-space-sm">
+                  </h2>
+                  <p className="mb-4 grow font-sans text-sm leading-6 text-on-surface-variant sm:text-base">
                     {post.description}
                   </p>
-                  <span className="inline-flex items-center gap-space-xs pt-space-sm border-t border-outline-variant/40 font-label-lg text-label-lg text-primary">
-                    {t("readMore")}
-                    <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
-                      arrow_forward
-                    </span>
+                  <span className="flex items-center justify-between border-t border-border/80 pt-3 font-mono text-xs text-primary">
+                    <span>{t("readMore")}</span>
+                    <span aria-hidden="true">-&gt;</span>
                   </span>
                 </div>
               </Link>

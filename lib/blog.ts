@@ -11,3 +11,12 @@ export function getBlogPostPath(slug: string) {
   if (relative.startsWith("..") || path.isAbsolute(relative)) return null;
   return filePath;
 }
+
+export function getBlogDate(value: unknown): string | undefined {
+  if (value instanceof Date && Number.isFinite(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  if (typeof value === "string" && Number.isFinite(Date.parse(value))) {
+    return value;
+  }
+}

@@ -10,17 +10,17 @@ export default function GlobalNotFound() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#12131d",
-          color: "#e2e1f1",
-          fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          background: "#15181d",
+          color: "#f2f1eb",
+          fontFamily: "system-ui, sans-serif",
         }}
       >
         <main style={{ padding: "2rem", textAlign: "center" }}>
-          <p style={{ color: "#7aa2f7", fontSize: "0.75rem", letterSpacing: "0.1em" }}>
+          <p style={{ color: "#f6a9a1", font: "0.8125rem ui-monospace, monospace" }}>
             ERROR 404
           </p>
           <h1 style={{ fontSize: "1.5rem", margin: "0.5rem 0" }}>Page not found.</h1>
-          <Link href="/" style={{ color: "#7fd0ff" }}>
+          <Link href="/" style={{ color: "#a6e6ce" }}>
             Back to homepage
           </Link>
         </main>

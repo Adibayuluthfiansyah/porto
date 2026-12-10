@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Download,
   Mail,
@@ -9,10 +7,11 @@ import {
   Instagram,
 } from "lucide-react";
 import IdeShell from "@/components/ide/IdeShell";
-import { useLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
 
-export default function Resume() {
-  const locale = useLocale();
+export default async function Resume({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const isId = locale === "id";
 
   const copy = {
@@ -41,8 +40,8 @@ export default function Resume() {
 
   return (
     <IdeShell>
-    <main className="bg-surface-container-low text-on-surface font-sans">
-      <style jsx global>{`
+    <div className="workspace-page resume-page">
+      <style>{`
         @media print {
           nav,
           header,
@@ -69,10 +68,12 @@ export default function Resume() {
             box-shadow: none !important;
             transition: none !important;
           }
-          main {
+          main#main,
+          div:has(> main#main),
+          .resume-page {
             padding: 0 !important;
           }
-          .max-w-5xl {
+          .resume-page {
             max-width: 100% !important;
             margin: 0 !important;
           }
@@ -85,93 +86,81 @@ export default function Resume() {
           }
         }
       `}</style>
-      <div className="pt-24 pb-12 md:pt-28 md:pb-20 px-4 md:px-8">
-        {/* download pdf */}
-        <div className="max-w-5xl mx-auto mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+      <div className="mb-4 no-print">
+        <p className="workspace-kicker">~ $ cat ~/resume.md</p>
+      </div>
+      <div className="tui-pane @container">
+        <div className="no-print tui-pane-header flex-wrap py-2">
+          <span>
+            <span className="tui-pane-index">[CV]</span>{" "}
+            <span className="text-on-surface-variant">~/resume.md</span>
+          </span>
           <a
             href="/CV.pdf"
             download="Adibayu_Luthfiansyah_Resume.pdf"
-            className="group flex items-center gap-2 text-xs font-bold uppercase tracking-widest bg-primary-container text-on-primary-container px-6 py-3 min-h-[44px] hover:bg-secondary-container transition-colors"
+            className="inline-flex min-h-10 items-center gap-2 border border-primary bg-primary/10 px-3 font-mono text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
           >
-            <Download
-              size={16}
-              className="group-hover:translate-y-0.5 transition-transform"
-            />
+            <Download aria-hidden="true" size={14} />
             {copy.downloadPdf}
           </a>
         </div>
 
-        {/* resume */}
-        <div className="max-w-5xl mx-auto bg-surface-container-lowest border border-outline-variant/40 overflow-hidden">
-          {/* header */}
-          <div className="px-8 md:px-16 py-12 md:py-16 border-b border-outline-variant/40 bg-surface-container transition-colors duration-500">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
-              <div>
-                <h1 className="text-[9vw] sm:text-5xl md:text-6xl lg:text-7xl font-serif italic text-on-surface transition-colors leading-tight break-words">
-                  Adibayu Luthfiansyah Setyawan
-                </h1>
-                <p className="text-sm font-sans uppercase tracking-[0.3em] text-outline">
-                  {copy.role}
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 text-sm text-on-surface-variant font-light w-full">
+          <div className="border-b border-outline-variant px-5 py-8 sm:px-8 sm:py-10">
+            <h1 className="workspace-heading max-w-[24ch]">
+              Adibayu Luthfiansyah Setyawan
+            </h1>
+            <p className="workspace-kicker mt-3">{copy.role}</p>
+            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-on-surface-variant">
                 <a
                   href="mailto:adibayu@adibayuluthfiansyah.dev"
-                  className="flex items-start sm:items-center gap-3 hover:text-secondary transition-colors"
+                  className="flex min-h-11 min-w-0 items-center gap-2 underline-offset-4 hover:underline"
                 >
-                  <Mail size={16} className="shrink-0 mt-0.5 sm:mt-0" />
-                  <span className="break-all sm:break-normal">
+                  <Mail aria-hidden="true" size={16} className="shrink-0" />
+                  <span className="wrap-anywhere">
                     adibayu@adibayuluthfiansyah.dev
                   </span>
                 </a>
-                <span className="flex items-start sm:items-center gap-3">
-                  <MapPin size={16} className="shrink-0 mt-0.5 sm:mt-0" />{" "}
+                <span className="flex min-h-11 items-center gap-2">
+                  <MapPin aria-hidden="true" size={16} className="shrink-0" />
                   Pontianak, Indonesia
                 </span>
-              </div>
             </div>
           </div>
 
-          {/* main container */}
-          <div className="px-8 md:px-16 py-12 md:py-16 grid grid-cols-1 md:grid-cols-12 gap-16 md:gap-20">
-            {/* left col: exp, projects, education */}
-            <div className="md:col-span-8 space-y-16">
+          <div className="grid gap-8 px-5 py-8 sm:px-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
+            <div className="min-w-0 space-y-10">
               {/* profile */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-4">
+                <h2 className="man-section-title mb-4">
                   {copy.profileTitle}
-                  <span className="h-[1px] flex-1 bg-outline-variant/40"></span>
                 </h2>
-                <p className="text-on-surface-variant font-light leading-relaxed text-base md:text-lg max-w-prose">
+                <p className="max-w-prose text-base leading-7 text-on-surface-variant">
                   {copy.profileText}
                 </p>
               </section>
 
               {/* experience */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-4">
+                <h2 className="man-section-title mb-5">
                   {copy.experienceTitle}
-                  <span className="h-[1px] flex-1 bg-outline-variant/40"></span>
                 </h2>
 
-                <div className="space-y-10 md:space-y-14">
+                <div className="space-y-7">
                   {/* PT Cangkir Tech */}
-                  <div className="relative border-l border-outline-variant ml-2 pl-8 pb-2 transition-all duration-300 hover:pl-10 hover:border-primary-container">
-                    <span className="absolute -left-[5px] top-2 w-2 h-2 bg-primary-container ring-4 ring-surface-container-lowest"></span>
+                  <div className="border-l border-outline-variant pl-4">
 
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline mb-2">
-                      <h3 className="text-xl font-serif italic text-on-surface">
+                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-xl font-semibold text-on-surface">
                         Co-Founder & Lead Engineer
                       </h3>
-                      <span className="text-xs font-sans text-outline uppercase tracking-widest mt-1 md:mt-0">
+                      <span className="font-mono text-xs text-outline">
                         January 2026 – Present
                       </span>
                     </div>
                     <p className="text-on-surface font-medium text-sm mb-4">
                       PT Cangkir Tech, Pontianak, Indonesia
                     </p>
-                    <ul className="list-disc list-outside ml-4 space-y-2 text-on-surface-variant font-light leading-relaxed text-sm md:text-base">
+                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
                           ? "Mendirikan PT Cangkir Tech dan memimpin pengerjaan proyek klien dari penggalian kebutuhan dan penentuan lingkup teknis hingga rilis."
@@ -191,21 +180,20 @@ export default function Resume() {
                   </div>
 
                   {/* Dinas Sosial */}
-                  <div className="relative border-l border-outline-variant ml-2 pl-8 pb-2 transition-all duration-300 hover:pl-10 hover:border-primary-container">
-                    <span className="absolute -left-[5px] top-2 w-2 h-2 bg-primary-container ring-4 ring-surface-container-lowest"></span>
+                  <div className="border-l border-outline-variant pl-4">
 
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline mb-2">
-                      <h3 className="text-xl font-serif italic text-on-surface">
+                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-xl font-semibold text-on-surface">
                         Frontend Developer Intern
                       </h3>
-                      <span className="text-xs font-sans text-outline uppercase tracking-widest mt-1 md:mt-0">
+                      <span className="font-mono text-xs text-outline">
                         November 2025 – January 2026
                       </span>
                     </div>
                     <p className="text-on-surface font-medium text-sm mb-4">
                       Dinas Sosial Kabupaten Kubu Raya, Pontianak, Indonesia
                     </p>
-                    <ul className="list-disc list-outside ml-4 space-y-2 text-on-surface-variant font-light leading-relaxed text-sm md:text-base">
+                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
                           ? "Mengganti proses dokumen manual dengan dashboard berbasis peran untuk instansi sosial pemerintah."
@@ -228,21 +216,19 @@ export default function Resume() {
 
               {/* projects */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-4">
+                <h2 className="man-section-title mb-5">
                   {copy.projectsTitle}
-                  <span className="h-[1px] flex-1 bg-outline-variant/40"></span>
                 </h2>
 
-                <div className="space-y-10 md:space-y-14">
+                <div className="space-y-7">
                   {/* E-Commerce */}
-                  <div className="relative border-l border-outline-variant ml-2 pl-8 pb-2 transition-all duration-300 hover:pl-10 hover:border-primary-container">
-                    <span className="absolute -left-[5px] top-2 w-2 h-2 bg-primary-container ring-4 ring-surface-container-lowest"></span>
+                  <div className="border-l border-outline-variant pl-4">
 
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline mb-2">
-                      <h3 className="text-xl font-serif italic text-on-surface">
+                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-xl font-semibold text-on-surface">
                         Full-Stack E-Commerce Platform
                       </h3>
-                      <span className="text-xs font-sans text-outline uppercase tracking-widest mt-1 md:mt-0">
+                      <span className="font-mono text-xs text-outline">
                         {isId ? "Proyek Pribadi" : "Personal Project"}
                       </span>
                     </div>
@@ -250,7 +236,7 @@ export default function Resume() {
                       Next.js · NestJS · TypeScript · PostgreSQL · Prisma ·
                       Midtrans
                     </p>
-                    <ul className="list-disc list-outside ml-4 space-y-2 text-on-surface-variant font-light leading-relaxed text-sm md:text-base">
+                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
                           ? "Membangun platform e-commerce multi-vendor dengan dashboard Admin, Seller, dan Customer."
@@ -270,14 +256,13 @@ export default function Resume() {
                   </div>
 
                   {/* Invoicing SaaS */}
-                  <div className="relative border-l border-outline-variant ml-2 pl-8 pb-2 transition-all duration-300 hover:pl-10 hover:border-primary-container">
-                    <span className="absolute -left-[5px] top-2 w-2 h-2 bg-primary-container ring-4 ring-surface-container-lowest"></span>
+                  <div className="border-l border-outline-variant pl-4">
 
-                    <div className="flex flex-col md:flex-row md:justify-between md:items-baseline mb-2">
-                      <h3 className="text-xl font-serif italic text-on-surface">
+                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h3 className="text-xl font-semibold text-on-surface">
                         Automated Invoicing SaaS
                       </h3>
-                      <span className="text-xs font-sans text-outline uppercase tracking-widest mt-1 md:mt-0">
+                      <span className="font-mono text-xs text-outline">
                         {isId ? "Proyek Pribadi" : "Personal Project"}
                       </span>
                     </div>
@@ -285,7 +270,7 @@ export default function Resume() {
                       Next.js · TypeScript · Prisma · PostgreSQL · Midtrans ·
                       Server Actions
                     </p>
-                    <ul className="list-disc list-outside ml-4 space-y-2 text-on-surface-variant font-light leading-relaxed text-sm md:text-base">
+                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
                           ? "Membangun SaaS invoicing untuk bisnis kecil yang mengotomatisasi pembuatan invoice, pengingat email, dan pelacakan pembayaran dengan scheduled jobs."
@@ -308,39 +293,35 @@ export default function Resume() {
 
               {/* education */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6 flex items-center gap-4">
+                <h2 className="man-section-title mb-5">
                   {copy.educationTitle}
-                  <span className="h-[1px] flex-1 bg-outline-variant/40"></span>
                 </h2>
 
-                <div className="relative border-l border-outline-variant ml-2 pl-8">
-                  <span className="absolute -left-[5px] top-2 w-2 h-2 bg-outline ring-4 ring-surface-container-lowest"></span>
-
-                  <div className="flex flex-col md:flex-row md:justify-between md:items-baseline mb-2">
-                    <h3 className="text-xl font-serif italic text-on-surface">
+                <div className="border-l border-outline-variant pl-4">
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h3 className="text-xl font-semibold text-on-surface">
                       Universitas Muhammadiyah Pontianak
                     </h3>
-                    <span className="text-xs font-sans text-outline uppercase tracking-widest mt-1 md:mt-0">
+                    <span className="font-mono text-xs text-outline">
                       2022 – 2026
                     </span>
                   </div>
-                  <p className="text-on-surface-variant font-light text-sm md:text-base">
+                  <p className="text-sm leading-6 text-on-surface-variant">
                     {isId
                       ? "S1 Informatika (Teknik Informatika)"
                       : "Bachelor of Computer Science in Informatics Engineering"}
                   </p>
-                  <p className="text-outline font-light text-sm mt-1">
+                  <p className="mt-1 font-mono text-xs text-outline">
                     GPA: 3.63 / 4.00
                   </p>
                 </div>
               </section>
             </div>
 
-            {/* right col */}
-            <div className="md:col-span-4 space-y-12">
+            <div className="min-w-0 space-y-8 border-t border-outline-variant pt-8 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-8">
               {/* availability section */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6">
+                <h2 className="workspace-kicker mb-4">
                   {copy.availableFor}
                 </h2>
                 <div className="flex flex-col gap-3 text-sm font-light text-on-surface-variant">
@@ -366,19 +347,19 @@ export default function Resume() {
 
               {/* links */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6">
+                <h2 className="workspace-kicker mb-3">
                   {copy.linksTitle}
                 </h2>
-                <div className="flex flex-col gap-4 text-sm font-light text-on-surface-variant">
+                <div className="flex flex-col text-sm text-on-surface-variant">
                   <a
                     href="https://github.com/Adibayuluthfiansyah"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 hover:text-secondary transition-colors group"
+                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
                   >
                     <Github
                       size={18}
-                      className="group-hover:text-secondary transition-colors"
+                      aria-hidden="true"
                     />
                     GitHub
                   </a>
@@ -386,11 +367,11 @@ export default function Resume() {
                     href="https://www.linkedin.com/in/adibayuluthfiansyah/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 hover:text-secondary transition-colors group"
+                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
                   >
                     <Linkedin
                       size={18}
-                      className="group-hover:text-secondary transition-colors"
+                      aria-hidden="true"
                     />
                     LinkedIn
                   </a>
@@ -398,11 +379,11 @@ export default function Resume() {
                     href="https://instagram.com/adibayuluthfiansyah"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 hover:text-secondary transition-colors group"
+                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
                   >
                     <Instagram
                       size={18}
-                      className="group-hover:text-secondary transition-colors"
+                      aria-hidden="true"
                     />
                     Instagram
                   </a>
@@ -411,7 +392,7 @@ export default function Resume() {
 
               {/* tech stack */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6">
+                <h2 className="workspace-kicker mb-4">
                   {copy.techStackTitle}
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -427,7 +408,7 @@ export default function Resume() {
                   ].map((skill) => (
                     <span
                       key={skill}
-                      className="px-3 py-1.5 bg-surface-container border border-outline-variant/40 text-on-surface-variant text-xs font-sans tracking-wide"
+                      className="border border-outline-variant px-2 py-1 font-mono text-xs text-on-surface-variant"
                     >
                       {skill}
                     </span>
@@ -437,14 +418,14 @@ export default function Resume() {
 
               {/* tools */}
               <section>
-                <h2 className="text-xs font-bold uppercase tracking-widest text-primary mb-6">
+                <h2 className="workspace-kicker mb-4">
                   {copy.toolsTitle}
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   {["Docker", "Nginx", "Git", "Bruno"].map((tool) => (
                     <span
                       key={tool}
-                      className="px-3 py-1.5 bg-surface-container border border-outline-variant/40 text-on-surface-variant text-xs font-sans tracking-wide"
+                      className="border border-outline-variant px-2 py-1 font-mono text-xs text-on-surface-variant"
                     >
                       {tool}
                     </span>
@@ -453,9 +434,8 @@ export default function Resume() {
               </section>
             </div>
           </div>
-        </div>
       </div>
-    </main>
+    </div>
     </IdeShell>
   );
 }

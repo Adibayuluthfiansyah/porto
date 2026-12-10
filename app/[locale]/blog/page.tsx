@@ -2,11 +2,11 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import IdeShell from "@/components/ide/IdeShell";
-import LazyBlogGrid from "@/components/ui/LazyBlogGrid";
-import { BLOG_DIR } from "@/lib/blog";
+import BlogGrid from "@/components/ui/BlogGrid";
+import { BLOG_DIR, getBlogDate, getBlogPostPath } from "@/lib/blog";
 import { buildPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export async function generateMetadata({
   params,
@@ -26,27 +26,32 @@ export async function generateMetadata({
   });
 }
 
-export default function BlogMainPage() {
+export default async function BlogMainPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const files = fs.readdirSync(BLOG_DIR).filter((file) => file.endsWith(".mdx"));
 
   const posts = files
-    .map((filename) => {
-      const fileContent = fs.readFileSync(path.join(BLOG_DIR, filename), "utf-8");
+    .flatMap((filename) => {
+      const slug = path.basename(filename, ".mdx");
+      const filePath = getBlogPostPath(slug);
+      if (!filePath) return [];
+      const fileContent = fs.readFileSync(filePath, "utf-8");
       const { data } = matter(fileContent);
 
-      return {
-        slug: filename.replace(".mdx", ""),
+      return [{
+        slug,
         title: data.title,
-        date: data.date,
+        date: getBlogDate(data.date),
         description: data.description,
         image: data.image || "/hero-og.png",
-      };
+      }];
     })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => (Date.parse(b.date ?? "") || 0) - (Date.parse(a.date ?? "") || 0));
 
   return (
     <IdeShell>
-      <LazyBlogGrid posts={posts} />
+      <BlogGrid posts={posts} />
     </IdeShell>
   );
 }

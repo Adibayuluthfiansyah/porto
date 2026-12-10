@@ -149,6 +149,7 @@
     },
     "hero": {
       "role": "Full-Stack Developer",
+      "intro": "Saya membangun aplikasi web untuk layanan publik dan UMKM. Saat ini saya sedang belajar keamanan siber.",
       "stack": "Sedang belajar keamanan siber",
       "location": "Pontianak, Indonesia",
       "telemetry": "Latar belakang full-stack, EN/ID"
@@ -193,8 +194,8 @@
   },
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
-    "homeDescription": "Saya seorang Full-Stack Developer yang sedang belajar keamanan siber dan mencoba bug hunting.",
-    "homeOgDescription": "Saya seorang Full-Stack Developer yang sedang belajar keamanan siber dan mencoba bug hunting.",
+    "homeDescription": "Portofolio full-stack developer dari Pontianak. Lihat proyek web untuk layanan publik dan UMKM, mulai dari manajemen dokumen hingga e-commerce dan invoicing.",
+    "homeOgDescription": "Adibayu Luthfiansyah, full-stack developer di Pontianak. Lihat proyek e-commerce, invoicing, dan sistem manajemen dokumen untuk layanan publik.",
     "scrollingText": "FULL-STACK DEVELOPER • BELAJAR KEAMANAN SIBER • ",
     "ariaHero": "Bagian hero",
     "ariaTitles": "Judul profesional",

@@ -1,5 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { SITE_URL } from "@/lib/seo";
 
 export const revalidate = 86400;
 
@@ -7,18 +8,10 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const locale = searchParams.get("locale") === "id" ? "id" : "en";
 
-  let photoBase64: string | null = null;
-  try {
-    const photoRes = await fetch(new URL("/hero-og.png", SITE_URL), {
-      next: { revalidate: 86400 },
-    });
-    if (photoRes.ok) {
-      const photoBuffer = await photoRes.arrayBuffer();
-      photoBase64 = `data:image/png;base64,${Buffer.from(photoBuffer).toString("base64")}`;
-    }
-  } catch {
-    photoBase64 = null;
-  }
+  const photoBase64 = await readFile(join(process.cwd(), "public", "hero-og.png"), "base64").then(
+    (photo) => `data:image/png;base64,${photo}`,
+    () => null,
+  );
 
   const label = "Full-Stack Developer";
   const tagline =

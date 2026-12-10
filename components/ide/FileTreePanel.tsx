@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import FileIcon from "./FileIcon";
 
 const projectFiles = [
-  { name: "ecommerce-platform.ts", href: "/projects" as const },
-  { name: "dinsos-management.tsx", href: "/projects" as const },
-  { name: "invoicing-saas.tsx", href: "/projects" as const },
-  { name: "physicshub-contrib.md", href: "/projects" as const },
+  { name: "ecommerce-platform.ts", href: "/projects#project-1" },
+  { name: "dinsos-management.tsx", href: "/projects#project-2" },
+  { name: "invoicing-saas.tsx", href: "/projects#project-3" },
+  { name: "cangkir-tech.md", href: "/projects#project-4" },
+  { name: "physicshub-contrib.md", href: "/projects#project-5" },
 ];
 
 const certificateFiles = [{ name: "CSIRT-BMKG.pdf", href: "/CSIRT-BMKG.pdf" }];
@@ -21,6 +22,7 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const q = query.trim().toLowerCase();
   const match = (name: string) => !q || name.toLowerCase().includes(q);
+  const isOpen = (dir: string) => Boolean(q) || !collapsed.has(dir);
 
   const toggle = (dir: string) =>
     setCollapsed((prev) => {
@@ -31,8 +33,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
     });
 
   const row =
-    "flex items-center gap-space-xs px-space-md py-1 min-h-[44px] lg:min-h-0 font-code-inline text-code-inline transition-colors";
-  const leaf = `${row} pl-12 pr-space-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface`;
+    "flex items-center gap-2 px-4 py-1 min-h-11 lg:min-h-8 font-mono text-xs transition-colors";
+  const leaf = `${row} pl-8 pr-3 text-on-surface-variant hover:bg-surface-container hover:text-on-surface`;
 
   const projectsVisible = projectFiles.filter((f) => match(f.name));
   const showProjectsDir = match("projects/") || projectsVisible.length > 0;
@@ -58,7 +60,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
     <button
       onClick={() => toggle(dir)}
       aria-expanded={open}
-      className={`${row} pl-8 pr-space-md w-full text-left text-on-surface hover:bg-surface-container-high cursor-pointer`}
+      disabled={Boolean(q)}
+      className={`${row} pl-8 pr-space-md w-full text-left text-on-surface enabled:hover:bg-surface-container-high enabled:cursor-pointer`}
     >
       <span aria-hidden="true" className="material-symbols-outlined text-[14px] text-primary">
         {open ? "expand_more" : "chevron_right"}
@@ -71,13 +74,13 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
   const aboutActive = pathname === "/about";
 
   return (
-    <div className="bg-surface-container-lowest flex flex-col select-none h-full overflow-y-auto">
-      <div className="px-space-md py-space-sm bg-surface-container flex items-center justify-between shrink-0">
+    <div className="flex flex-col border-t border-border pb-4">
+      <div className="flex items-center justify-between px-5 py-2">
         <div className="flex items-center gap-space-xs">
           <span aria-hidden="true" className="material-symbols-outlined text-secondary text-[16px]">
             account_tree
           </span>
-          <span className="font-label-md text-label-md text-primary tracking-widest uppercase">
+          <span className="font-mono text-xs text-outline">
             {t("title")}
           </span>
         </div>
@@ -86,6 +89,7 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
             setCollapsed(new Set(collapsed.size > 0 ? [] : ["projects", "certificates", "blog"]))
           }
           aria-label={collapsed.size > 0 ? t("expandAll") : t("collapseAll")}
+          disabled={Boolean(q)}
           title={collapsed.size > 0 ? t("expandAll") : t("collapseAll")}
           className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-6 lg:h-6 flex items-center justify-center text-outline hover:text-on-surface transition-colors"
         >
@@ -95,8 +99,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
         </button>
       </div>
 
-      <div className="p-space-xs shrink-0">
-        <div className="flex items-center gap-space-xs px-space-sm py-1 bg-surface">
+      <div className="px-3 pb-2">
+        <div className="flex items-center gap-2 border border-border bg-surface px-2 focus-within:border-primary">
           <span aria-hidden="true" className="material-symbols-outlined text-primary text-[14px]">
             search
           </span>
@@ -106,14 +110,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
             placeholder={t("filterPlaceholder")}
             aria-label={t("filterPlaceholder")}
             type="text"
-            className="w-full bg-transparent font-code-inline text-code-inline text-on-surface placeholder:text-outline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 min-w-0 flex-1 bg-transparent font-mono text-base text-on-surface placeholder:text-outline focus:outline-none lg:min-h-8 lg:text-xs"
           />
-          <span
-            aria-hidden="true"
-            className="font-label-sm text-label-sm text-outline px-1 bg-surface-variant"
-          >
-            /
-          </span>
         </div>
       </div>
 
@@ -123,18 +121,17 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
             expand_more
           </span>
           <FileIcon filename="root/" open icon="folder_open" />
-          <span className="font-bold">portfolio-v4</span>
-          <span className="font-label-sm text-label-sm text-outline ml-auto">{t("git")}</span>
+          <span className="font-bold">{t("root")}</span>
         </div>
 
         {showProjectsDir && (
           <>
-            {dirBtn("projects", t("projects"), !collapsed.has("projects"))}
-            {!collapsed.has("projects") &&
+            {dirBtn("projects", t("projects"), isOpen("projects"))}
+            {isOpen("projects") &&
               projectsVisible.map((f) => (
-                <Link key={f.name} href={f.href} onClick={onNavigate} className={leaf}>
+                <Link key={f.name} href={f.href} onClick={onNavigate} prefetch={false} className={leaf}>
                   <FileIcon filename={f.name} />
-                  <span>{f.name}</span>
+                  <span className="min-w-0 wrap-anywhere">{f.name}</span>
                 </Link>
               ))}
           </>
@@ -142,8 +139,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
 
         {showCertificatesDir && (
           <>
-            {dirBtn("certificates", t("certificates"), !collapsed.has("certificates"))}
-            {!collapsed.has("certificates") &&
+            {dirBtn("certificates", t("certificates"), isOpen("certificates"))}
+            {isOpen("certificates") &&
               certificatesVisible.map((f) => (
                 <a
                   key={f.name}
@@ -162,8 +159,8 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
 
         {showBlog && (
           <>
-            {dirBtn("blog", t("blog"), !collapsed.has("blog"))}
-            {!collapsed.has("blog") && (
+            {dirBtn("blog", t("blog"), isOpen("blog"))}
+            {isOpen("blog") && (
               <Link href="/blog" onClick={onNavigate} className={leaf}>
                 <FileIcon filename="index.md" />
                 <span>{t("blogIndex")}</span>
@@ -223,16 +220,6 @@ export default function FileTreePanel({ onNavigate }: { onNavigate?: () => void 
         )}
       </div>
 
-      <div className="mt-auto p-space-sm bg-surface-container-high m-space-xs flex flex-col gap-1 shrink-0">
-        <div className="flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
-          <span>{t("statusTitle")}</span>
-          <span className="text-secondary font-bold">{t("statusOk")}</span>
-        </div>
-        <div className="flex items-center justify-between font-label-sm text-label-sm text-outline pt-1">
-          <span>{t("stackMeta")}</span>
-          <span>{t("i18nMeta")}</span>
-        </div>
-      </div>
     </div>
   );
 }

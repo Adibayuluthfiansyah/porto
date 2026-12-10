@@ -1,8 +1,8 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
-/* Native smooth scroll (single source; Lenis provider removed in phase 1) */
 html {
   scroll-behavior: smooth;
 }
@@ -17,26 +17,11 @@ html {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* DESIGN.md enforces 100% monospaced type: every font role maps to JetBrains Mono
-     so existing font-sans / font-serif classes keep working while turning mono. */
-  --font-sans: var(--font-jetbrains-mono);
-  --font-serif: var(--font-jetbrains-mono);
-  --font-display: var(--font-jetbrains-mono);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-serif: Georgia, ui-serif, serif;
+  --font-display: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -54,7 +39,7 @@ html {
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* DESIGN.md shapes: strict 0px radius everywhere. */
+  /* Strict 0px radius for crisp TUI/Tmux panes */
   --radius-sm: 0px;
   --radius-md: 0px;
   --radius-lg: 0px;
@@ -62,269 +47,248 @@ html {
   --radius-2xl: 0px;
   --radius-3xl: 0px;
   --radius-4xl: 0px;
-
-  /* Full Tokyo Night ramp as utilities (bg-tn-buffer, text-tn-fg, border-tn-border ...). */
-  --color-tn-canvas: var(--tn-canvas);
-  --color-tn-buffer: var(--tn-buffer);
-  --color-tn-elevated: var(--tn-elevated);
-  --color-tn-border: var(--tn-border);
-  --color-tn-border-active: var(--tn-border-active);
-  --color-tn-blue: var(--tn-blue);
-  --color-tn-cyan: var(--tn-cyan);
-  --color-tn-purple: var(--tn-purple);
-  --color-tn-green: var(--tn-green);
-  --color-tn-red: var(--tn-red);
-  --color-tn-amber: var(--tn-amber);
-  --color-tn-orange: var(--tn-orange);
-  --color-tn-fg: var(--tn-fg);
-  --color-tn-comment: var(--tn-comment);
 }
 
-body {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-}
-
-/* Dark-only system (DESIGN.md has no light variant).
-   Tokens live on :root and are mirrored under .dark so the forced-dark
-   html class keeps every existing dark: variant working until phase 3. */
 :root {
+  color-scheme: dark;
+  --tmux-topbar: 2.75rem;
+  --tmux-statusline: 2.75rem;
   --radius: 0rem;
-  --background: #12131d;
-  --foreground: #e2e1f1;
-  --card: #1a1b26;
-  --card-foreground: #c0caf5;
-  --popover: #24283b;
-  --popover-foreground: #c0caf5;
-  --primary: #7aa2f7;
-  --primary-foreground: #16161e;
-  --secondary: #24283b;
-  --secondary-foreground: #c0caf5;
-  --muted: #1e1f2a;
-  /* #565f89 comment grey fails AA on dark bg, so running text uses the
-     in-system outline tone #8d909d (passes AA); #565f89 stays for
-     decorative meta only via --tn-comment. */
-  --muted-foreground: #8d909d;
-  --accent: #24283b;
-  --accent-foreground: #7dcfff;
-  --destructive: #f7768e;
-  --border: #292e42;
-  --input: #292e42;
-  --ring: #7aa2f7;
-  --chart-1: #7aa2f7;
-  --chart-2: #7dcfff;
-  --chart-3: #bb9af7;
-  --chart-4: #9ece6a;
-  --chart-5: #f7768e;
-  --sidebar: #16161e;
-  --sidebar-foreground: #c0caf5;
-  --sidebar-primary: #7aa2f7;
-  --sidebar-primary-foreground: #16161e;
-  --sidebar-accent: #24283b;
-  --sidebar-accent-foreground: #7dcfff;
-  --sidebar-border: #292e42;
-  --sidebar-ring: #7aa2f7;
 
-  --tn-canvas: #16161e;
-  --tn-buffer: #1a1b26;
-  --tn-elevated: #24283b;
-  --tn-border: #292e42;
-  --tn-border-active: #414868;
-  --tn-blue: #7aa2f7;
-  --tn-cyan: #7dcfff;
-  --tn-purple: #bb9af7;
-  --tn-green: #9ece6a;
-  --tn-red: #f7768e;
-  --tn-amber: #e0af68;
-  --tn-orange: #ff9e64;
-  --tn-fg: #c0caf5;
-  --tn-comment: #565f89;
+  --background: #0c0e12;
+  --foreground: #edf0f5;
+  --card: #12151b;
+  --card-foreground: var(--foreground);
+  --popover: #191e27;
+  --popover-foreground: var(--foreground);
+
+  --primary: #6ee7b7;
+  --primary-foreground: #091d16;
+  --secondary: #7dd3fc;
+  --secondary-foreground: #0b2230;
+  --muted: #191e27;
+  --muted-foreground: #9aa5b8;
+  --accent: #182b25;
+  --accent-foreground: var(--primary);
+  --destructive: #f87171;
+  --border: #28303d;
+  --border-active: #3f4b5e;
+  --input: var(--border);
+  --ring: var(--primary);
 }
 
-.dark {
-  --radius: 0rem;
-  --background: #12131d;
-  --foreground: #e2e1f1;
-  --card: #1a1b26;
-  --card-foreground: #c0caf5;
-  --popover: #24283b;
-  --popover-foreground: #c0caf5;
-  --primary: #7aa2f7;
-  --primary-foreground: #16161e;
-  --secondary: #24283b;
-  --secondary-foreground: #c0caf5;
-  --muted: #1e1f2a;
-  --muted-foreground: #8d909d;
-  --accent: #24283b;
-  --accent-foreground: #7dcfff;
-  --destructive: #f7768e;
-  --border: #292e42;
-  --input: #292e42;
-  --ring: #7aa2f7;
-  --chart-1: #7aa2f7;
-  --chart-2: #7dcfff;
-  --chart-3: #bb9af7;
-  --chart-4: #9ece6a;
-  --chart-5: #f7768e;
-  --sidebar: #16161e;
-  --sidebar-foreground: #c0caf5;
-  --sidebar-primary: #7aa2f7;
-  --sidebar-primary-foreground: #16161e;
-  --sidebar-accent: #24283b;
-  --sidebar-accent-foreground: #7dcfff;
-  --sidebar-border: #292e42;
-  --sidebar-ring: #7aa2f7;
-
-  --tn-canvas: #16161e;
-  --tn-buffer: #1a1b26;
-  --tn-elevated: #24283b;
-  --tn-border: #292e42;
-  --tn-border-active: #414868;
-  --tn-blue: #7aa2f7;
-  --tn-cyan: #7dcfff;
-  --tn-purple: #bb9af7;
-  --tn-green: #9ece6a;
-  --tn-red: #f7768e;
-  --tn-amber: #e0af68;
-  --tn-orange: #ff9e64;
-  --tn-fg: #c0caf5;
-  --tn-comment: #565f89;
+@media (min-width: 640px) {
+  :root {
+    --tmux-statusline: 2.25rem;
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
     overscroll-behavior: none;
   }
+
+  :where(a, button, input):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
-/* Stitch terminal chrome hides scrollbars; keyboard scroll is unaffected. */
-::-webkit-scrollbar {
-  display: none;
+@layer components {
+  .material-symbols-outlined {
+    display: inline-block;
+    direction: ltr;
+    font-family: var(--font-material-symbols);
+    font-feature-settings: "liga";
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: normal;
+    line-height: 1;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Main TUI container for Home (wide tiled workspace) */
+  .tui-workspace {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  /* Reader container for inner pages (man page / markdown reader) */
+  .workspace-page {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem) clamp(0.75rem, 2.5vw, 1.5rem);
+    font-family: var(--font-sans);
+  }
+
+  .workspace-heading {
+    font-family: var(--font-mono);
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    color: var(--foreground);
+  }
+
+  .workspace-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--primary);
+  }
+
+  /* Tmux / Lazygit Pane */
+  .tui-pane,
+  .workspace-panel {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    transition: border-color 150ms ease-out;
+  }
+
+  .tui-pane:focus-within {
+    border-color: var(--border-active);
+  }
+
+  .tui-pane-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background-color: #101319;
+    padding: 0.5rem 0.875rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    color: var(--muted-foreground);
+  }
+
+  .tui-pane-index {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .man-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .man-section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border);
+  }
 }
 
-/* Stitch palette verbatim (DESIGN.md dark frontmatter) so Stitch-derived
-   classes work unchanged: bg-surface-container, text-primary, etc. */
+@media (prefers-reduced-motion: no-preference) {
+  .tui-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: text-bottom;
+    background-color: var(--primary);
+    animation: tui-blink 1000ms step-end infinite;
+  }
+
+  .tui-fade {
+    animation: tui-fade-in 180ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tui-cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: text-bottom;
+    background-color: var(--primary);
+  }
+}
+
+@keyframes tui-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes tui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @theme {
-  --color-surface: #12131d;
-  --color-surface-dim: #12131d;
-  --color-surface-bright: #383844;
-  --color-surface-container-lowest: #0c0d18;
-  --color-surface-container-low: #1a1b26;
-  --color-surface-container: #1e1f2a;
-  --color-surface-container-high: #282935;
-  --color-surface-container-highest: #333440;
-  --color-on-surface: #e2e1f1;
-  --color-on-surface-variant: #c3c6d3;
-  --color-inverse-surface: #e2e1f1;
-  --color-inverse-on-surface: #2f303b;
-  --color-outline: #8d909d;
-  --color-outline-variant: #434751;
-  --color-surface-tint: #aec6ff;
-  --color-primary: #aec6ff;
-  --color-on-primary: #002e6b;
-  --color-primary-container: #7aa2f7;
-  --color-on-primary-container: #00367d;
-  --color-inverse-primary: #305cac;
-  --color-secondary: #7fd0ff;
-  --color-on-secondary: #00344a;
-  --color-secondary-container: #0075a1;
-  --color-on-secondary-container: #e2f2ff;
-  --color-tertiary: #d4bbff;
-  --color-on-tertiary: #3d1b72;
-  --color-tertiary-container: #b493ef;
-  --color-on-tertiary-container: #46267c;
-  --color-error: #ffb4ab;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-on-error-container: #ffdad6;
-  --color-primary-fixed: #d8e2ff;
-  --color-primary-fixed-dim: #aec6ff;
-  --color-on-primary-fixed: #001a43;
-  --color-on-primary-fixed-variant: #0c4393;
-  --color-secondary-fixed: #c5e7ff;
-  --color-secondary-fixed-dim: #7fd0ff;
-  --color-on-secondary-fixed: #001e2d;
-  --color-on-secondary-fixed-variant: #004c6a;
-  --color-tertiary-fixed: #ebdcff;
-  --color-tertiary-fixed-dim: #d4bbff;
-  --color-on-tertiary-fixed: #260058;
-  --color-on-tertiary-fixed-variant: #54358a;
-  --color-background: #12131d;
-  --color-on-background: #e2e1f1;
-  --color-surface-variant: #333440;
+  --color-surface: #0c0e12;
+  --color-surface-dim: #0c0e12;
+  --color-surface-bright: #28303d;
+  --color-surface-container-lowest: #090b0f;
+  --color-surface-container-low: #0c0e12;
+  --color-surface-container: #12151b;
+  --color-surface-container-high: #191e27;
+  --color-surface-container-highest: #222936;
+  --color-on-surface: #edf0f5;
+  --color-on-surface-variant: #9aa5b8;
+  --color-inverse-surface: #edf0f5;
+  --color-inverse-on-surface: #12151b;
+  --color-outline: #8b96a9;
+  --color-outline-variant: #28303d;
+  --color-surface-tint: #6ee7b7;
+  --color-on-primary: #091d16;
+  --color-primary-container: #6ee7b7;
+  --color-on-primary-container: #091d16;
+  --color-on-secondary: #0b2230;
+  --color-secondary-container: #172d40;
+  --color-on-secondary-container: #bae6fd;
+  --color-tertiary: #f5c26b;
+  --color-on-tertiary: #291c08;
+  --color-error: #f87171;
+  --color-on-error: #2b0b0b;
+  --color-on-background: #edf0f5;
+  --color-surface-variant: #191e27;
 
-  --font-headline-xl: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-headline-xl-mobile: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-headline-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-headline-lg-mobile: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-headline-md: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-body-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-body-md: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-body-sm: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-label-lg: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-label-md: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-label-sm: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-code-inline: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  --text-headline-xl: 36px;
-  --text-headline-xl--line-height: 44px;
-  --text-headline-xl--letter-spacing: -0.04em;
-  --text-headline-xl--font-weight: 700;
-  --text-headline-xl-mobile: 26px;
-  --text-headline-xl-mobile--line-height: 34px;
-  --text-headline-xl-mobile--letter-spacing: -0.03em;
-  --text-headline-xl-mobile--font-weight: 700;
-  --text-headline-lg: 28px;
-  --text-headline-lg--line-height: 36px;
-  --text-headline-lg--letter-spacing: -0.03em;
-  --text-headline-lg--font-weight: 600;
-  --text-headline-lg-mobile: 22px;
-  --text-headline-lg-mobile--line-height: 30px;
-  --text-headline-lg-mobile--letter-spacing: -0.02em;
-  --text-headline-lg-mobile--font-weight: 600;
-  --text-headline-md: 20px;
-  --text-headline-md--line-height: 28px;
-  --text-headline-md--letter-spacing: -0.02em;
-  --text-headline-md--font-weight: 600;
-  --text-body-lg: 16px;
-  --text-body-lg--line-height: 24px;
-  --text-body-lg--letter-spacing: -0.01em;
-  --text-body-lg--font-weight: 400;
-  --text-body-md: 14px;
-  --text-body-md--line-height: 22px;
-  --text-body-md--letter-spacing: 0em;
-  --text-body-md--font-weight: 400;
-  --text-body-sm: 12px;
-  --text-body-sm--line-height: 18px;
-  --text-body-sm--letter-spacing: 0em;
-  --text-body-sm--font-weight: 400;
   --text-label-lg: 13px;
   --text-label-lg--line-height: 16px;
-  --text-label-lg--letter-spacing: 0.02em;
-  --text-label-lg--font-weight: 600;
-  --text-label-md: 11px;
-  --text-label-md--line-height: 14px;
-  --text-label-md--letter-spacing: 0.04em;
-  --text-label-md--font-weight: 500;
-  --text-label-sm: 10px;
-  --text-label-sm--line-height: 12px;
-  --text-label-sm--letter-spacing: 0.06em;
-  --text-label-sm--font-weight: 500;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
   --text-code-inline: 13px;
   --text-code-inline--line-height: 18px;
-  --text-code-inline--letter-spacing: 0em;
-  --text-code-inline--font-weight: 400;
 
   --spacing-space-xs: 0.25rem;
   --spacing-space-sm: 0.5rem;
   --spacing-space-md: 1rem;
   --spacing-space-lg: 1.5rem;
   --spacing-space-xl: 2.5rem;
-  --spacing-gutter: 1rem;
-  --spacing-gutter-mobile: 0.5rem;
-  --spacing-margin: 2rem;
-  --spacing-margin-mobile: 1rem;
 }
