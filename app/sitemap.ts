@@ -1,52 +1,25 @@
 import fs from "fs";
-import path from "path";
-import { MetadataRoute } from "next";
-import { BLOG_DIR } from "@/lib/blog";
-import { SITE_URL } from "@/lib/seo";
+import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
+import { BLOG_DIR, getBlogPostPath } from "@/lib/blog";
+import { getLocalizedUrls } from "@/lib/seo";
 
 export const revalidate = 86400;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = SITE_URL;
-  const locales = ["en", "id"];
-  const pages: {
-    path: string;
-    changeFrequency: "monthly" | "weekly" | "yearly";
-    priority: number;
-  }[] = [
-    { path: "", changeFrequency: "monthly", priority: 1.0 },
-    { path: "/about", changeFrequency: "monthly", priority: 0.8 },
-    { path: "/projects", changeFrequency: "weekly", priority: 0.9 },
-    { path: "/resume", changeFrequency: "monthly", priority: 0.7 },
-    { path: "/contact", changeFrequency: "yearly", priority: 0.6 },
-    { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
-  ];
-
-  const urls: MetadataRoute.Sitemap = locales.flatMap((locale) =>
-    pages.map((page) => ({
-      url: `${baseUrl}/${locale}${page.path}`,
-      changeFrequency: page.changeFrequency,
-      priority: page.priority,
-    })),
-  );
-
   const posts = fs
-    .readdirSync(BLOG_DIR)
-    .filter((file) => file.endsWith(".mdx"))
-    .map((file) => ({
-      slug: file.replace(".mdx", ""),
-      lastModified: fs.statSync(path.join(BLOG_DIR, file)).mtime,
-    }));
-  posts.forEach((post) => {
-    locales.forEach((locale) => {
-      urls.push({
-        url: `${baseUrl}/${locale}/blog/${post.slug}`,
-        lastModified: post.lastModified,
-        changeFrequency: "monthly",
-        priority: 0.6,
-      });
-    });
-  });
+    .readdirSync(BLOG_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".mdx"))
+    .map((entry) => entry.name.slice(0, -4))
+    .filter((slug) => getBlogPostPath(slug))
+    .map((slug) => `/blog/${slug}`);
+  const pages = ["", "/about", "/projects", "/resume", "/contact", "/blog", ...posts];
 
-  return urls;
+  return pages.flatMap((page) => {
+    const languages = getLocalizedUrls(page);
+    return routing.locales.map((locale) => ({
+      url: languages[locale],
+      alternates: { languages },
+    }));
+  });
 }

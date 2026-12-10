@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { routing } from "@/i18n/routing";
 
 export const SITE_URL = "https://adibayuluthfiansyah.dev";
 export const SITE_NAME = "Adibayu Luthfiansyah";
@@ -29,8 +30,11 @@ type PageMetadata = {
   absoluteTitle?: boolean;
 };
 
-function absoluteUrl(value: string) {
-  return value.startsWith("http") ? value : `${SITE_URL}${value}`;
+export function getLocalizedUrls(path: string): Record<string, string> {
+  const languages = Object.fromEntries(
+    routing.locales.map((locale) => [locale, `${SITE_URL}/${locale}${path}`]),
+  );
+  return { ...languages, "x-default": `${SITE_URL}/${routing.defaultLocale}${path}` };
 }
 
 export function buildPageMetadata({
@@ -40,14 +44,15 @@ export function buildPageMetadata({
   path,
   type = "website",
   keywords,
-  image = `/api/og?locale=${locale}`,
+  image,
   imageAlt = "Adibayu Luthfiansyah Portfolio",
   ogDescription = description,
   publishedTime,
   absoluteTitle = false,
 }: PageMetadata): Metadata {
   const canonical = `${SITE_URL}/${locale}${path}`;
-  const imageUrl = absoluteUrl(image);
+  const imageUrl = new URL(image || `/api/og?locale=${locale}`, SITE_URL).href;
+  const socialImage = { url: imageUrl, alt: imageAlt };
   const ogTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
 
   return {
@@ -58,11 +63,7 @@ export function buildPageMetadata({
     robots: indexableRobots,
     alternates: {
       canonical,
-      languages: {
-        en: `${SITE_URL}/en${path}`,
-        id: `${SITE_URL}/id${path}`,
-        "x-default": `${SITE_URL}/en${path}`,
-      },
+      languages: getLocalizedUrls(path),
     },
     openGraph: {
       type,
@@ -71,15 +72,12 @@ export function buildPageMetadata({
       locale: locale === "id" ? "id_ID" : "en_US",
       title: ogTitle,
       description: ogDescription,
-      ...(publishedTime ? { publishedTime } : {}),
+      ...(type === "article" && publishedTime ? { publishedTime } : {}),
       images: [
         {
-          url: imageUrl,
+          ...socialImage,
           secureUrl: imageUrl.startsWith("https://") ? imageUrl : undefined,
-          type: "image/png",
-          width: 1200,
-          height: 630,
-          alt: imageAlt,
+          ...(image ? {} : { type: "image/png", width: 1200, height: 630 }),
         },
       ],
     },
@@ -87,7 +85,7 @@ export function buildPageMetadata({
       card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
-      images: [imageUrl],
+      images: [socialImage],
       creator: "@adibayuluthfiansyah",
     },
   };

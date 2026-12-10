@@ -3,7 +3,7 @@ const tones: Record<string, string> = {
   ts: "text-secondary",
   tsx: "text-primary",
   go: "text-secondary-fixed-dim",
-  md: "text-tertiary-container",
+  md: "text-tertiary",
   json: "text-secondary",
   pdf: "text-error",
 };

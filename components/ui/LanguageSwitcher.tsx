@@ -23,8 +23,8 @@ function LocaleButton({
       disabled={disabled}
       aria-pressed={active}
       aria-label={label}
-      className={`inline-flex h-11 min-w-[44px] cursor-pointer items-center justify-center px-1 font-code-inline text-code-inline transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary lg:h-6 ${
-        active ? "text-secondary font-bold" : "text-outline hover:text-on-surface"
+      className={`inline-flex h-11 min-w-9 cursor-pointer items-center justify-center px-1.5 font-mono text-[11px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary sm:h-6 sm:min-w-7 ${
+        active ? "font-semibold text-primary" : "text-outline hover:text-on-surface"
       }`}
     >
       {code.toUpperCase()}
@@ -40,8 +40,10 @@ export default function LanguageSwitcher() {
   const [isPending, startTransition] = useTransition();
 
   function onSelectChange(newLocale: string) {
+    if (newLocale === locale) return;
     startTransition(() => {
-      router.replace(pathname, { locale: newLocale });
+      const { search, hash } = window.location;
+      router.replace(`${pathname}${search}${hash}`, { locale: newLocale });
     });
   }
 
@@ -54,7 +56,7 @@ export default function LanguageSwitcher() {
         disabled={isPending}
         label={t("switchToEnglish")}
       />
-      <span aria-hidden="true" className="text-outline text-code-inline">|</span>
+      <span aria-hidden="true" className="text-border text-[11px]">/</span>
       <LocaleButton
         code="id"
         active={locale === "id"}

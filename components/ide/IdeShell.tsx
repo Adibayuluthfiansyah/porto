@@ -1,138 +1,102 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import BufferlineHeader from "./BufferlineHeader";
+import { useRouter } from "@/i18n/routing";
+import BufferlineHeader, { TMUX_WINDOWS } from "./BufferlineHeader";
 import StatuslineFooter from "./StatuslineFooter";
-
-const ExplorerSidebar = lazy(() => import("./ExplorerSidebar"));
-const FileTreePanel = lazy(() => import("./FileTreePanel"));
+import TerminalShell from "./TerminalShell";
+import { useVimKeys } from "./useVimKeys";
 
 export default function IdeShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("ide.header");
-  const [drawer, setDrawer] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
+  const router = useRouter();
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const cmdBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useVimKeys((key) => {
+    if (key === ":" || key === "/") {
+      setCmdOpen(true);
+      return true;
+    }
+    const targetWindow = TMUX_WINDOWS.find((w) => w.key === key);
+    if (targetWindow) {
+      router.push(targetWindow.href);
+      return true;
+    }
+    return false;
+  });
 
   useEffect(() => {
-    if (!drawer) return;
-
-    const panel = panelRef.current;
-    const trigger = triggerRef.current;
-    const returnFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : trigger;
-    const focusableSelector =
-      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const getFocusable = () =>
-      Array.from(panel?.querySelectorAll<HTMLElement>(focusableSelector) ?? []).filter(
-        (element) => element.getClientRects().length > 0,
-      );
-
-    const frame = requestAnimationFrame(() => closeRef.current?.focus());
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setDrawer(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-
-      const items = getFocusable();
-      if (!items.length) {
-        event.preventDefault();
-        return;
-      }
-
-      const first = items[0];
-      const last = items[items.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
+    if (!cmdOpen) return;
+    const trigger = cmdBtnRef.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setCmdOpen(false);
       }
     };
-
     document.addEventListener("keydown", onKey);
     return () => {
-      cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKey);
-      (returnFocus ?? trigger)?.focus();
+      if (trigger?.getClientRects().length) trigger.focus();
     };
-  }, [drawer]);
+  }, [cmdOpen]);
 
   return (
-    <div className="min-h-screen bg-surface-container-low text-on-surface">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[200] focus:bg-primary-container focus:text-on-primary-container focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[200] focus:bg-primary focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-on-primary"
       >
         {t("skipToContent")}
       </a>
-      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-surface-container-lowest z-40 flex-col pt-11 pb-8">
-        <div className="flex-1 min-h-0 overflow-y-auto">
-          <Suspense fallback={null}>
-            <ExplorerSidebar />
-          </Suspense>
-        </div>
-      </aside>
-      <div className="hidden lg:block fixed left-64 top-11 bottom-6 w-72 bg-surface-container-lowest z-30 border-r border-outline-variant/40">
-        <Suspense fallback={null}>
-          <FileTreePanel />
-        </Suspense>
-      </div>
-      <div className="lg:pl-[34rem] flex flex-col min-h-screen">
-        <BufferlineHeader
-          onMenu={() => setDrawer(true)}
-          menuBtnRef={triggerRef}
-          menuExpanded={drawer}
-          menuControls="mobile-drawer"
-        />
-        <main id="main" className="w-full flex-1 pt-11 pb-14 lg:pb-8">
-          <span id="top" className="sr-only">
-            top
-          </span>
-          {children}
-        </main>
-        <StatuslineFooter />
-      </div>
 
-      {drawer && (
+      <BufferlineHeader onOpenCommand={() => setCmdOpen(true)} cmdBtnRef={cmdBtnRef} />
+
+      <main
+        id="main"
+        className="w-full min-w-0 flex-1 pt-(--tmux-topbar) pb-[calc(var(--tmux-statusline)+1.25rem)]"
+      >
+        <span id="top" className="sr-only">
+          top
+        </span>
+        {children}
+      </main>
+
+      <StatuslineFooter
+        mode={cmdOpen ? "COMMAND" : "NORMAL"}
+        onOpenCommand={() => setCmdOpen(true)}
+      />
+
+      {cmdOpen && (
         <div
-          ref={panelRef}
-          id="mobile-drawer"
-          className="fixed inset-0 z-[100] lg:hidden"
+          className="tui-fade fixed inset-0 z-[100] flex items-start justify-center px-3 pt-16 sm:pt-24"
           role="dialog"
           aria-modal="true"
-          aria-label={t("menuLabel")}
+          aria-label="Command palette"
         >
-          <div aria-hidden="true" className="absolute inset-0 bg-surface/80" onClick={() => setDrawer(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-surface-container-lowest pt-11 pb-8 overflow-y-auto">
-            <button
-              ref={closeRef}
-              onClick={() => setDrawer(false)}
-              aria-label={t("closeMenu")}
-              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center text-outline hover:text-on-surface"
-            >
-              <span aria-hidden="true" className="material-symbols-outlined text-[24px]">
-                close
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close command palette"
+            onClick={() => setCmdOpen(false)}
+            className="absolute inset-0 cursor-default bg-black/70"
+          />
+          <div className="tui-pane relative z-10 w-full max-w-2xl border-primary/50 bg-surface-container">
+            <div className="tui-pane-header">
+              <span>
+                <span className="tui-pane-index">:</span> command palette
               </span>
-            </button>
-            <div className="shrink-0">
-              <Suspense fallback={null}>
-                <ExplorerSidebar onNavigate={() => setDrawer(false)} />
-              </Suspense>
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center px-2 text-outline transition-colors hover:text-on-surface"
+              >
+                [Esc]
+              </button>
             </div>
-            <div className="mx-space-md h-px bg-outline-variant/40" aria-hidden="true" />
-            <div className="shrink-0">
-              <Suspense fallback={null}>
-                <FileTreePanel onNavigate={() => setDrawer(false)} />
-              </Suspense>
-            </div>
+            <TerminalShell compact autoFocus onNavigate={() => setCmdOpen(false)} />
           </div>
         </div>
       )}

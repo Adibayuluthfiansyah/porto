@@ -149,6 +149,7 @@
     },
     "hero": {
       "role": "Full-Stack Developer",
+      "intro": "I build web applications for public services and small businesses. I’m currently learning cybersecurity.",
       "stack": "Learning cybersecurity",
       "location": "Pontianak, Indonesia",
       "telemetry": "Full-stack background, EN/ID"
@@ -193,8 +194,8 @@
   },
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
-    "homeDescription": "I'm a Full-Stack Developer currently learning cybersecurity and practicing bug hunting.",
-    "homeOgDescription": "I'm a Full-Stack Developer currently learning cybersecurity and practicing bug hunting.",
+    "homeDescription": "Full-stack developer based in Pontianak. See web projects for public services and small businesses, from document management to e-commerce and invoicing.",
+    "homeOgDescription": "Adibayu Luthfiansyah, a full-stack developer in Pontianak. Explore projects in e-commerce, invoicing, and public-sector document management.",
     "scrollingText": "FULL-STACK DEVELOPER • LEARNING CYBERSECURITY • ",
     "ariaHero": "Hero section",
     "ariaTitles": "Professional titles",
