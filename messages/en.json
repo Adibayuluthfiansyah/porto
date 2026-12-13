@@ -4,18 +4,21 @@
     "firstName": "Adibayu",
     "middleName": "Luthfiansyah",
     "lastName": "Setyawan",
-    "description": "I'm currently learning cybersecurity and practicing bug hunting.",
-    "cta1": "Let's Work Together",
+    "description": "I build web applications for public services and small businesses from Pontianak.",
+    "cta1": "Get in touch",
     "cta2": "View Projects",
     "imageAlt": "Profile photo of Adibayu Luthfiansyah"
   },
   "about": {
-    "label": "About Me",
-    "heading1": "Full-Stack",
-    "heading2": "Developer.",
-    "bio1": "I'm a <b>Full-Stack Developer</b> based in Pontianak, Indonesia. I've built production web applications for government agencies and MSMEs.",
-    "bio2": "My current focus is cybersecurity. I'm still learning and practicing bug hunting.",
-    "bio3": "I'm open to full-stack roles and freelance web projects.",
+    "label": "About",
+    "role": "Full-stack developer in Pontianak, Indonesia",
+    "workHeading": "Web development",
+    "bio1": "I build web applications for public services and small businesses. At Kubu Raya Social Services, I worked on the frontend for staff to upload documents, track their status, and manage accounts.",
+    "projectLink": "See the Dinsos project",
+    "securityHeading": "Web security",
+    "bio2": "I study web security alongside development. BMKG gave me a certificate of appreciation after I reported a vulnerability to its CSIRT.",
+    "certificateLink": "See the BMKG certificate",
+    "resumeLink": "View résumé",
     "techStack1Title": "Core Stack",
     "techStack2Title": "Tools"
   },
@@ -24,19 +27,21 @@
     "heading1": "Selected",
     "heading2": "Works.",
     "viewProject": "View Project",
+    "viewCode": "View code on GitHub",
+    "viewLive": "Open the app",
     "prevImage": "Previous image",
     "nextImage": "Next image",
     "goToImage": "Go to image {number}",
     "imageAlt": "{title} - image {number}",
     "certificates": {
       "label": "Certificates",
-      "heading": "Certificates.",
+      "heading": "Certificates",
       "viewCredential": "View certificate",
       "items": [
         {
           "id": "csirt-bmkg",
           "title": "BMKG Certificate of Appreciation",
-          "description": "Recognized for coordinating vulnerability findings and reporting them ethically to BMKG.",
+          "description": "I received this certificate after reporting a vulnerability to BMKG's incident response team.",
           "url": "/CSIRT-BMKG.pdf",
           "image": "/csirt-bmkg.webp",
           "imageAlt": "Certificate of Appreciation from BMKG awarded to Adibayu Luthfiansyah Setyawan"
@@ -46,53 +51,59 @@
     "noImage": "Preview unavailable",
     "items": [
       {
-        "id": "project-1",
-        "title": "Full-Stack E-Commerce Platform",
-        "type": "Fullstack Web Application",
-        "description": "A complete e-commerce platform supporting multi-vendor transactions with role-based dashboards for Admins, Sellers, and Customers. Features secure payment integration via Midtrans and cloud-based media management - built to handle high-volume traffic with Next.js and NestJS for optimal performance and scalability.",
-        "techStack": ["Next.js", "NestJS", "TypeScript", "PostgreSQL", "Tailwind CSS", "Prisma"]
+        "id": "posestrip",
+        "title": "PoseStrip",
+        "type": "Team project · In development",
+        "description": "My teammates and I are building a photo booth that runs in the browser. Users can take photos or upload them, choose a frame, and download their strip as a PNG or JPEG.",
+        "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
+        "techStack": ["Next.js"]
+      },
+      {
+        "id": "riffkernel",
+        "title": "RiffKernel",
+        "type": "Audio software · Experimental beta",
+        "description": "RiffKernel is a guitar effects workstation that runs in the browser. Build a pedalboard with amp and cabinet models, save your tones, and practice along with a backing track. Rust and WebAssembly process the audio locally.",
+        "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
+        "techStack": ["Rust", "WebAssembly", "Web Audio API"]
+      },
+      {
+        "id": "creed",
+        "title": "CREED",
+        "type": "Security tooling · Rust CLI",
+        "description": "CREED is a command-line tool for auditing repositories for exposed credentials. It checks configuration files and commit history so maintainers can find secrets that need to be removed or rotated.",
+        "imageAlts": ["CREED logo"],
+        "techStack": ["Rust", "Tokio"]
       },
       {
         "id": "project-2",
-        "title": "Dinsos Management System",
-        "type": "Frontend Web Application",
-        "description": "A document management system built for Kubu Raya's Social Services Department, streamlining workflows for government staff managing citizen documents. Reduced manual paperwork by enabling digital tracking and role-based access control - built with Next.js and TypeScript to modernize public services.",
+        "title": "Dinsos Kubu Raya Document System",
+        "type": "Internship · Frontend",
+        "description": "I worked on the frontend for the Kubu Raya Social Services office's internal document dashboard. Staff can upload files, track status, and manage accounts according to their access level.",
+        "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
       {
         "id": "project-3",
         "title": "Automated Invoicing SaaS",
-        "type": "Fullstack Web Application",
-        "description": "A SaaS invoicing platform helping small businesses automate billing workflows. Generates invoices, exports PDFs, and sends scheduled payment reminders via email - cutting manual admin time by hours per week. Built with Next.js Server Actions and integrated with Midtrans for seamless payment processing.",
+        "type": "Personal project · Full-stack",
+        "description": "I built a billing app for small businesses to create invoices, export PDFs, and send scheduled reminders. I integrated Midtrans payments and used Next.js Server Actions to verify payment status.",
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind"]
-      },
-      {
-        "id": "project-4",
-        "title": "Cangkir Tech",
-        "type": "Technology Agency",
-        "description": "Co-founded Cangkir alongside a compact team of three, driven by a mission to empower local MSMEs in Pontianak through modern digital transformation. As Lead Engineer, I architect the system foundation, oversee full-stack development, and align technical strategies with business objectives to deliver high-performance web applications that drive real business growth.",
-        "techStack": ["Business Strategy", "System Architecture", "Fullstack"]
-      },
-      {
-        "id": "project-5",
-        "title": "PhysicsHub Open Source",
-        "type": "Open Source Contribution",
-        "description": "Contributed to an interactive physics simulation platform built with Next.js. Improved the Developer Experience by re-configuring the Husky pre-commit hook. Implemented an automated Node.js script to detect and gracefully unstage 'package-lock.json', preventing accidental commits and failing CI pipelines without halting contributors' workflow.",
-        "techStack": ["Next.js", "Node.js", "Husky", "Git", "TypeScript"]
       }
     ]
   },
   "contact": {
     "label": "Contact",
-    "heading1": "Let's build",
-    "heading2": "something great.",
+    "heading": "Get in touch",
+    "description": "Email me about full-stack or backend roles and freelance web projects.",
+    "emailAction": "Send an email",
+    "profiles": "Elsewhere",
     "emailLabel": "Email",
     "emailValue": "adibayu@adibayuluthfiansyah.dev",
     "instagramLabel": "Instagram",
     "instagramValue": "@adibayuluthfiansyah"
   },
   "blog": {
-    "heading": "Notes.",
+    "heading": "Notes",
     "empty": "No posts yet.",
     "readMore": "Read post"
   },
@@ -159,12 +170,12 @@
       "projects": {
         "key": "p",
         "label": "Featured Projects",
-        "desc": "E-commerce, Dinsos, invoicing, Cangkir Tech"
+        "desc": "Photo booth, guitar effects, security tools, and web apps"
       },
       "experience": {
         "key": "e",
         "label": "Work Experience",
-        "desc": "Cangkir Tech and Dinsos experience"
+        "desc": "Frontend internship at Kubu Raya Social Services"
       },
       "skills": {
         "key": "s",
@@ -189,13 +200,13 @@
   "notFound": {
     "label": "Error 404",
     "title": "File not found.",
-    "description": "The page you are looking for does not exist or has been moved. Check the URL or head back to the dashboard.",
-    "backHome": "Back to dashboard"
+    "description": "Check the address or return home.",
+    "backHome": "Back to home"
   },
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
-    "homeDescription": "Full-stack developer based in Pontianak. See web projects for public services and small businesses, from document management to e-commerce and invoicing.",
-    "homeOgDescription": "Adibayu Luthfiansyah, a full-stack developer in Pontianak. Explore projects in e-commerce, invoicing, and public-sector document management.",
+    "homeDescription": "Portfolio of a full-stack developer in Pontianak, covering web apps and security tools.",
+    "homeOgDescription": "See PoseStrip, the RiffKernel guitar effects workstation, the CREED security CLI, and my work on document management and invoicing.",
     "scrollingText": "FULL-STACK DEVELOPER • LEARNING CYBERSECURITY • ",
     "ariaHero": "Hero section",
     "ariaTitles": "Professional titles",
@@ -206,19 +217,19 @@
     "pages": {
       "about": {
         "title": "About Me",
-        "description": "Adibayu Luthfiansyah is a Full-Stack Developer with experience building web applications. He is currently learning cybersecurity and practicing bug hunting."
+        "description": "Adibayu Luthfiansyah is a full-stack developer in Pontianak. His work includes an internal document dashboard for Kubu Raya Social Services and a vulnerability report acknowledged by BMKG."
       },
       "contact": {
         "title": "Contact",
-        "description": "Get in touch for freelance opportunities, collaboration, or project inquiries. Available via email and Instagram. Based in Pontianak, Indonesia."
+        "description": "Email Adibayu Luthfiansyah about full-stack or backend roles and freelance web projects."
       },
       "projects": {
         "title": "Projects",
-        "description": "Explore my portfolio of full-stack projects including e-commerce platforms, automated invoicing SaaS, and government management systems. Built with Next.js, NestJS, Go, TypeScript, and PostgreSQL."
+        "description": "See PoseStrip, the RiffKernel guitar effects workstation, the CREED security CLI, and my work on document management and invoicing."
       },
       "resume": {
         "title": "Resume",
-        "description": "Resume of Adibayu Luthfiansyah, a Full-Stack Developer with experience building web applications. Currently learning cybersecurity and practicing bug hunting."
+        "description": "Résumé of Adibayu Luthfiansyah, a full-stack developer in Pontianak. Includes his frontend internship, project work, and education."
       },
       "blog": {
         "title": "Blog",

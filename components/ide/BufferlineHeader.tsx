@@ -1,16 +1,16 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/routing";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 export const TMUX_WINDOWS = [
-  { index: 0, key: "1", name: "home", href: "/" as const },
-  { index: 1, key: "2", name: "about", href: "/about" as const },
-  { index: 2, key: "3", name: "projects", href: "/projects" as const },
-  { index: 3, key: "4", name: "blog", href: "/blog" as const },
-  { index: 4, key: "5", name: "resume", href: "/resume" as const },
-  { index: 5, key: "6", name: "contact", href: "/contact" as const },
-];
+  { key: "1", en: "Home", id: "Home", href: "/" },
+  { key: "2", en: "About", id: "Profil", href: "/about" },
+  { key: "3", en: "Projects", id: "Proyek", href: "/projects" },
+  { key: "4", en: "Notes", id: "Catatan", href: "/blog" },
+  { key: "5", en: "CV", id: "CV", href: "/resume" },
+  { key: "6", en: "Contact", id: "Kontak", href: "/contact" },
+] as const;
 
 export default function BufferlineHeader({
   onOpenCommand,
@@ -19,72 +19,46 @@ export default function BufferlineHeader({
   onOpenCommand: () => void;
   cmdBtnRef?: React.Ref<HTMLButtonElement>;
 }) {
-  const th = useTranslations("ide.header");
+  const text = useTranslations("ide.header");
+  const isId = useLocale() === "id";
   const pathname = usePathname();
+  const windows = TMUX_WINDOWS.filter((win) => win.href !== "/blog" || pathname.startsWith("/blog"));
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 h-(--tmux-topbar) border-b border-border/70 bg-background/90 font-mono text-xs backdrop-blur-sm">
-      <div className="mx-auto flex h-full w-full max-w-[80rem] items-center justify-between gap-2 px-3 sm:px-6">
-        {/* Left: Calm terminal session identity */}
-        <Link
-          href="/"
-          className="hidden shrink-0 items-center gap-2 py-1 text-on-surface transition-colors hover:text-primary md:flex"
-        >
-          <span aria-hidden="true" className="size-1.5 bg-primary" />
-          <span className="font-semibold tracking-tight">adibayu</span>
-          <span aria-hidden="true" className="text-outline/70">~/</span>
+    <header className="fixed inset-x-0 top-0 z-40 h-(--tmux-topbar) border-b border-dark-border bg-ink/95 font-mono text-xs backdrop-blur-sm">
+      <div className="site-container flex h-full items-center justify-between gap-2 max-sm:px-2">
+        <Link href="/" className="hidden shrink-0 items-center gap-2 text-white-wash hover:text-pink-dark md:flex">
+          <span aria-hidden="true" className="size-1.5 bg-pink-dark" />
+          <span>adibayu@portfolio</span>
         </Link>
-
-        {/* Center: Clean borderless Tmux window strip */}
-        <nav
-          aria-label={th("menuLabel")}
-          className="no-scrollbar flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:justify-center"
-        >
-          {TMUX_WINDOWS.map((win) => {
-            const isActive =
-              win.href === "/"
-                ? pathname === "/"
-                : pathname === win.href || pathname.startsWith(`${win.href}/`);
+        <nav aria-label={text("menuLabel")} className="flex min-w-0 flex-1 items-center justify-between gap-0.5 sm:justify-center sm:gap-2">
+          {windows.map((win) => {
+            const active = pathname === win.href || (win.href !== "/" && pathname.startsWith(`${win.href}/`));
+            const secondary = win.href === "/about" || win.href === "/blog";
             return (
               <Link
                 key={win.href}
                 href={win.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`relative flex min-h-11 shrink-0 items-center px-2.5 whitespace-nowrap transition-colors focus-visible:-outline-offset-4 sm:min-h-8 sm:px-3 ${
-                  isActive
-                    ? "bg-surface-container-high/90 font-medium text-primary"
-                    : "text-on-surface-variant hover:bg-surface-container/80 hover:text-on-surface"
-                }`}
+                aria-current={active ? "page" : undefined}
+                className={`terminal-tab relative min-h-11 shrink-0 items-center gap-1 whitespace-nowrap px-1.5 sm:px-3 ${secondary ? "hidden sm:flex" : "flex"} ${active ? "font-semibold text-white-wash" : "text-reading hover:text-white-wash"}`}
               >
-                <span className={isActive ? "text-primary/80" : "text-outline/70"}>
-                  {win.index}:
-                </span>
-                <span>{win.name}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-primary"
-                  />
-                )}
+                <span aria-hidden="true" className="hidden text-muted-olive md:inline">{win.key}:</span>
+                {isId ? win.id : win.en}
               </Link>
             );
           })}
         </nav>
-
-        {/* Right: Sleek command keycap trigger */}
-        <div className="flex shrink-0 items-center">
-          <button
-            ref={cmdBtnRef}
-            type="button"
-            onClick={onOpenCommand}
-            aria-label="Open command palette"
-            title="Command palette ( : or / )"
-            className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 border border-border/80 bg-surface-container px-2.5 text-[11px] text-on-surface-variant transition-colors hover:border-primary/60 hover:text-on-surface sm:min-h-7 sm:min-w-0"
-          >
-            <span className="font-semibold text-primary">:</span>
-            <span className="hidden sm:inline">cmd</span>
-          </button>
-        </div>
+        <button
+          ref={cmdBtnRef}
+          type="button"
+          onClick={onOpenCommand}
+          aria-label={isId ? "Buka menu dan terminal" : "Open menu and terminal"}
+          title={isId ? "Buka menu dan terminal (: atau /)" : "Open menu and terminal (: or /)"}
+          className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 px-1.5 text-white-wash hover:text-pink-dark sm:px-2"
+        >
+          <span aria-hidden="true" className="font-bold text-pink-dark">:</span>
+          <span>Menu</span>
+        </button>
       </div>
     </header>
   );

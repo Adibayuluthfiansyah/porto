@@ -40,13 +40,16 @@ const COMMAND_LIST = [
   "cd resume",
   "cd contact",
   "cat about.md",
+  "cat .signal",
+  "decrypt",
+  "certs",
   "cat contact",
   "lang en",
   "lang id",
   "clear",
 ];
 
-const QUICK_CHIPS = ["help", "neofetch", "ls", "cd projects", "cd resume"];
+const QUICK_CHIPS = ["help", "ls", "decrypt", "cd projects"];
 
 export default function TerminalShell({
   compact = false,
@@ -70,8 +73,8 @@ export default function TerminalShell({
       id: 0,
       lines: [
         isId
-          ? "Ketik 'help' untuk daftar perintah, atau klik chip di bawah."
-          : "Type 'help' for available commands, or click a chip below.",
+          ? "Ketik 'help' untuk daftar perintah."
+          : "Type 'help' for available commands.",
       ],
     },
   ]);
@@ -81,7 +84,7 @@ export default function TerminalShell({
   const nextId = useRef(1);
 
   useEffect(() => {
-    if (autoFocus) {
+    if (autoFocus && window.matchMedia("(pointer: fine)").matches) {
       inputRef.current?.focus();
     }
   }, [autoFocus]);
@@ -118,16 +121,34 @@ export default function TerminalShell({
     }
 
     if (cmd === "help" || cmd === "?") {
-      pushOutput(trimmed, [
-        "whoami          -> identity & current focus",
-        "neofetch        -> system & tech stack summary",
-        "ls              -> list portfolio routes",
-        "cd <target>     -> navigate (home, about, projects, blog, resume, contact)",
-        "cat about.md    -> quick bio",
-        "cat contact     -> email & social links",
-        "lang <en|id>    -> switch language",
-        "clear           -> clear terminal output",
-      ]);
+      pushOutput(
+        trimmed,
+        isId
+          ? [
+              "whoami          -> identitas & fokus saat ini",
+              "neofetch        -> ringkasan sistem & tech stack",
+              "ls              -> daftar rute portofolio",
+              "cd <target>     -> navigasi (home, about, projects, blog, resume, contact)",
+              "cat about.md    -> ringkasan bio",
+              "cat contact     -> email & tautan sosial",
+              "decrypt         -> baca catatan dari arsip",
+              "certs           -> buka sertifikat BMKG",
+              "lang <en|id>    -> ganti bahasa",
+              "clear           -> bersihkan output terminal",
+            ]
+          : [
+              "whoami          -> identity & current focus",
+              "neofetch        -> system & tech stack summary",
+              "ls              -> list portfolio routes",
+              "cd <target>     -> navigate (home, about, projects, blog, resume, contact)",
+              "cat about.md    -> quick bio",
+              "cat contact     -> email & social links",
+              "decrypt         -> read an archive note",
+              "certs           -> open the BMKG certificate entry",
+              "lang <en|id>    -> switch language",
+              "clear           -> clear terminal output",
+            ],
+      );
       return;
     }
 
@@ -137,8 +158,8 @@ export default function TerminalShell({
         [
           "Adibayu Luthfiansyah Setyawan",
           isId
-            ? "Full-Stack Developer | Co-Founder @ PT Cangkir Tech | Belajar Keamanan Siber"
-            : "Full-Stack Developer | Co-Founder @ PT Cangkir Tech | Learning Cybersecurity",
+            ? "Independent Full-Stack Developer | Keamanan Siber"
+            : "Independent Full-Stack Developer | Cybersecurity",
           "Pontianak, Indonesia",
         ],
         "accent",
@@ -149,23 +170,61 @@ export default function TerminalShell({
     if (cmd === "neofetch") {
       pushOutput(trimmed, [
         "user   : adibayu@portfolio",
-        "role   : Full-Stack Developer / Lead Engineer",
-        "org    : PT Cangkir Tech (Pontianak, ID)",
+        "role   : Full-Stack Developer",
+        "status : Independent (Pontianak, ID)",
         "stack  : TypeScript, Go, Rust, Next.js, PostgreSQL",
         "tools  : Docker, Nginx, Linux, Git",
-        "focus  : Web Systems & Bug Hunting (CSIRT BMKG Appreciated)",
+        isId
+          ? "fokus  : Sistem Web & Bug Hunting (Apresiasi CSIRT BMKG)"
+          : "focus  : Web Systems & Bug Hunting (CSIRT BMKG disclosure)",
       ]);
       return;
     }
 
     if (cmd === "ls" || cmd === "dir") {
-      pushOutput(trimmed, [
-        "drwxr-xr-x  projects/   (5 works + certificates)",
-        "drwxr-xr-x  blog/       (technical notes)",
-        "-rw-r--r--  about.md    (man adibayu)",
-        "-rw-r--r--  resume.md   (experience & CV.pdf)",
-        "-rw-r--r--  contact     (email & socials)",
-      ]);
+      pushOutput(
+        trimmed,
+        isId
+          ? [
+              "drwxr-xr-x  projects/   (proyek & sertifikat)",
+              "drwxr-xr-x  blog/       (catatan teknis)",
+              "-rw-r--r--  about.md    (man adibayu)",
+              "-rw-r--r--  resume.md   (pengalaman & CV.pdf)",
+              "-rw-r--r--  contact     (email & media sosial)",
+            ]
+          : [
+              "drwxr-xr-x  projects/   (projects & certificate)",
+              "drwxr-xr-x  blog/       (technical notes)",
+              "-rw-r--r--  about.md    (man adibayu)",
+              "-rw-r--r--  resume.md   (experience & CV.pdf)",
+              "-rw-r--r--  contact     (email & socials)",
+            ],
+      );
+      return;
+    }
+
+    if (cmd === "decrypt" || (cmd === "cat" && arg === ".signal")) {
+      pushOutput(
+        trimmed,
+        [
+          "~/certs/CSIRT-BMKG.pdf",
+          isId ? "BMKG memberi sertifikat ini atas laporan celah keamanan." : "BMKG issued this certificate for a vulnerability report.",
+          isId ? "Ketik 'certs' untuk membuka arsipnya." : "Type 'certs' to open the archive.",
+        ],
+        "accent",
+      );
+      return;
+    }
+
+    if (cmd === "certs" || cmd === "security") {
+      router.push("/projects#certificates");
+      onNavigate?.();
+      return;
+    }
+
+    if (cmd === "dossier" || (cmd === "man" && arg === "adibayu")) {
+      router.push("/about");
+      onNavigate?.();
       return;
     }
 
@@ -173,8 +232,8 @@ export default function TerminalShell({
       if (arg === "about" || arg === "about.md") {
         pushOutput(trimmed, [
           isId
-            ? "Full-Stack Developer di Pontianak. Membangun aplikasi web produksi untuk layanan publik (Dinsos Kubu Raya) dan UMKM (PT Cangkir Tech). Saat ini mendalami keamanan siber dan bug hunting."
-            : "Full-Stack Developer in Pontianak. Built production web apps for public services (Dinsos Kubu Raya) and MSMEs (PT Cangkir Tech). Currently focusing on cybersecurity and bug hunting.",
+            ? "Full-Stack Developer independen di Pontianak. Membangun aplikasi web produksi dan mendalami keamanan siber serta bug hunting."
+            : "Independent Full-Stack Developer in Pontianak. Building production web systems and focusing on cybersecurity & bug hunting.",
         ]);
         return;
       }
@@ -187,36 +246,56 @@ export default function TerminalShell({
         ]);
         return;
       }
-      pushOutput(trimmed, [`cat: ${arg || "(empty)"}: No such file. Try 'cat about.md' or 'cat contact'.`], "error");
+      pushOutput(
+        trimmed,
+        [
+          isId
+            ? `cat: ${arg || "(kosong)"}: File tidak ditemukan. Coba 'cat about.md' atau 'cat contact'.`
+            : `cat: ${arg || "(empty)"}: No such file. Try 'cat about.md' or 'cat contact'.`,
+        ],
+        "error",
+      );
       return;
     }
 
     if (cmd === "lang" || cmd === "locale") {
       if (arg === "en" || arg === "id") {
-        pushOutput(trimmed, [`Switching locale -> ${arg.toUpperCase()}...`], "accent");
+        pushOutput(
+          trimmed,
+          [isId ? `Mengganti bahasa -> ${arg.toUpperCase()}...` : `Switching locale -> ${arg.toUpperCase()}...`],
+          "accent",
+        );
         router.replace(pathname, { locale: arg });
         onNavigate?.();
         return;
       }
-      pushOutput(trimmed, ["Usage: lang en | lang id"], "error");
+      pushOutput(trimmed, [isId ? "Penggunaan: lang en | lang id" : "Usage: lang en | lang id"], "error");
       return;
     }
 
     if (cmd === "cd" || cmd === "open" || cmd === "go") {
       const target = ROUTES[arg];
       if (target) {
-        pushOutput(trimmed, [`Opening ${target}...`], "accent");
+        pushOutput(trimmed, [isId ? `Membuka ${target}...` : `Opening ${target}...`], "accent");
         router.push(target);
         onNavigate?.();
         return;
       }
-      pushOutput(trimmed, [`cd: no such route '${arg}'. Try: home, about, projects, blog, resume, contact.`], "error");
+      pushOutput(
+        trimmed,
+        [
+          isId
+            ? `cd: rute '${arg}' tidak ditemukan. Coba: home, about, projects, blog, resume, contact.`
+            : `cd: no such route '${arg}'. Try: home, about, projects, blog, resume, contact.`,
+        ],
+        "error",
+      );
       return;
     }
 
     if (ROUTES[cmd]) {
       const target = ROUTES[cmd];
-      pushOutput(trimmed, [`Opening ${target}...`], "accent");
+      pushOutput(trimmed, [isId ? `Membuka ${target}...` : `Opening ${target}...`], "accent");
       router.push(target);
       onNavigate?.();
       return;
@@ -226,7 +305,7 @@ export default function TerminalShell({
       trimmed,
       [
         isId
-          ? `zsh: command not found: ${cmd}. Ketik 'help' untuk bantuan.`
+          ? `zsh: perintah tidak ditemukan: ${cmd}. Ketik 'help' untuk bantuan.`
           : `zsh: command not found: ${cmd}. Type 'help' for available commands.`,
       ],
       "error",
@@ -260,32 +339,33 @@ export default function TerminalShell({
       return;
     }
     if (e.key === "Tab") {
-      e.preventDefault();
+      // Fix keyboard trap: only preventDefault when an autocomplete match actually exists
       const q = input.trim().toLowerCase();
       if (!q) return;
-      const match = COMMAND_LIST.find((c) => c.startsWith(q));
-      if (match) setInput(match);
+      const match = COMMAND_LIST.find((c) => c.startsWith(q) && c !== q);
+      if (match) {
+        e.preventDefault();
+        setInput(match);
+      }
     }
   };
 
   return (
-    <div className="flex flex-col font-mono text-xs sm:text-[13px]">
-      {output.length > 0 && (
+    <div className={`flex flex-col bg-ink font-mono text-xs text-white-wash sm:text-[13px] ${compact ? "" : "home-terminal"}`}>
+      {output.length > 0 && (compact || output.length > 1 || output[0].command) && (
         <div
           ref={scrollRef}
           aria-live="polite"
-          className={`space-y-2 overflow-y-auto px-3.5 py-3 text-on-surface-variant ${
-            compact ? "max-h-44" : "max-h-52"
+          className={`space-y-2 overflow-y-auto px-4 py-3.5 text-muted-olive ${
+            compact ? "max-h-44" : "max-h-56"
           }`}
         >
           {output.map((entry) => (
-            <div key={entry.id} className="space-y-0.5">
+            <div key={entry.id} className={entry.command ? "terminal-output space-y-0.5" : "space-y-0.5"}>
               {entry.command && (
-                <p className="text-on-surface">
-                  <span className="text-primary">adibayu@portfolio</span>
-                  <span className="text-outline">:</span>
-                  <span className="text-secondary">~</span>
-                  <span className="text-outline">$ </span>
+                <p className="text-white-wash">
+                  <span className="text-pink-dark">adibayu@portfolio</span>
+                  <span className="text-muted-olive">:~$ </span>
                   <span>{entry.command}</span>
                 </p>
               )}
@@ -296,8 +376,8 @@ export default function TerminalShell({
                     entry.tone === "error"
                       ? "text-error"
                       : entry.tone === "accent"
-                        ? "text-primary"
-                        : "text-on-surface-variant"
+                        ? "text-pink-dark"
+                        : "text-white-wash/85"
                   }`}
                 >
                   {line}
@@ -308,15 +388,13 @@ export default function TerminalShell({
         </div>
       )}
 
-      <div className="flex items-center gap-2 border-t border-border bg-surface-container-lowest/60 px-3.5 py-2">
+      <div className="flex items-center gap-2 border-t border-dark-border bg-ink-panel px-4 py-2.5">
         <label htmlFor={compact ? "cmd-palette-input" : "home-shell-input"} className="sr-only">
           {isId ? "Perintah terminal" : "Terminal command"}
         </label>
         <span aria-hidden="true" className="shrink-0 select-none">
-          <span className="hidden text-primary sm:inline">adibayu@portfolio</span>
-          <span className="hidden text-outline sm:inline">:</span>
-          <span className="text-secondary">~</span>
-          <span className="text-outline">$</span>
+          <span className="hidden text-pink-dark sm:inline">adibayu@portfolio</span>
+          <span className="text-muted-olive">:~$</span>
         </span>
         <div className="relative flex min-w-0 flex-1 items-center">
           <input
@@ -330,19 +408,19 @@ export default function TerminalShell({
             autoCapitalize="none"
             autoComplete="off"
             placeholder={isId ? "ketik help, ls, cd projects..." : "type help, ls, cd projects..."}
-            className="min-h-10 w-full bg-transparent text-base text-on-surface placeholder:text-outline/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-8 sm:text-[13px]"
+            className="min-h-10 w-full bg-transparent text-base text-white-wash placeholder:text-muted-olive/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink sm:min-h-8 sm:text-[13px]"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-border/70 px-3.5 py-2">
-        <span className="mr-1 text-[11px] text-outline">{isId ? "cepat:" : "quick:"}</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-dark-border/80 px-4 py-2.5">
+        {compact && <span className="mr-1 text-[11px] text-muted-olive">{isId ? "cepat:" : "quick:"}</span>}
         {QUICK_CHIPS.map((chip) => (
           <button
             key={chip}
             type="button"
             onClick={() => runCommand(chip)}
-            className="inline-flex min-h-10 cursor-pointer items-center border border-border bg-surface-container-high/50 px-2.5 py-1 text-xs text-on-surface-variant transition-colors hover:border-primary hover:text-primary sm:min-h-8 sm:text-[11px]"
+            className="inline-flex min-h-10 cursor-pointer items-center border border-dark-border bg-ink-panel px-2.5 py-1 text-xs text-muted-olive transition-colors hover:border-pink hover:text-white-wash sm:min-h-8 sm:text-[11px]"
           >
             {chip}
           </button>

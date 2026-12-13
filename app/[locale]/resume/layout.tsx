@@ -26,7 +26,6 @@ export async function generateMetadata({
       "Next.js Experience",
       "Go Developer",
       "NestJS Developer",
-      "Cangkir Tech",
       "Pontianak Developer",
       "Cybersecurity Learning",
     ],

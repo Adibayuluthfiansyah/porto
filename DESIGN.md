@@ -1,33 +1,26 @@
-# Portfolio Design System
+# Portfolio design
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
+The site borrows its navigation and reading surfaces from Vim and tmux. The Home portrait and certificate archive carry the darker mood. Long text, project screenshots, and contact details use a quieter background.
 
-Hybrid Terminal-First Portfolio combining a Tmux/Lazygit-inspired tiled TUI home workspace with calm Linux `man page` / Markdown reader inner pages.
+## Color and type
 
-## Color Tokens
+| Role | Value |
+| --- | --- |
+| Background | `#050606` |
+| Panel | `#0B0D0D` |
+| Headings and primary text | `#E8E6E1` |
+| Reading text | `#BDC3BF` |
+| Secondary metadata | `#8A908E` |
+| Signal text and focus accents | `#FF4D6D` |
+| Decorative signal | `#D9163B` |
+| Borders | `#1F2424` |
 
-| Role | Value | Purpose |
-| --- | --- | --- |
-| Tmux canvas | `#0c0e12` | Outer terminal backdrop |
-| Pane surface | `#12151b` | Content panes and reader containers |
-| Elevated surface | `#191e27` | Hover rows, active tabs, command overlay |
-| Pane border | `#28303d` | Crisp 0px 1px pane framing |
-| Active border | `#3f4b5e` | Focused or hovered pane boundary |
-| Primary text | `#edf0f5` | Headings and primary copy (>14:1 contrast) |
-| Secondary text | `#9aa5b8` | Descriptions and metadata (>6.5:1 contrast) |
-| Primary accent | `#6ee7b7` | Prompts, active tab, focused pane index, cursor |
-| Secondary accent | `#7dd3fc` | Directory paths and interactive links |
-| Mode accent | `#f5c26b` | `COMMAND` mode badge and active flags (sparse) |
+Host Grotesk handles names, headings, and reading text. Fira Code identifies routes, prompts, controls, and metadata. Panels use square corners. The header shows the numbered buffers on desktop and keeps Home, Projects, CV, and Contact visible on phones.
 
-## Typography
+## Motion
 
-- `JetBrains Mono` drives the terminal chrome: Tmux window bar, pane titles (`[1] whoami`), CLI prompts, key-value specs, navigation shortcuts, metadata, and statusline.
-- `system-ui` sans-serif is reserved for multi-sentence prose (`about`, `blog`, `resume`, project descriptions) at 16px / 1.7 line-height for effortless reading.
-
-## Layout & Interaction
-
-- **Global Tmux Frame**: Top window bar (`[0:home]`..`[5:contact]`, locale switch, `:` command trigger) and bottom statusline (`NORMAL`/`COMMAND`, git branch, path, shortcut hints, clock). No IDE sidebar.
-- **Home (`/`)**: Asymmetric 4-pane TUI grid (`[1] whoami`, `[2] portrait.webp`, `[3] ls ~/projects` with live Lazygit-style split preview, `[4] shell` interactive CLI).
-- **Inner Pages**: Spacious single-pane `man page` / Markdown reader (`max-w-5xl`).
-- **Keyboard & CLI**: `1`-`6` jump tabs, `j`/`k` navigate projects, `:` or `/` opens the global command palette, `Esc` returns to `NORMAL`. Shell supports `help`, `whoami`, `neofetch`, `ls`, `cd`, `cat`, `lang`, `clear`, `Tab` autocomplete, and arrow history.
-- **Motion**: Restrained `150ms` transitions, step-end cursor blink, and `180ms` preview fade, respecting `prefers-reduced-motion`.
+- Five cursors draw guides and assemble the name, portrait, bio, links and shell over 5.3 seconds. Rebuild replays the sequence. Scrolling or keyboard input skips it.
+- On desktop and mobile, each decoded video frame is sampled into a grid of characters. Pause freezes the portrait.
+- The 3D project gallery rotates automatically on wider screens and pauses for interaction. Phones use the project list.
+- The transition between selected work and the dossier contracts both sections and splits their edges into pixel strips as the reader scrolls.
+- Reduced motion keeps the static portrait and project list and skips the assembly and rift.

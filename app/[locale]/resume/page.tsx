@@ -19,71 +19,67 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
     role: "Full-Stack Developer",
     profileTitle: isId ? "Profil" : "Profile",
     profileText: isId
-      ? "Full-Stack Developer dengan pengalaman membangun sistem produksi untuk instansi pemerintah dan UMKM. Fokus saya sekarang adalah keamanan siber, dan saya masih belajar serta berlatih bug hunting."
-      : "Full-Stack Developer with experience building production systems for government agencies and MSMEs. My current focus is cybersecurity, and I'm still learning and practicing bug hunting.",
+      ? "Full-Stack Developer dari Pontianak yang terbiasa membangun aplikasi web untuk instansi pemerintah dan bisnis lokal. Saat ini fokus di pengembangan sistem web serta riset keamanan web (tercatat dalam apresiasi CSIRT BMKG)."
+      : "Full-Stack Developer from Pontianak with hands-on experience shipping web software for government offices and local businesses. Currently focused on web systems and security research (acknowledged by CSIRT BMKG).",
     experienceTitle: isId ? "Pengalaman" : "Experience",
-    projectsTitle: isId ? "Proyek" : "Projects",
+    projectsTitle: isId ? "Proyek Pilihan" : "Selected Projects",
     educationTitle: isId ? "Pendidikan" : "Education",
-    availableFor: isId ? "Tersedia Untuk" : "Available For",
-    fullTimeRoles: isId ? "Peran full-time" : "Full-time roles",
+    availableFor: isId ? "Terbuka Untuk" : "Open To",
+    fullTimeRoles: isId ? "Posisi full-time" : "Full-time roles",
     fullTimeDesc: isId
-      ? "Posisi Full-Stack Developer"
-      : "Full-Stack Developer roles",
-    freelanceProjects: isId ? "Proyek freelance" : "Freelance projects",
+      ? "Full-Stack atau Backend Engineer"
+      : "Full-Stack or Backend Engineer",
+    freelanceProjects: isId ? "Proyek lepas" : "Direct freelance",
     freelanceDesc: isId
-      ? "Pengembangan web full-stack untuk startup dan UMKM"
-      : "Full-stack web development for startups and MSMEs",
-    linksTitle: "Links",
-    techStackTitle: "Tech Stack",
-    toolsTitle: "Tools",
+      ? "Pengembangan aplikasi web untuk tim produk dan bisnis"
+      : "Web application builds for product teams and businesses",
+    linksTitle: isId ? "Tautan" : "Links",
+    techStackTitle: isId ? "Teknologi" : "Tech stack",
+    toolsTitle: isId ? "Alat" : "Tools",
   };
 
   return (
     <IdeShell>
     <div className="workspace-page resume-page">
       <style>{`
+        @page { size: A4; margin: 12mm 14mm; }
         @media print {
-          nav,
-          header,
-          aside,
-          footer,
-          .no-print {
-            display: none !important;
-          }
-          section {
-            page-break-inside: avoid;
-          }
+          header, footer, .no-print { display: none !important; }
           * {
-            color: black !important;
-            background: white !important;
-          }
-          .border-l,
-          [class*="border-"] {
-            border-color: #333 !important;
-          }
-          .rounded-full {
-            background-color: #000 !important;
-          }
-          * {
+            color: #121212 !important;
+            background: transparent !important;
             box-shadow: none !important;
-            transition: none !important;
           }
           main#main,
-          div:has(> main#main),
-          .resume-page {
+          .resume-page,
+          .resume-page .tui-pane > div {
             padding: 0 !important;
           }
-          .resume-page {
-            max-width: 100% !important;
-            margin: 0 !important;
+          .resume-page { max-width: none; }
+          .resume-page .workspace-heading {
+            font-size: 26pt;
+            line-height: 1.05;
           }
-          .ring-4 {
-            box-shadow: none !important;
+          .resume-page .tui-pane { border: 0; }
+          .resume-page .resume-content {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 29%;
+            gap: 1.25rem;
+            margin-top: 1rem;
           }
-          body {
-            margin: 0;
-            padding: 20px;
+          .resume-page section { break-inside: avoid; }
+          .resume-page h2 { margin-bottom: 0.45rem; }
+          .resume-page h3 { font-size: 12pt; }
+          .resume-page p,
+          .resume-page li { font-size: 9.5pt; line-height: 1.45; }
+          .resume-page .resume-content > div > section + section { margin-top: 1rem; }
+          .resume-page .resume-content a { min-height: 1.8em; }
+          .resume-sidebar {
+            padding: 0 0 0 0.8rem !important;
+            border-top: 0;
+            border-left: 1px solid #c3c3c3;
           }
+          .resume-page .border-l { border-color: #c3c3c3; }
         }
       `}</style>
       <div className="mb-4 no-print">
@@ -98,19 +94,19 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
           <a
             href="/CV.pdf"
             download="Adibayu_Luthfiansyah_Resume.pdf"
-            className="inline-flex min-h-10 items-center gap-2 border border-primary bg-primary/10 px-3 font-mono text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-on-primary"
+            className="terminal-action"
           >
             <Download aria-hidden="true" size={14} />
             {copy.downloadPdf}
           </a>
         </div>
 
-          <div className="border-b border-outline-variant px-5 py-8 sm:px-8 sm:py-10">
-            <h1 className="workspace-heading max-w-[24ch]">
+          <div className="border-b border-outline-variant px-5 py-4 sm:px-8 sm:py-8">
+            <h1 className="workspace-heading max-w-[32ch] max-sm:text-[clamp(1.55rem,7vw,2.15rem)]">
               Adibayu Luthfiansyah Setyawan
             </h1>
             <p className="workspace-kicker mt-3">{copy.role}</p>
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-on-surface-variant">
+            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-0 text-sm text-on-surface-variant">
                 <a
                   href="mailto:adibayu@adibayuluthfiansyah.dev"
                   className="flex min-h-11 min-w-0 items-center gap-2 underline-offset-4 hover:underline"
@@ -127,7 +123,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
             </div>
           </div>
 
-          <div className="grid gap-8 px-5 py-8 sm:px-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
+          <div className="resume-content grid gap-8 px-5 py-8 sm:px-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
             <div className="min-w-0 space-y-10">
               {/* profile */}
               <section>
@@ -146,39 +142,6 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </h2>
 
                 <div className="space-y-7">
-                  {/* PT Cangkir Tech */}
-                  <div className="border-l border-outline-variant pl-4">
-
-                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-xl font-semibold text-on-surface">
-                        Co-Founder & Lead Engineer
-                      </h3>
-                      <span className="font-mono text-xs text-outline">
-                        January 2026 – Present
-                      </span>
-                    </div>
-                    <p className="text-on-surface font-medium text-sm mb-4">
-                      PT Cangkir Tech, Pontianak, Indonesia
-                    </p>
-                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
-                      <li>
-                        {isId
-                          ? "Mendirikan PT Cangkir Tech dan memimpin pengerjaan proyek klien dari penggalian kebutuhan dan penentuan lingkup teknis hingga rilis."
-                          : "Co-founded PT Cangkir Tech and led client delivery from discovery and technical scoping to release."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Membangun sistem web untuk klien UMKM di Pontianak, menerjemahkan kebutuhan bisnis menjadi produk yang berjalan sesuai tenggat."
-                          : "Built web systems for MSME clients in Pontianak, turning business requirements into working products under real deadlines."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Menyusun arah teknis dan standar kode untuk tim kecil."
-                          : "Set technical direction and code standards for a small team."}
-                      </li>
-                    </ul>
-                  </div>
-
                   {/* Dinas Sosial */}
                   <div className="border-l border-outline-variant pl-4">
 
@@ -186,8 +149,8 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                       <h3 className="text-xl font-semibold text-on-surface">
                         Frontend Developer Intern
                       </h3>
-                      <span className="font-mono text-xs text-outline">
-                        November 2025 – January 2026
+                      <span className="font-mono text-xs text-muted-olive">
+                        {isId ? "November 2025 – Januari 2026" : "November 2025 – January 2026"}
                       </span>
                     </div>
                     <p className="text-on-surface font-medium text-sm mb-4">
@@ -196,18 +159,18 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
-                          ? "Mengganti proses dokumen manual dengan dashboard berbasis peran untuk instansi sosial pemerintah."
-                          : "Replaced manual document handling with a role-based dashboard for a government social services agency."}
+                          ? "Mengganti rekap berkas manual dengan dashboard web berbasis peran untuk staf Dinas Sosial."
+                          : "Replaced a manual document workflow with a role-based web dashboard for Social Services staff."}
                       </li>
                       <li>
                         {isId
-                          ? "Membangun alur unggah dokumen, pelacakan real-time, dan administrasi pengguna untuk manajemen kasus internal."
-                          : "Built document upload, real-time tracking, and user administration for internal case management."}
+                          ? "Membuat fitur unggah berkas, pelacakan status secara langsung, dan manajemen akun internal."
+                          : "Implemented file uploads, live status tracking, and internal user management."}
                       </li>
                       <li>
                         {isId
-                          ? "Menambahkan pencatatan aktivitas dan protected route untuk kebutuhan audit dan keamanan data."
-                          : "Added activity logging and protected routes for audit and data security."}
+                          ? "Menambahkan log aktivitas dan proteksi rute untuk menjaga akses data dan jejak audit."
+                          : "Added activity logging and route guards to keep internal records auditable."}
                       </li>
                     </ul>
                   </div>
@@ -221,38 +184,19 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </h2>
 
                 <div className="space-y-7">
-                  {/* E-Commerce */}
                   <div className="border-l border-outline-variant pl-4">
-
                     <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-xl font-semibold text-on-surface">
-                        Full-Stack E-Commerce Platform
-                      </h3>
-                      <span className="font-mono text-xs text-outline">
-                        {isId ? "Proyek Pribadi" : "Personal Project"}
+                      <h3 className="text-xl font-semibold text-on-surface">CREED</h3>
+                      <span className="font-mono text-xs text-muted-olive">
+                        {isId ? "Alat keamanan" : "Security tooling"}
                       </span>
                     </div>
-                    <p className="text-on-surface font-medium text-sm mb-4">
-                      Next.js · NestJS · TypeScript · PostgreSQL · Prisma ·
-                      Midtrans
+                    <p className="mb-3 text-sm font-medium text-on-surface">Rust · Tokio</p>
+                    <p className="text-sm leading-6 text-on-surface-variant">
+                      {isId
+                        ? "CLI untuk mengaudit kredensial yang terekspos di file konfigurasi dan riwayat commit."
+                        : "A CLI for auditing exposed credentials in configuration files and commit history."}
                     </p>
-                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
-                      <li>
-                        {isId
-                          ? "Membangun platform e-commerce multi-vendor dengan dashboard Admin, Seller, dan Customer."
-                          : "Built a multi-vendor e-commerce platform with Admin, Seller, and Customer dashboards."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Membangun backend type-safe berbasis NestJS dan Prisma untuk menjaga integritas data, lalu mengintegrasikan cloud media storage dan Midtrans untuk alur checkout."
-                          : "Built a type-safe backend with NestJS and Prisma to maintain data integrity, then integrated cloud media storage and Midtrans for checkout."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Menangani eksekusi full-stack end-to-end: desain skema, kontrak API, implementasi frontend, hingga deployment cloud."
-                          : "Owned full-stack execution end to end: schema design, API contracts, frontend implementation, and cloud deployment."}
-                      </li>
-                    </ul>
                   </div>
 
                   {/* Invoicing SaaS */}
@@ -262,7 +206,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                       <h3 className="text-xl font-semibold text-on-surface">
                         Automated Invoicing SaaS
                       </h3>
-                      <span className="font-mono text-xs text-outline">
+                      <span className="font-mono text-xs text-muted-olive">
                         {isId ? "Proyek Pribadi" : "Personal Project"}
                       </span>
                     </div>
@@ -273,18 +217,18 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
                       <li>
                         {isId
-                          ? "Membangun SaaS invoicing untuk bisnis kecil yang mengotomatisasi pembuatan invoice, pengingat email, dan pelacakan pembayaran dengan scheduled jobs."
-                          : "Built an invoicing SaaS for small businesses that automated invoice generation, email reminders, and collection tracking with scheduled jobs."}
+                          ? "Membuat aplikasi penagihan untuk bisnis kecil dengan pembuatan invoice otomatis, ekspor PDF, dan pengingat email terjadwal."
+                          : "Created a billing app for small businesses with automated invoice creation, PDF export, and scheduled email reminders."}
                       </li>
                       <li>
                         {isId
-                          ? "Mengintegrasikan Midtrans dengan Next.js Server Actions yang aman untuk menghadirkan alur pembayaran production-ready dengan pengamanan autentikasi modern."
-                          : "Integrated Midtrans using secure Next.js Server Actions to deliver a production-ready payment flow with modern authentication safeguards."}
+                          ? "Menghubungkan Midtrans lewat Next.js Server Actions dengan validasi sesi dan verifikasi status pembayaran."
+                          : "Connected Midtrans via Next.js Server Actions with session validation and payment status verification."}
                       </li>
                       <li>
                         {isId
-                          ? "Merancang produk secara end-to-end, dari skema database dan logika billing hingga dashboard klien, untuk menyelesaikan masalah invoicing nyata bagi pemilik bisnis."
-                          : "Designed the product end to end, from database schema and billing logic to the client dashboard, to solve real invoicing pain points for business owners."}
+                          ? "Merancang skema database, logika penagihan, dan dashboard klien dari awal sampai siap pakai."
+                          : "Designed the database schema, billing rules, and client dashboard from scratch."}
                       </li>
                     </ul>
                   </div>
@@ -302,23 +246,23 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <h3 className="text-xl font-semibold text-on-surface">
                       Universitas Muhammadiyah Pontianak
                     </h3>
-                    <span className="font-mono text-xs text-outline">
+                    <span className="font-mono text-xs text-muted-olive">
                       2022 – 2026
                     </span>
                   </div>
                   <p className="text-sm leading-6 text-on-surface-variant">
                     {isId
-                      ? "S1 Informatika (Teknik Informatika)"
-                      : "Bachelor of Computer Science in Informatics Engineering"}
+                      ? "S1 Teknik Informatika"
+                      : "B.Sc. in Informatics Engineering"}
                   </p>
-                  <p className="mt-1 font-mono text-xs text-outline">
-                    GPA: 3.63 / 4.00
+                  <p className="mt-1 font-mono text-xs text-muted-olive">
+                    {isId ? "IPK: 3.63 / 4.00" : "GPA: 3.63 / 4.00"}
                   </p>
                 </div>
               </section>
             </div>
 
-            <div className="min-w-0 space-y-8 border-t border-outline-variant pt-8 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-8">
+            <div className="resume-sidebar min-w-0 space-y-8 border-t border-outline-variant pt-8 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-8">
               {/* availability section */}
               <section>
                 <h2 className="workspace-kicker mb-4">
@@ -329,7 +273,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <span className="text-on-surface font-medium text-sm">
                       {copy.fullTimeRoles}
                     </span>
-                    <span className="text-xs text-outline leading-relaxed">
+                    <span className="text-xs text-muted-olive leading-relaxed">
                       {copy.fullTimeDesc}
                     </span>
                   </div>
@@ -338,7 +282,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <span className="text-on-surface font-medium text-sm">
                       {copy.freelanceProjects}
                     </span>
-                    <span className="text-xs text-outline leading-relaxed">
+                    <span className="text-xs text-muted-olive leading-relaxed">
                       {copy.freelanceDesc}
                     </span>
                   </div>

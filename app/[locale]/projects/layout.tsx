@@ -19,7 +19,7 @@ export async function generateMetadata({
     path: "/projects",
     keywords: [
       "Full Stack Projects",
-      "E-Commerce Platform",
+      "Rust Security CLI",
       "SaaS Application",
       "Next.js Projects",
       "Go Backend",

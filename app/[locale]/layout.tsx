@@ -1,3 +1,4 @@
+import { PageRift } from "@/components/motion/RiftTransition";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
@@ -11,20 +12,28 @@ import { notFound } from "next/navigation";
 /* Self-hosted so builds never depend on a Google Fonts fetch.
    next/font/google intermittently fails on Turbopack when Google returns
    extensionless /l/font?kit=... URLs (vercel/next.js#99114). */
-const jetbrainsMono = localFont({
-  src: "../fonts/JetBrainsMono-latin.woff2",
-  weight: "400 700",
-  style: "normal",
-  variable: "--font-jetbrains-mono",
+const firaCode = localFont({
+  src: [
+    { path: "../fonts/FiraCode-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/FiraCode-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/FiraCode-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/FiraCode-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-fira-code",
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
-const materialSymbols = localFont({
-  src: "../fonts/MaterialSymbolsOutlined.woff2",
-  variable: "--font-material-symbols",
-  display: "block",
-  adjustFontFallback: false,
+const hostGrotesk = localFont({
+  src: [
+    { path: "../fonts/HostGrotesk-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/HostGrotesk-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/HostGrotesk-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/HostGrotesk-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-host-grotesk",
+  display: "swap",
+  preload: true,
 });
 
 export function generateStaticParams() {
@@ -67,13 +76,13 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   const { ide } = await getMessages({ locale });
-  const { header, tabs, explorer, tree, status } = ide as AbstractIntlMessages;
+  const { header, status } = ide as AbstractIntlMessages;
   const gaId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
 
   return (
     <html lang={locale} className="dark" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#0c0e12" />
+        <meta name="theme-color" content="#050606" />
         {gaId && (
           <>
             <Script
@@ -93,10 +102,11 @@ export default async function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${jetbrainsMono.variable} ${materialSymbols.variable} bg-background font-sans text-foreground antialiased`}
+        className={`${hostGrotesk.variable} ${firaCode.variable} bg-background font-sans text-foreground antialiased`}
       >
-        <NextIntlClientProvider messages={{ ide: { header, tabs, explorer, tree, status } }}>
+        <NextIntlClientProvider messages={{ ide: { header, status } }}>
           {children}
+          <PageRift />
         </NextIntlClientProvider>
       </body>
     </html>

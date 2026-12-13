@@ -1,4 +1,5 @@
 import IdeShell from "@/components/ide/IdeShell";
+import { Link } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -9,6 +10,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
     getTranslations("about"),
     getTranslations("metadata.pages.about"),
   ]);
+
   const profile = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
@@ -34,72 +36,73 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
       />
-      <section id="about" className="workspace-page">
-        <header className="mb-6">
-          <p className="workspace-kicker mb-2">~ $ man adibayu</p>
-          <h1 className="workspace-heading">
-            {t("heading1")} {t("heading2")}
-          </h1>
-        </header>
+      <div className="editorial-surface min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))]">
+        <div id="about" className="workspace-page">
+          <header className="border-b border-soft-border pb-8 sm:pb-10">
+            <p aria-hidden="true" className="workspace-kicker mb-5">$ man adibayu</p>
+            <h1 className="workspace-heading max-w-[28ch] text-white-wash">
+              {profile.mainEntity.name}
+            </h1>
+            <p className="mt-4 text-base text-muted-olive sm:text-lg">{t("role")}</p>
+          </header>
 
-        <article className="tui-pane">
-          <div className="tui-pane-header">
-            <span>
-              <span className="tui-pane-index">ADIBAYU(1)</span>{" "}
-              <span className="text-on-surface-variant">~/about.md</span>
-            </span>
-            <span className="text-outline">MAN PAGE</span>
-          </div>
-
-          <div className="grid gap-8 p-5 sm:p-8 xl:grid-cols-[minmax(0,1fr)_minmax(15rem,19rem)] xl:gap-10">
-            <div className="max-w-[65ch] space-y-6">
-              <div>
-                <h2 className="man-section-title mb-3">NAME</h2>
-                <p className="font-mono text-sm text-on-surface">
-                  adibayu - Adibayu Luthfiansyah Setyawan, Full-Stack Developer (Pontianak, Indonesia)
+          <div className="grid gap-10 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,18rem)] lg:gap-16 lg:pt-12">
+            <div className="min-w-0 space-y-8">
+              <section aria-labelledby="about-work">
+                <h2 id="about-work" className="font-display text-xl font-semibold text-white-wash sm:text-2xl">
+                  {t("workHeading")}
+                </h2>
+                <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-muted-olive">
+                  {t("bio1")}
                 </p>
-              </div>
-
-              <div>
-                <h2 className="man-section-title mb-3">DESCRIPTION</h2>
-                <div className="space-y-4 font-sans text-base leading-7 text-on-surface-variant">
-                  <p className="text-on-surface">
-                    {t.rich("bio1", {
-                      b: (chunks) => <strong className="font-semibold text-primary">{chunks}</strong>,
-                    })}
-                  </p>
-                  <p>{t("bio2")}</p>
-                  <p>{t("bio3")}</p>
-                </div>
-              </div>
+                <Link href="/projects#project-2" className="mt-2 inline-flex min-h-11 items-center font-mono text-sm text-white-wash underline decoration-pink underline-offset-4 transition-colors hover:text-pink-dark">
+                  {t("projectLink")}
+                </Link>
+              </section>
+              <section aria-labelledby="about-security" className="border-t border-soft-border pt-8">
+                <h2 id="about-security" className="font-display text-xl font-semibold text-white-wash sm:text-2xl">
+                  {t("securityHeading")}
+                </h2>
+                <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-muted-olive">
+                  {t("bio2")}
+                </p>
+                <Link href="/projects#certificates" className="mt-2 inline-flex min-h-11 items-center font-mono text-sm text-white-wash underline decoration-pink underline-offset-4 transition-colors hover:text-pink-dark">
+                  {t("certificateLink")}
+                </Link>
+              </section>
             </div>
-
             <aside
               id="skills"
-              className="grid scroll-mt-20 gap-6 border-t border-border pt-6 sm:grid-cols-2 xl:grid-cols-1 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8"
+              aria-labelledby="about-stack"
+              className="grid scroll-mt-20 content-start gap-6 border-t border-soft-border pt-8 sm:grid-cols-2 lg:grid-cols-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
             >
               <div>
-                <h2 className="man-section-title mb-3">{t("techStack1Title")}</h2>
-                <ul className="space-y-2 font-mono text-xs text-on-surface-variant sm:text-sm">
-                  <li><span className="mr-2 text-primary">-</span>TypeScript</li>
-                  <li><span className="mr-2 text-primary">-</span>Go (Golang) / Rust</li>
-                  <li><span className="mr-2 text-primary">-</span>MySQL / PostgreSQL</li>
-                  <li><span className="mr-2 text-primary">-</span>RESTful APIs</li>
+                <h2 id="about-stack" className="mb-3 font-mono text-sm font-semibold text-white-wash">
+                  {t("techStack1Title")}
+                </h2>
+                <ul className="space-y-2 font-mono text-sm text-muted-olive">
+                  <li>TypeScript</li>
+                  <li>Go / Rust</li>
+                  <li>MySQL / PostgreSQL</li>
+                  <li>REST APIs</li>
                 </ul>
               </div>
               <div>
-                <h2 className="man-section-title mb-3">{t("techStack2Title")}</h2>
-                <ul className="space-y-2 font-mono text-xs text-on-surface-variant sm:text-sm">
-                  <li><span className="mr-2 text-primary">-</span>React / Next.js</li>
-                  <li><span className="mr-2 text-primary">-</span>Tailwind CSS</li>
-                  <li><span className="mr-2 text-primary">-</span>Docker</li>
-                  <li><span className="mr-2 text-primary">-</span>Git / DevOps / Linux</li>
+                <h2 className="mb-3 font-mono text-sm font-semibold text-white-wash">{t("techStack2Title")}</h2>
+                <ul className="space-y-2 font-mono text-sm text-muted-olive">
+                  <li>React / Next.js</li>
+                  <li>Tailwind CSS</li>
+                  <li>Docker</li>
+                  <li>Git / Linux</li>
                 </ul>
               </div>
+              <Link href="/resume" className="inline-flex min-h-11 items-center font-mono text-sm text-white-wash underline decoration-pink underline-offset-4 transition-colors hover:text-pink-dark">
+                {t("resumeLink")}
+              </Link>
             </aside>
           </div>
-        </article>
-      </section>
+        </div>
+      </div>
     </IdeShell>
   );
 }
