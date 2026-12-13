@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "path";
 
 export const BLOG_DIR = path.join(process.cwd(), "app/content/blog");
@@ -10,6 +11,13 @@ export function getBlogPostPath(slug: string) {
 
   if (relative.startsWith("..") || path.isAbsolute(relative)) return null;
   return filePath;
+}
+
+export function getBlogSlugs() {
+  return fs.readdirSync(BLOG_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".mdx"))
+    .map((entry) => entry.name.slice(0, -4))
+    .filter((slug) => getBlogPostPath(slug));
 }
 
 export function getBlogDate(value: unknown): string | undefined {

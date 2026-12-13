@@ -88,7 +88,7 @@ export default async function BlogPost({
             ~ $ glow ~/blog/{slug}.mdx
           </p>
           {date && (
-            <time dateTime={date} className="tabular-nums text-outline">
+            <time dateTime={date} className="tabular-nums text-muted-olive">
               {date}
             </time>
           )}
@@ -97,14 +97,14 @@ export default async function BlogPost({
         <div className="tui-pane">
           <div className="tui-pane-header">
             <span className="truncate text-on-surface-variant">~/blog/{slug}.mdx</span>
-            <span className="shrink-0 text-outline">READER</span>
+            <span className="shrink-0 text-muted-olive">READER</span>
           </div>
           <div className="p-5 sm:p-8">
             <h1 className="workspace-heading mb-6 border-b border-border pb-5">
               {data.title}
             </h1>
 
-            <div className="prose prose-invert max-w-none wrap-break-word font-sans md:prose-lg prose-headings:font-mono prose-headings:font-semibold prose-headings:text-on-surface prose-p:text-on-surface-variant prose-a:text-secondary prose-strong:text-on-surface prose-code:font-mono prose-code:text-primary prose-pre:border prose-pre:border-border prose-pre:bg-surface-container-lowest">
+            <div className="prose prose-invert max-w-none wrap-break-word font-sans md:prose-lg prose-headings:font-display prose-headings:font-semibold prose-headings:text-on-surface prose-p:text-reading prose-a:text-secondary prose-strong:text-on-surface prose-code:font-mono prose-code:text-pink-dark prose-pre:border prose-pre:border-border prose-pre:bg-surface-container-lowest">
               <MDXRemote source={content} />
             </div>
           </div>

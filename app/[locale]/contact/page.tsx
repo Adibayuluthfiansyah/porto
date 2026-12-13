@@ -5,83 +5,72 @@ export default async function Contact({ params }: { params: Promise<{ locale: st
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("contact");
+  const email = t("emailValue");
 
-  const contactLinks = [
+  const profiles = [
     {
-      channel: "email",
-      label: t("emailLabel"),
-      value: t("emailValue"),
-      href: "mailto:adibayu@adibayuluthfiansyah.dev",
-      external: false,
-    },
-    {
-      channel: "github",
       label: "GitHub",
       value: "github.com/Adibayuluthfiansyah",
       href: "https://github.com/Adibayuluthfiansyah",
-      external: true,
     },
     {
-      channel: "linkedin",
       label: "LinkedIn",
       value: "linkedin.com/in/adibayuluthfiansyah",
       href: "https://www.linkedin.com/in/adibayuluthfiansyah/",
-      external: true,
     },
     {
-      channel: "instagram",
       label: t("instagramLabel"),
       value: t("instagramValue"),
       href: "https://instagram.com/adibayuluthfiansyah",
-      external: true,
     },
   ];
 
   return (
     <IdeShell>
-      <section id="contact" className="workspace-page">
-        <header className="mb-6">
-          <p className="workspace-kicker mb-2">~ $ cat ~/.contacts</p>
-          <h1 className="workspace-heading">
-            {t("heading1")} {t("heading2")}
-          </h1>
-        </header>
-
-        <div className="tui-pane max-w-3xl">
-          <div className="tui-pane-header">
-            <span>
-              <span className="tui-pane-index">[0]</span>{" "}
-              <span className="text-on-surface">~/.contacts</span>
-            </span>
-            <span className="text-outline">4 entries</span>
-          </div>
-          <ul className="divide-y divide-border/80">
-            {contactLinks.map((link) => (
-              <li key={link.channel}>
-                <a
-                  href={link.href}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noopener noreferrer" : undefined}
-                  className="group flex min-h-14 flex-col gap-1 px-4 py-3 transition-colors hover:bg-surface-container-high/60 sm:grid sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-5"
-                >
-                  <div className="flex items-center justify-between sm:contents">
-                    <span className="font-mono text-xs text-primary">{link.label}</span>
-                    <span
-                      aria-hidden="true"
-                      className="font-mono text-xs text-outline transition-colors group-hover:text-primary sm:order-3"
-                    >
-                      {link.external ? "[open ->]" : "[mail ->]"}
-                    </span>
-                  </div>
-                  <span className="min-w-0 font-mono text-sm wrap-anywhere text-on-surface transition-colors group-hover:text-secondary sm:order-2">
-                    {link.value}
+      <div className="editorial-surface min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))]">
+        <section id="contact" aria-labelledby="contact-heading" className="workspace-page">
+          <p aria-hidden="true" className="workspace-kicker mb-5">$ cat ~/.contacts</p>
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
+            <div className="min-w-0">
+              <h1 id="contact-heading" className="workspace-heading text-white-wash">{t("heading")}</h1>
+              <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-muted-olive sm:text-lg">
+                {t("description")}
+              </p>
+              <address className="mt-6 not-italic">
+                <a href={`mailto:${email}`} className="group inline-flex min-h-11 max-w-full flex-col justify-center gap-1 border-l-2 border-pink bg-ink px-4 py-3 transition-colors hover:bg-olive sm:px-5">
+                  <span className="font-medium text-white-wash group-hover:underline group-hover:underline-offset-4">
+                    {t("emailAction")}
                   </span>
+                  <span className="wrap-anywhere font-mono text-sm text-muted-olive">{email}</span>
                 </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+              </address>
+            </div>
+
+            <section aria-labelledby="contact-profiles" className="min-w-0 border-t border-soft-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+              <h2 id="contact-profiles" className="mb-2 font-mono text-sm font-semibold text-white-wash">
+                {t("profiles")}
+              </h2>
+              <ul className="divide-y divide-soft-border">
+                {profiles.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-11 flex-col justify-center gap-1 py-3"
+                    >
+                      <span className="font-medium text-white-wash transition-colors group-hover:text-pink-dark">
+                        {link.label}
+                      </span>
+                      <span className="wrap-anywhere font-mono text-xs text-muted-olive">{link.value}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </section>
+      </div>
     </IdeShell>
   );
 }

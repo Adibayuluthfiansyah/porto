@@ -26,9 +26,9 @@ export async function GET(request: Request) {
         width: "100%",
         display: "flex",
         flexDirection: "row",
-        background: "#111111",
-        color: "white",
-        fontFamily: "Georgia, serif",
+        background: "#15170E",
+        color: "#EBE7E2",
+        fontFamily: "sans-serif",
       }}
     >
       <div
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
             right: 0,
             width: "60%",
             height: "100%",
-            background: "linear-gradient(to right, transparent, #111111)",
+            background: "linear-gradient(to right, transparent, #15170E)",
             display: "flex",
           }}
         />
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
             left: 0,
             width: "100%",
             height: "30%",
-            background: "linear-gradient(to bottom, transparent, #111111)",
+            background: "linear-gradient(to bottom, transparent, #15170E)",
             display: "flex",
           }}
         />
@@ -101,9 +101,9 @@ export async function GET(request: Request) {
       >
         <div
           style={{
-            fontSize: 12,
-            color: "#666666",
-            letterSpacing: "0.28em",
+            fontSize: 14,
+            color: "#F472C1",
+            letterSpacing: "0.2em",
             textTransform: "uppercase",
             marginBottom: 16,
             display: "flex",
@@ -115,8 +115,8 @@ export async function GET(request: Request) {
         <div
           style={{
             width: 120,
-            height: "0.5px",
-            background: "#333333",
+            height: "3px",
+            background: "#D9399C",
             marginBottom: 28,
             display: "flex",
           }}
@@ -142,7 +142,7 @@ export async function GET(request: Request) {
             fontStyle: "italic",
             lineHeight: 0.95,
             letterSpacing: "-0.03em",
-            color: "#666666",
+            color: "#A6AA80",
             display: "flex",
           }}
         >

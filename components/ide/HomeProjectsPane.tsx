@@ -14,6 +14,7 @@ export interface HomeProjectItem {
   techStack: string[];
   image: string;
   externalUrl: string;
+  externalLabel: string;
 }
 
 export default function HomeProjectsPane({
@@ -80,7 +81,7 @@ export default function HomeProjectsPane({
           {projects.map((project, index) => {
             const isSelected = index === selectedIndex;
             return (
-              <li key={project.id}>
+              <li key={project.id} role="none">
                 <button
                   type="button"
                   role="option"

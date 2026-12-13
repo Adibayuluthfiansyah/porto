@@ -70,6 +70,7 @@ export function buildPageMetadata({
       url: canonical,
       siteName: SITE_NAME,
       locale: locale === "id" ? "id_ID" : "en_US",
+      alternateLocale: [locale === "id" ? "en_US" : "id_ID"],
       title: ogTitle,
       description: ogDescription,
       ...(type === "article" && publishedTime ? { publishedTime } : {}),

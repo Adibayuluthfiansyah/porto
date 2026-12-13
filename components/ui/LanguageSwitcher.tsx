@@ -19,12 +19,13 @@ function LocaleButton({
 }) {
   return (
     <button
+      type="button"
       onClick={() => onSelect(code)}
       disabled={disabled}
       aria-pressed={active}
       aria-label={label}
-      className={`inline-flex h-11 min-w-9 cursor-pointer items-center justify-center px-1.5 font-mono text-[11px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary sm:h-6 sm:min-w-7 ${
-        active ? "font-semibold text-primary" : "text-outline hover:text-on-surface"
+      className={`inline-flex h-11 min-w-9 cursor-pointer items-center justify-center px-1.5 font-mono text-[11px] transition-colors sm:h-6 sm:min-w-7 ${
+        active ? "font-bold text-white-wash underline decoration-pink decoration-2 underline-offset-4" : "text-muted-olive hover:text-white-wash"
       }`}
     >
       {code.toUpperCase()}
@@ -56,7 +57,9 @@ export default function LanguageSwitcher() {
         disabled={isPending}
         label={t("switchToEnglish")}
       />
-      <span aria-hidden="true" className="text-border text-[11px]">/</span>
+      <span aria-hidden="true" className="text-[11px] text-muted-olive/60">
+        /
+      </span>
       <LocaleButton
         code="id"
         active={locale === "id"}
