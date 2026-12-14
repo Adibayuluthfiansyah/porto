@@ -5,23 +5,24 @@ import { useLocale } from "next-intl";
 import { usePathname } from "@/i18n/routing";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
-function getRouteMeta(pathname: string): { path: string; index: string } {
-  if (pathname === "/") return { path: "~/portfolio", index: "01/06" };
-  if (pathname === "/about") return { path: "~/about.md", index: "02/06" };
-  if (pathname === "/projects") return { path: "~/projects/", index: "03/06" };
-  if (pathname.startsWith("/blog/")) return { path: `~/blog/${pathname.slice(6)}.mdx`, index: "04/06" };
-  if (pathname === "/blog") return { path: "~/blog/", index: "04/06" };
-  if (pathname === "/resume") return { path: "~/resume.md", index: "05/06" };
-  if (pathname === "/contact") return { path: "~/.contacts", index: "06/06" };
-  return { path: `~${pathname}`, index: "--/06" };
+function getRouteMeta(pathname: string): { path: string; index: string; ft: string } {
+  if (pathname === "/") return { path: "~/recon", index: "01/05", ft: "monograph" };
+  if (pathname === "/about") return { path: "~/about.md", index: "02/05", ft: "man" };
+  if (pathname === "/projects") return { path: "~/projects/", index: "03/05", ft: "exhibit" };
+  if (pathname === "/resume") return { path: "~/resume.md", index: "04/05", ft: "pdf" };
+  if (pathname === "/contact") return { path: "~/.contacts", index: "05/05", ft: "channel" };
+  if (pathname.startsWith("/blog/")) return { path: `~/blog/${pathname.slice(6)}.mdx`, index: "06/06", ft: "mdx" };
+  if (pathname === "/blog") return { path: "~/blog/", index: "06/06", ft: "journal" };
+  if (pathname === "/recon-gallery") return { path: "~/recon/gallery", index: "LAB", ft: "lab" };
+  return { path: `~${pathname}`, index: "--/05", ft: "txt" };
 }
 
 const HOME_SECTIONS = [
-  { id: "whoami", tag: "root", idx: "01/05" },
-  { id: "shell", tag: "shell", idx: "02/05" },
-  { id: "projects", tag: "projects", idx: "03/05" },
-  { id: "about-preview", tag: "dossier", idx: "04/05" },
-  { id: "contact-preview", tag: "comms", idx: "05/05" },
+  { id: "whoami", tag: "hero", idx: "01/05" },
+  { id: "capabilities", tag: "capabilities", idx: "02/05" },
+  { id: "creed", tag: "creed", idx: "03/05" },
+  { id: "evidence", tag: "evidence", idx: "04/05" },
+  { id: "channel", tag: "channel", idx: "05/05" },
 ];
 
 export default function StatuslineFooter({
@@ -36,6 +37,7 @@ export default function StatuslineFooter({
   const pathname = usePathname();
   const [time, setTime] = useState("");
   const [activeSection, setActiveSection] = useState<{ tag: string; idx: string } | null>(null);
+  const [scrollPct, setScrollPct] = useState(0);
   const [scrollLabel, setScrollLabel] = useState("TOP");
 
   useEffect(() => {
@@ -55,11 +57,13 @@ export default function StatuslineFooter({
     const onScroll = () => {
       const doc = document.documentElement;
       const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const pct = Math.round((window.scrollY / max) * 100);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / max));
+      const pct = Math.round(ratio * 100);
+      setScrollPct(ratio);
       setScrollLabel(pct <= 1 ? "TOP" : pct >= 99 ? "BOT" : `${String(pct).padStart(2, "0")}%`);
 
       if (pathname === "/") {
-        const probeY = window.innerHeight * 0.38;
+        const probeY = window.innerHeight * 0.4;
         let current = HOME_SECTIONS[0];
         for (const s of HOME_SECTIONS) {
           const el = document.getElementById(s.id);
@@ -81,50 +85,63 @@ export default function StatuslineFooter({
 
   const meta = getRouteMeta(pathname);
   const livePath =
-    pathname === "/" && activeSection ? `~/portfolio#${activeSection.tag}` : meta.path;
+    pathname === "/" && activeSection ? `~/recon#${activeSection.tag}` : meta.path;
   const liveIndex = pathname === "/" && activeSection ? activeSection.idx : meta.index;
 
   const modeBadgeClass =
     mode === "COMMAND"
-      ? "bg-pink text-white"
+      ? "bg-recon-amber text-[#090B0E]"
       : mode === "INSERT"
-        ? "bg-white-wash text-[#050606]"
-        : "bg-[#1a1f1f] text-white-wash border border-dark-border";
+        ? "bg-recon-ok text-[#090B0E]"
+        : "bg-recon-elevated text-recon-fg border-r border-recon-border";
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-40 h-(--tmux-statusline) border-t border-dark-border bg-[#090b0b] font-mono text-[11px] text-white-wash">
-      <div className="mx-auto flex h-full w-full max-w-[1920px] items-center justify-between gap-3 px-3 sm:px-8">
-        {/* Live Vim/Tmux statusline — real route, active section, scroll %, and mode */}
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+    <footer className="fixed inset-x-0 bottom-0 z-40 h-(--tmux-statusline) border-t border-recon-border bg-[#0b0e12] font-mono text-[11px] text-recon-fg">
+      {/* GPU Signal Spine progress line */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] origin-left bg-recon-amber/85"
+        style={{ transform: `scaleX(${scrollPct})` }}
+      />
+
+      <div className="site-container flex h-full items-center justify-between gap-2">
+        {/* Left Lualine-inspired segmented blocks */}
+        <div className="flex h-full min-w-0 items-center">
           <span
-            className={`shrink-0 px-2 py-0.5 text-[10px] font-bold tracking-wider transition-colors ${modeBadgeClass}`}
+            className={`inline-flex h-full shrink-0 items-center px-2.5 text-[10px] font-bold tracking-wider ${modeBadgeClass}`}
           >
             {mode}
           </span>
-          <span className="truncate text-white-wash">{livePath}</span>
-          <span aria-hidden="true" className="hidden text-dark-border sm:inline">
-            │
+          <span className="inline-flex h-full min-w-0 items-center bg-recon-surface px-3 text-recon-fg">
+            <span className="truncate">{livePath}</span>
           </span>
-          <span className="hidden shrink-0 tabular-nums text-sage sm:inline">{liveIndex}</span>
+          <span className="hidden h-full shrink-0 items-center border-l border-recon-border px-2.5 tabular-nums text-recon-amber sm:inline-flex">
+            {liveIndex}
+          </span>
+          <span className="hidden h-full shrink-0 items-center border-l border-recon-border px-2.5 text-recon-muted lg:inline-flex">
+            {meta.ft}
+          </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+        {/* Right Lualine-inspired telemetry & controls */}
+        <div className="flex h-full shrink-0 items-center gap-2.5 sm:gap-3">
           {onOpenCommand && (
             <button
               type="button"
               onClick={onOpenCommand}
-              className="hidden cursor-pointer items-center gap-2 text-muted-olive transition-colors hover:text-sage md:inline-flex"
+              className="hidden cursor-pointer items-center gap-1.5 text-recon-muted transition-colors hover:text-recon-amber md:inline-flex"
             >
-              <span>{isId ? "1-6 tab" : "1-6 tabs"}</span>
+              <span>1-5</span>
               <span aria-hidden="true">·</span>
               <span>: cmd</span>
             </button>
           )}
-          <span className="hidden shrink-0 tabular-nums text-muted-olive sm:inline">
+          <span className="hidden text-recon-muted lg:inline">utf-8</span>
+          <span className="hidden shrink-0 tabular-nums text-recon-body sm:inline">
             {scrollLabel}
           </span>
           <LanguageSwitcher />
-          <span className="hidden tabular-nums text-muted-olive sm:inline">
+          <span className="hidden h-full items-center bg-recon-surface px-2.5 tabular-nums text-recon-muted sm:inline-flex">
             {time || "--:--"}
           </span>
         </div>

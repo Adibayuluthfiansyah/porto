@@ -1,5 +1,4 @@
 import {
-  Download,
   Mail,
   MapPin,
   Github,
@@ -7,6 +6,7 @@ import {
   Instagram,
 } from "lucide-react";
 import IdeShell from "@/components/ide/IdeShell";
+import ResumeSectionNav from "@/components/recon/ResumeSectionNav";
 import { setRequestLocale } from "next-intl/server";
 
 export default async function Resume({ params }: { params: Promise<{ locale: string }> }) {
@@ -82,26 +82,9 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
           .resume-page .border-l { border-color: #c3c3c3; }
         }
       `}</style>
-      <div className="mb-4 no-print">
-        <p className="workspace-kicker">~ $ cat ~/resume.md</p>
-      </div>
-      <div className="tui-pane @container">
-        <div className="no-print tui-pane-header flex-wrap py-2">
-          <span>
-            <span className="tui-pane-index">[CV]</span>{" "}
-            <span className="text-on-surface-variant">~/resume.md</span>
-          </span>
-          <a
-            href="/CV.pdf"
-            download="Adibayu_Luthfiansyah_Resume.pdf"
-            className="terminal-action"
-          >
-            <Download aria-hidden="true" size={14} />
-            {copy.downloadPdf}
-          </a>
-        </div>
-
-          <div className="border-b border-outline-variant px-5 py-4 sm:px-8 sm:py-8">
+      <ResumeSectionNav isId={isId} downloadLabel={copy.downloadPdf} />
+      <div className="@container">
+          <div className="border-b border-outline-variant pb-8">
             <h1 className="workspace-heading max-w-[32ch] max-sm:text-[clamp(1.55rem,7vw,2.15rem)]">
               Adibayu Luthfiansyah Setyawan
             </h1>
@@ -123,10 +106,10 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
             </div>
           </div>
 
-          <div className="resume-content grid gap-8 px-5 py-8 sm:px-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
+          <div className="resume-content grid gap-8 py-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
             <div className="min-w-0 space-y-10">
               {/* profile */}
-              <section>
+              <section id="cv-profile" className="scroll-mt-24">
                 <h2 className="man-section-title mb-4">
                   {copy.profileTitle}
                 </h2>
@@ -136,7 +119,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
               </section>
 
               {/* experience */}
-              <section>
+              <section id="cv-experience" className="scroll-mt-24">
                 <h2 className="man-section-title mb-5">
                   {copy.experienceTitle}
                 </h2>
@@ -178,7 +161,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
               </section>
 
               {/* projects */}
-              <section>
+              <section id="cv-projects" className="scroll-mt-24">
                 <h2 className="man-section-title mb-5">
                   {copy.projectsTitle}
                 </h2>
@@ -236,7 +219,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
               </section>
 
               {/* education */}
-              <section>
+              <section id="cv-education" className="scroll-mt-24">
                 <h2 className="man-section-title mb-5">
                   {copy.educationTitle}
                 </h2>
@@ -336,10 +319,10 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
 
               {/* tech stack */}
               <section>
-                <h2 className="workspace-kicker mb-4">
+                <h2 className="workspace-kicker mb-3">
                   {copy.techStackTitle}
                 </h2>
-                <div className="flex flex-wrap gap-2">
+                <p className="font-mono text-xs leading-6 text-on-surface-variant">
                   {[
                     "Go (Golang)",
                     "TypeScript",
@@ -349,32 +332,18 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     "Node.js",
                     "PostgreSQL",
                     "Prisma",
-                  ].map((skill) => (
-                    <span
-                      key={skill}
-                      className="border border-outline-variant px-2 py-1 font-mono text-xs text-on-surface-variant"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
+                  ].join(" · ")}
+                </p>
               </section>
 
               {/* tools */}
               <section>
-                <h2 className="workspace-kicker mb-4">
+                <h2 className="workspace-kicker mb-3">
                   {copy.toolsTitle}
                 </h2>
-                <div className="flex flex-wrap gap-2">
-                  {["Docker", "Nginx", "Git", "Bruno"].map((tool) => (
-                    <span
-                      key={tool}
-                      className="border border-outline-variant px-2 py-1 font-mono text-xs text-on-surface-variant"
-                    >
-                      {tool}
-                    </span>
-                  ))}
-                </div>
+                <p className="font-mono text-xs leading-6 text-on-surface-variant">
+                  {["Docker", "Nginx", "Git", "Bruno"].join(" · ")}
+                </p>
               </section>
             </div>
           </div>

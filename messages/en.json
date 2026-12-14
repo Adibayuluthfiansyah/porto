@@ -11,14 +11,14 @@
   },
   "about": {
     "label": "About",
-    "role": "Full-stack developer in Pontianak, Indonesia",
+    "role": "Full-stack developer, operating from Pontianak",
     "workHeading": "Web development",
-    "bio1": "I build web applications for public services and small businesses. At Kubu Raya Social Services, I worked on the frontend for staff to upload documents, track their status, and manage accounts.",
-    "projectLink": "See the Dinsos project",
+    "bio1": "Most of my work lives behind login screens: internal tools for public offices and billing systems for small businesses. At Kubu Raya Social Services, I built the frontend staff use to upload records, track document status, and control access by role.",
+    "projectLink": "Inspect Dinsos",
     "securityHeading": "Web security",
-    "bio2": "I study web security alongside development. BMKG gave me a certificate of appreciation after I reported a vulnerability to its CSIRT.",
-    "certificateLink": "See the BMKG certificate",
-    "resumeLink": "View résumé",
+    "bio2": "Outside product builds, I spend time taking web applications apart to see where assumptions fail. One of those reports went to BMKG's CSIRT and returned as a Certificate of Appreciation.",
+    "certificateLink": "Inspect BMKG record",
+    "resumeLink": "Open résumé",
     "techStack1Title": "Core Stack",
     "techStack2Title": "Tools"
   },
@@ -93,9 +93,9 @@
   },
   "contact": {
     "label": "Contact",
-    "heading": "Get in touch",
-    "description": "Email me about full-stack or backend roles and freelance web projects.",
-    "emailAction": "Send an email",
+    "heading": "Direct Channel",
+    "description": "I am open to full-stack or backend roles and selective web builds. Write directly, as I read every message myself.",
+    "emailAction": "Write directly",
     "profiles": "Elsewhere",
     "emailLabel": "Email",
     "emailValue": "adibayu@adibayuluthfiansyah.dev",
@@ -103,9 +103,9 @@
     "instagramValue": "@adibayuluthfiansyah"
   },
   "blog": {
-    "heading": "Notes",
-    "empty": "No posts yet.",
-    "readMore": "Read post"
+    "heading": "Field Notes",
+    "empty": "No notes are public yet.",
+    "readMore": "Read note"
   },
   "ide": {
     "explorer": {

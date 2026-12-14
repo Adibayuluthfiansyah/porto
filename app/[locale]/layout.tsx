@@ -1,4 +1,3 @@
-import { PageRift } from "@/components/motion/RiftTransition";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "../globals.css";
@@ -8,18 +7,13 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { notFound } from "next/navigation";
+import TransitionProvider from "@/components/recon/TransitionProvider";
 
-/* Self-hosted so builds never depend on a Google Fonts fetch.
-   next/font/google intermittently fails on Turbopack when Google returns
-   extensionless /l/font?kit=... URLs (vercel/next.js#99114). */
-const firaCode = localFont({
+const jetbrainsMono = localFont({
   src: [
-    { path: "../fonts/FiraCode-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/FiraCode-Medium.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/FiraCode-SemiBold.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/FiraCode-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/JetBrainsMono-latin.woff2", weight: "100 800", style: "normal" },
   ],
-  variable: "--font-fira-code",
+  variable: "--font-jetbrains-mono",
   display: "swap",
   preload: false,
 });
@@ -82,7 +76,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className="dark" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#050606" />
+        <meta name="theme-color" content="#090B0E" />
         {gaId && (
           <>
             <Script
@@ -102,11 +96,10 @@ export default async function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${hostGrotesk.variable} ${firaCode.variable} bg-background font-sans text-foreground antialiased`}
+        className={`${hostGrotesk.variable} ${jetbrainsMono.variable} bg-recon-bg font-sans text-recon-fg antialiased`}
       >
         <NextIntlClientProvider messages={{ ide: { header, status } }}>
-          {children}
-          <PageRift />
+          <TransitionProvider>{children}</TransitionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

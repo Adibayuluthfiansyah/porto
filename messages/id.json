@@ -11,14 +11,14 @@
   },
   "about": {
     "label": "Tentang",
-    "role": "Full-stack developer di Pontianak, Indonesia",
+    "role": "Full-stack developer, berbasis di Pontianak",
     "workHeading": "Pengembangan web",
-    "bio1": "Saya membangun aplikasi web untuk layanan publik dan UMKM. Di Dinas Sosial Kubu Raya, saya mengerjakan antarmuka agar staf bisa mengunggah berkas, melacak statusnya, dan mengelola akun.",
+    "bio1": "Sebagian besar proyek saya berjalan di balik halaman login: sistem internal instansi dan aplikasi penagihan bisnis lokal. Di Dinas Sosial Kubu Raya, saya membangun antarmuka untuk unggah arsip, pantau status berkas, dan manajemen hak akses.",
     "projectLink": "Lihat proyek Dinsos",
     "securityHeading": "Keamanan web",
-    "bio2": "Di sela pekerjaan pengembangan web, saya mendalami keamanan web. BMKG memberi saya sertifikat apresiasi setelah saya melaporkan celah keamanan ke tim CSIRT mereka.",
+    "bio2": "Di luar membangun aplikasi, saya mendalami keamanan web dengan membongkar cara kerja sistem untuk mencari celah yang sering terlewat. Salah satu laporan saya ke tim CSIRT BMKG mendapat Sertifikat Apresiasi.",
     "certificateLink": "Lihat sertifikat BMKG",
-    "resumeLink": "Lihat CV",
+    "resumeLink": "Buka CV",
     "techStack1Title": "Teknologi utama",
     "techStack2Title": "Framework dan alat"
   },
@@ -93,10 +93,10 @@
   },
   "contact": {
     "label": "Kontak",
-    "heading": "Hubungi saya",
-    "description": "Kirim email untuk membahas posisi full-stack, backend, atau proyek web lepas.",
+    "heading": "Hubungi Langsung",
+    "description": "Terbuka untuk posisi full-stack, backend, dan proyek web terpilih. Kirim email langsung, semua pesan saya baca sendiri.",
     "emailAction": "Kirim email",
-    "profiles": "Profil lain",
+    "profiles": "Tautan lain",
     "emailLabel": "Email",
     "emailValue": "adibayu@adibayuluthfiansyah.dev",
     "instagramLabel": "Instagram",
@@ -104,7 +104,7 @@
   },
   "blog": {
     "heading": "Catatan",
-    "empty": "Belum ada tulisan.",
+    "empty": "Belum ada catatan yang dipublikasikan.",
     "readMore": "Baca catatan"
   },
   "ide": {
