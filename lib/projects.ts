@@ -1,10 +1,12 @@
 export const PROJECTS = [
   {
-    id: "posestrip",
-    slug: "posestrip",
-    images: ["/posestrip-home-v1.webp", "/posestrip-booth-v1.webp", "/posestrip-frames-v1.webp"],
-    url: "https://posestrip.web.id/",
-    action: "viewLive",
+    id: "creed",
+    slug: "creed",
+    images: ["/creed-cover-v1.webp"],
+    url: "https://github.com/Hytam-Tech/CREED",
+    action: "viewCode",
+    statusEn: "Open source · Rust CLI",
+    statusId: "Open source · CLI Rust",
   },
   {
     id: "riffkernel",
@@ -12,6 +14,21 @@ export const PROJECTS = [
     images: ["/riffkernel-studio-v1.webp", "/riffkernel-banner-v1.webp"],
     url: "https://github.com/Adibayuluthfiansyah/RiffKernel",
     action: "viewCode",
+    statusEn: "Experimental beta · Audio DSP",
+    statusId: "Beta eksperimental · Audio DSP",
+  },
+  {
+    id: "posestrip",
+    slug: "posestrip",
+    images: [
+      "/posestrip-home-v1.webp",
+      "/posestrip-booth-v1.webp",
+      "/posestrip-frames-v1.webp",
+    ],
+    url: "https://posestrip.web.id/",
+    action: "viewLive",
+    statusEn: "Team project · In development",
+    statusId: "Proyek tim · Dalam pengembangan",
   },
   {
     id: "project-2",
@@ -19,6 +36,8 @@ export const PROJECTS = [
     images: ["/dashboard-dinsos.webp", "/lp-dinsos.webp"],
     url: "https://github.com/DinsosKubuRaya/DinsosFrontend",
     action: "viewCode",
+    statusEn: "Internship · Frontend",
+    statusId: "Magang · Frontend",
   },
   {
     id: "project-3",
@@ -26,12 +45,7 @@ export const PROJECTS = [
     images: ["/inv-lp.webp", "/inv-lp2.webp", "/inv-lp3.webp"],
     url: "https://o7ong.me/",
     action: "viewLive",
-  },
-  {
-    id: "creed",
-    slug: "creed",
-    images: ["/creed-cover-v1.webp"],
-    url: "https://github.com/Hytam-Tech/CREED",
-    action: "viewCode",
+    statusEn: "Personal project · Full-stack",
+    statusId: "Proyek pribadi · Full-stack",
   },
 ] as const;
