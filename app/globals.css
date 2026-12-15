@@ -22,7 +22,7 @@ html {
   --font-sans: var(--font-host-grotesk), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  /* RECON Spatial Monograph — Cool Obsidian + Phosphor Amber */
+  /* Shared terminal and document colours */
   --color-recon-bg: var(--recon-bg);
   --color-recon-surface: var(--recon-surface);
   --color-recon-elevated: var(--recon-elevated);
@@ -57,7 +57,7 @@ html {
   --color-outline: var(--recon-muted);
   --color-outline-variant: var(--recon-border);
   --color-primary: var(--recon-amber);
-  --color-on-primary: #090b0e;
+  --color-on-primary: #061115;
   --color-secondary: var(--recon-muted);
   --color-border: var(--recon-border);
   --color-ring: var(--recon-amber);
@@ -69,14 +69,14 @@ html {
   --tmux-topbar: 2.75rem;
   --tmux-statusline: 2.25rem;
 
-  --recon-bg: #090b0e;
-  --recon-surface: #111419;
-  --recon-elevated: #181c23;
-  --recon-border: #232832;
-  --recon-fg: #eceef2;
-  --recon-body: #b8bfc9;
-  --recon-muted: #7e8794;
-  --recon-amber: #f5a623;
+  --recon-bg: #061115;
+  --recon-surface: #0b2026;
+  --recon-elevated: #113038;
+  --recon-border: #345158;
+  --recon-fg: #f1efe3;
+  --recon-body: #c4d8d4;
+  --recon-muted: #9ebbb9;
+  --recon-amber: #e1ee98;
   --recon-ok: #5ce08a;
   --recon-alert: #f25c54;
 
@@ -188,13 +188,13 @@ html {
   .recon-btn-primary {
     border: 1px solid var(--recon-amber);
     background-color: var(--recon-amber);
-    color: #090b0e;
+    color: #061115;
     font-weight: 600;
   }
 
   .recon-btn-primary:hover {
-    background-color: #ffba49;
-    border-color: #ffba49;
+    background-color: #f5ffc6;
+    border-color: #f5ffc6;
   }
 
   .recon-btn-primary:active,
@@ -224,13 +224,13 @@ html {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #090b0e;
+    color: #061115;
     border-radius: 2px;
     transition: background-color 160ms var(--ease-out-ui), transform 140ms var(--ease-out-ui);
   }
 
   .terminal-action:hover {
-    background-color: #ffba49;
+    background-color: #f5ffc6;
   }
 
   .terminal-action:active {
@@ -274,7 +274,7 @@ html {
     justify-content: space-between;
     gap: 0.75rem;
     border-bottom: 1px solid var(--recon-border);
-    background-color: #0c0f14;
+    background-color: #061e21;
     padding: 0.5rem 0.9rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;

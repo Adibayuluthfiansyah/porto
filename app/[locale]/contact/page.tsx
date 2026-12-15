@@ -33,17 +33,15 @@ export default async function Contact({
 
   return (
     <IdeShell>
-      <div className="editorial-surface min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))]">
-        <ContactChannelClient
-          email={email}
-          heading={t("heading")}
-          description={t("description")}
-          emailAction={t("emailAction")}
-          profilesHeading={t("profiles")}
-          profiles={profiles}
-          isId={isId}
-        />
-      </div>
+      <ContactChannelClient
+        email={email}
+        heading={t("heading")}
+        description={t("description")}
+        emailAction={t("emailAction")}
+        profilesHeading={t("profiles")}
+        profiles={profiles}
+        isId={isId}
+      />
     </IdeShell>
   );
 }

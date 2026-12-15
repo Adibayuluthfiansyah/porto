@@ -11,13 +11,13 @@
   },
   "about": {
     "label": "About",
-    "role": "Full-stack developer, operating from Pontianak",
+    "role": "Full-stack developer in Pontianak, Indonesia",
     "workHeading": "Web development",
-    "bio1": "Most of my work lives behind login screens: internal tools for public offices and billing systems for small businesses. At Kubu Raya Social Services, I built the frontend staff use to upload records, track document status, and control access by role.",
-    "projectLink": "Inspect Dinsos",
+    "bio1": "I build web apps for public offices and small businesses. At Kubu Raya Social Services, I worked on the screens staff use to file documents, check their status and manage access.",
+    "projectLink": "See the document dashboard",
     "securityHeading": "Web security",
-    "bio2": "Outside product builds, I spend time taking web applications apart to see where assumptions fail. One of those reports went to BMKG's CSIRT and returned as a Certificate of Appreciation.",
-    "certificateLink": "Inspect BMKG record",
+    "bio2": "I also study web security. BMKG gave me a certificate of appreciation for reporting a vulnerability to its incident response team.",
+    "certificateLink": "Read the certificate from BMKG",
     "resumeLink": "Open résumé",
     "techStack1Title": "Core Stack",
     "techStack2Title": "Tools"
@@ -53,16 +53,16 @@
       {
         "id": "posestrip",
         "title": "PoseStrip",
-        "type": "Team project · In development",
-        "description": "My teammates and I are building a photo booth that runs in the browser. Users can take photos or upload them, choose a frame, and download their strip as a PNG or JPEG.",
+        "type": "Team project · Photo booth",
+        "description": "I worked on the booth and frame picker for PoseStrip. You can take or upload photos, arrange them in a strip and save it as a PNG or JPEG. The photos stay on your device.",
         "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
-        "techStack": ["Next.js"]
+        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
       {
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Audio software · Experimental beta",
-        "description": "RiffKernel is a guitar effects workstation that runs in the browser. Build a pedalboard with amp and cabinet models, save your tones, and practice along with a backing track. Rust and WebAssembly process the audio locally.",
+        "description": "I built RiffKernel to experiment with guitar effects in the browser. You can adjust an amp, save a tone and play along with a backing track. Rust code compiled to WebAssembly processes the audio on your device.",
         "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
       },
@@ -70,32 +70,33 @@
         "id": "creed",
         "title": "CREED",
         "type": "Security tooling · Rust CLI",
-        "description": "CREED is a command-line tool for auditing repositories for exposed credentials. It checks configuration files and commit history so maintainers can find secrets that need to be removed or rotated.",
+        "description": "I contributed to CREED, a Rust command-line tool for security reviews. It checks public GitHub repositories for exposed credentials and reports configuration issues on websites.",
         "imageAlts": ["CREED logo"],
         "techStack": ["Rust", "Tokio"]
       },
       {
         "id": "project-2",
-        "title": "Dinsos Kubu Raya Document System",
+        "title": "Dinsos Kubu Raya archives",
         "type": "Internship · Frontend",
-        "description": "I worked on the frontend for the Kubu Raya Social Services office's internal document dashboard. Staff can upload files, track status, and manage accounts according to their access level.",
+        "description": "During my internship at Kubu Raya Social Services, I built screens for staff to upload documents, check their status and manage user accounts.",
         "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
       {
         "id": "project-3",
-        "title": "Automated Invoicing SaaS",
+        "title": "o7ong invoicing",
         "type": "Personal project · Full-stack",
-        "description": "I built a billing app for small businesses to create invoices, export PDFs, and send scheduled reminders. I integrated Midtrans payments and used Next.js Server Actions to verify payment status.",
-        "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind"]
+        "description": "I built o7ong for freelancers and small businesses. They can create invoices, export PDFs and email clients. I integrated Midtrans for payments.",
+        "imageAlts": ["o7ong invoicing homepage", "Invoice dashboard", "New invoice form"],
+        "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
       }
     ]
   },
   "contact": {
     "label": "Contact",
-    "heading": "Direct Channel",
-    "description": "I am open to full-stack or backend roles and selective web builds. Write directly, as I read every message myself.",
-    "emailAction": "Write directly",
+    "heading": "Get in touch",
+    "description": "I’m open to full-stack and backend roles. For project inquiries, tell me who will use the software and what they need to do.",
+    "emailAction": "Email",
     "profiles": "Elsewhere",
     "emailLabel": "Email",
     "emailValue": "adibayu@adibayuluthfiansyah.dev",
@@ -131,8 +132,8 @@
       "dashboardLabel": "Dashboard",
       "skipToContent": "Skip to content",
       "languageLabel": "Language",
-      "switchToEnglish": "Switch to English (EN)",
-      "switchToIndonesian": "Switch to Indonesian (ID)",
+      "switchToEnglish": "EN · Switch to English",
+      "switchToIndonesian": "ID · Switch to Indonesian",
       "avatarAlt": "Portrait of Adibayu Luthfiansyah"
     },
     "tree": {
@@ -206,9 +207,9 @@
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
     "homeDescription": "Portfolio of a full-stack developer in Pontianak, covering web apps and security tools.",
-    "homeOgDescription": "See PoseStrip, the RiffKernel guitar effects workstation, the CREED security CLI, and my work on document management and invoicing.",
+    "homeOgDescription": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong and a document archive for Kubu Raya Social Services.",
     "scrollingText": "FULL-STACK DEVELOPER • LEARNING CYBERSECURITY • ",
-    "ariaHero": "Hero section",
+    "ariaHero": "Adibayu and selected projects",
     "ariaTitles": "Professional titles",
     "ariaAbout": "About me",
     "ariaProjects": "Portfolio projects",
@@ -225,7 +226,7 @@
       },
       "projects": {
         "title": "Projects",
-        "description": "See PoseStrip, the RiffKernel guitar effects workstation, the CREED security CLI, and my work on document management and invoicing."
+        "description": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong and a document archive for Kubu Raya Social Services."
       },
       "resume": {
         "title": "Resume",
@@ -233,8 +234,8 @@
       },
       "blog": {
         "title": "Blog",
-        "description": "Notes on full-stack development and cybersecurity learning.",
-        "postFallbackDescription": "Read this post."
+        "description": "Adibayu’s notes on web development and security.",
+        "postFallbackDescription": "A note by Adibayu Luthfiansyah."
       }
     }
   }

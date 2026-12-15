@@ -4,6 +4,7 @@ import ProjectsExhibition, {
   type ExhibitionProject,
 } from "@/components/recon/ProjectsExhibition";
 import { PROJECTS } from "@/lib/projects";
+import "./exhibit.css";
 import { SITE_URL } from "@/lib/seo";
 
 interface RawProjectItem {
@@ -85,13 +86,7 @@ export default async function Project({
           __html: JSON.stringify(projectDirectory).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="editorial-surface min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))]">
-        <ProjectsExhibition
-          projects={projects}
-          certificates={certificates}
-          isId={isId}
-        />
-      </div>
+      <ProjectsExhibition projects={projects} certificates={certificates} isId={isId} />
     </IdeShell>
   );
 }

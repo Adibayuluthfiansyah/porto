@@ -71,12 +71,13 @@ export default async function RootLayout({
 
   const { ide } = await getMessages({ locale });
   const { header, status } = ide as AbstractIntlMessages;
-  const gaId = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
+  const analytics = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
+  const gaId = analytics && /^G-[A-Z0-9]+$/.test(analytics) ? analytics : undefined;
 
   return (
     <html lang={locale} className="dark" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#090B0E" />
+        <meta name="theme-color" content="#061115" />
         {gaId && (
           <>
             <Script

@@ -1,6 +1,5 @@
+import "./cv.css";
 import {
-  Mail,
-  MapPin,
   Github,
   Linkedin,
   Instagram,
@@ -16,23 +15,23 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
 
   const copy = {
     downloadPdf: isId ? "Unduh PDF" : "Download PDF",
-    role: "Full-Stack Developer",
+    role: isId ? "Pengembang full-stack" : "Full-stack developer",
     profileTitle: isId ? "Profil" : "Profile",
     profileText: isId
-      ? "Full-Stack Developer dari Pontianak yang terbiasa membangun aplikasi web untuk instansi pemerintah dan bisnis lokal. Saat ini fokus di pengembangan sistem web serta riset keamanan web (tercatat dalam apresiasi CSIRT BMKG)."
-      : "Full-Stack Developer from Pontianak with hands-on experience shipping web software for government offices and local businesses. Currently focused on web systems and security research (acknowledged by CSIRT BMKG).",
+      ? "Saya membuat aplikasi web untuk instansi pemerintah dan usaha lokal di Pontianak. BMKG memberi saya sertifikat apresiasi setelah saya melaporkan celah keamanan web kepada tim CSIRT mereka."
+      : "I build web applications for public offices and local businesses in Pontianak. BMKG gave me a certificate of appreciation for reporting a web vulnerability to its incident response team.",
     experienceTitle: isId ? "Pengalaman" : "Experience",
-    projectsTitle: isId ? "Proyek Pilihan" : "Selected Projects",
+    projectsTitle: isId ? "Proyek pilihan" : "Selected projects",
     educationTitle: isId ? "Pendidikan" : "Education",
-    availableFor: isId ? "Terbuka Untuk" : "Open To",
+    availableFor: isId ? "Ketersediaan" : "Availability",
     fullTimeRoles: isId ? "Posisi full-time" : "Full-time roles",
     fullTimeDesc: isId
       ? "Full-Stack atau Backend Engineer"
       : "Full-Stack or Backend Engineer",
-    freelanceProjects: isId ? "Proyek lepas" : "Direct freelance",
+    freelanceProjects: isId ? "Proyek lepas" : "Freelance projects",
     freelanceDesc: isId
       ? "Pengembangan aplikasi web untuk tim produk dan bisnis"
-      : "Web application builds for product teams and businesses",
+      : "Web applications for product teams and businesses",
     linksTitle: isId ? "Tautan" : "Links",
     techStackTitle: isId ? "Teknologi" : "Tech stack",
     toolsTitle: isId ? "Alat" : "Tools",
@@ -40,115 +39,55 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
 
   return (
     <IdeShell>
-    <div className="workspace-page resume-page">
-      <style>{`
-        @page { size: A4; margin: 12mm 14mm; }
-        @media print {
-          header, footer, .no-print { display: none !important; }
-          * {
-            color: #121212 !important;
-            background: transparent !important;
-            box-shadow: none !important;
-          }
-          main#main,
-          .resume-page,
-          .resume-page .tui-pane > div {
-            padding: 0 !important;
-          }
-          .resume-page { max-width: none; }
-          .resume-page .workspace-heading {
-            font-size: 26pt;
-            line-height: 1.05;
-          }
-          .resume-page .tui-pane { border: 0; }
-          .resume-page .resume-content {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 29%;
-            gap: 1.25rem;
-            margin-top: 1rem;
-          }
-          .resume-page section { break-inside: avoid; }
-          .resume-page h2 { margin-bottom: 0.45rem; }
-          .resume-page h3 { font-size: 12pt; }
-          .resume-page p,
-          .resume-page li { font-size: 9.5pt; line-height: 1.45; }
-          .resume-page .resume-content > div > section + section { margin-top: 1rem; }
-          .resume-page .resume-content a { min-height: 1.8em; }
-          .resume-sidebar {
-            padding: 0 0 0 0.8rem !important;
-            border-top: 0;
-            border-left: 1px solid #c3c3c3;
-          }
-          .resume-page .border-l { border-color: #c3c3c3; }
-        }
-      `}</style>
-      <ResumeSectionNav isId={isId} downloadLabel={copy.downloadPdf} />
-      <div className="@container">
-          <div className="border-b border-outline-variant pb-8">
-            <h1 className="workspace-heading max-w-[32ch] max-sm:text-[clamp(1.55rem,7vw,2.15rem)]">
-              Adibayu Luthfiansyah Setyawan
-            </h1>
-            <p className="workspace-kicker mt-3">{copy.role}</p>
-            <div className="mt-2 flex flex-wrap gap-x-6 gap-y-0 text-sm text-on-surface-variant">
-                <a
-                  href="mailto:adibayu@adibayuluthfiansyah.dev"
-                  className="flex min-h-11 min-w-0 items-center gap-2 underline-offset-4 hover:underline"
-                >
-                  <Mail aria-hidden="true" size={16} className="shrink-0" />
-                  <span className="wrap-anywhere">
-                    adibayu@adibayuluthfiansyah.dev
-                  </span>
-                </a>
-                <span className="flex min-h-11 items-center gap-2">
-                  <MapPin aria-hidden="true" size={16} className="shrink-0" />
-                  Pontianak, Indonesia
-                </span>
-            </div>
-          </div>
-
-          <div className="resume-content grid gap-8 py-8 sm:py-10 @3xl:grid-cols-[minmax(0,1fr)_minmax(12rem,0.36fr)] @3xl:gap-12">
-            <div className="min-w-0 space-y-10">
-              {/* profile */}
-              <section id="cv-profile" className="scroll-mt-24">
-                <h2 className="man-section-title mb-4">
+      <article className="cv-sheet">
+        <div className="cv-index">
+          <span aria-hidden="true">CV</span>
+          <ResumeSectionNav isId={isId} downloadLabel={copy.downloadPdf} />
+        </div>
+        <div>
+          <h1>Adibayu Luthfiansyah <i>Setyawan</i></h1>
+          <p>{copy.role} · Pontianak, Indonesia</p>
+          <a href="mailto:adibayu@adibayuluthfiansyah.dev">adibayu@adibayuluthfiansyah.dev</a>
+          <div className="cv-record">
+            <div>
+              <section id="cv-profile">
+                <h2>
                   {copy.profileTitle}
                 </h2>
-                <p className="max-w-prose text-base leading-7 text-on-surface-variant">
+                <p>
                   {copy.profileText}
                 </p>
               </section>
 
-              {/* experience */}
-              <section id="cv-experience" className="scroll-mt-24">
-                <h2 className="man-section-title mb-5">
+              <section id="cv-experience">
+                <h2>
                   {copy.experienceTitle}
                 </h2>
 
-                <div className="space-y-7">
-                  {/* Dinas Sosial */}
-                  <div className="border-l border-outline-variant pl-4">
+                <div>
+                  <div>
 
-                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-xl font-semibold text-on-surface">
-                        Frontend Developer Intern
+                    <div>
+                      <h3>
+                        {isId ? "Magang sebagai frontend developer" : "Frontend Developer Intern"}
                       </h3>
-                      <span className="font-mono text-xs text-muted-olive">
+                      <span>
                         {isId ? "November 2025 – Januari 2026" : "November 2025 – January 2026"}
                       </span>
                     </div>
-                    <p className="text-on-surface font-medium text-sm mb-4">
+                    <p>
                       Dinas Sosial Kabupaten Kubu Raya, Pontianak, Indonesia
                     </p>
-                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
+                    <ul>
                       <li>
                         {isId
-                          ? "Mengganti rekap berkas manual dengan dashboard web berbasis peran untuk staf Dinas Sosial."
-                          : "Replaced a manual document workflow with a role-based web dashboard for Social Services staff."}
+                          ? "Mengerjakan frontend aplikasi arsip Dinas Sosial."
+                          : "Built the frontend for the department’s document archive."}
                       </li>
                       <li>
                         {isId
-                          ? "Membuat fitur unggah berkas, pelacakan status secara langsung, dan manajemen akun internal."
-                          : "Implemented file uploads, live status tracking, and internal user management."}
+                          ? "Membuat halaman untuk mengunggah berkas, memeriksa statusnya, dan mengelola akun staf."
+                          : "Added screens for uploading documents, checking their status and managing staff accounts."}
                       </li>
                       <li>
                         {isId
@@ -160,129 +99,123 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </div>
               </section>
 
-              {/* projects */}
-              <section id="cv-projects" className="scroll-mt-24">
-                <h2 className="man-section-title mb-5">
+              <section id="cv-projects">
+                <h2>
                   {copy.projectsTitle}
                 </h2>
 
-                <div className="space-y-7">
-                  <div className="border-l border-outline-variant pl-4">
-                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-xl font-semibold text-on-surface">CREED</h3>
-                      <span className="font-mono text-xs text-muted-olive">
+                <div>
+                  <div>
+                    <div>
+                      <h3>CREED</h3>
+                      <span>
                         {isId ? "Alat keamanan" : "Security tooling"}
                       </span>
                     </div>
-                    <p className="mb-3 text-sm font-medium text-on-surface">Rust · Tokio</p>
-                    <p className="text-sm leading-6 text-on-surface-variant">
+                    <p>Rust · Tokio</p>
+                    <p>
                       {isId
-                        ? "CLI untuk mengaudit kredensial yang terekspos di file konfigurasi dan riwayat commit."
-                        : "A CLI for auditing exposed credentials in configuration files and commit history."}
+                        ? "Ikut mengembangkan CLI Rust untuk memeriksa kebocoran kredensial di repositori publik GitHub dan meninjau konfigurasi situs web."
+                        : "Contributed to a Rust CLI that checks public GitHub repositories for exposed credentials and reviews website configurations."}
                     </p>
                   </div>
 
-                  {/* Invoicing SaaS */}
-                  <div className="border-l border-outline-variant pl-4">
+                  <div>
 
-                    <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="text-xl font-semibold text-on-surface">
-                        Automated Invoicing SaaS
+                    <div>
+                      <h3>
+                        {isId ? "o7ong · Penagihan" : "o7ong · Invoicing"}
                       </h3>
-                      <span className="font-mono text-xs text-muted-olive">
-                        {isId ? "Proyek Pribadi" : "Personal Project"}
+                      <span>
+                        {isId ? "Proyek pribadi" : "Personal project"}
                       </span>
                     </div>
-                    <p className="text-on-surface font-medium text-sm mb-4">
+                    <p>
                       Next.js · TypeScript · Prisma · PostgreSQL · Midtrans ·
                       Server Actions
                     </p>
-                    <ul className="ml-4 list-disc space-y-2 text-sm leading-6 text-on-surface-variant">
+                    <ul>
                       <li>
                         {isId
-                          ? "Membuat aplikasi penagihan untuk bisnis kecil dengan pembuatan invoice otomatis, ekspor PDF, dan pengingat email terjadwal."
-                          : "Created a billing app for small businesses with automated invoice creation, PDF export, and scheduled email reminders."}
+                          ? "Membuat aplikasi untuk menyusun tagihan, mengekspor PDF, dan mengirim tagihan lewat email."
+                          : "Built an app for creating invoices, exporting PDFs and emailing clients."}
                       </li>
                       <li>
                         {isId
-                          ? "Menghubungkan Midtrans lewat Next.js Server Actions dengan validasi sesi dan verifikasi status pembayaran."
-                          : "Connected Midtrans via Next.js Server Actions with session validation and payment status verification."}
+                          ? "Mengintegrasikan Midtrans untuk pembayaran tagihan."
+                          : "Integrated Midtrans for invoice payments."}
                       </li>
                       <li>
                         {isId
-                          ? "Merancang skema database, logika penagihan, dan dashboard klien dari awal sampai siap pakai."
-                          : "Designed the database schema, billing rules, and client dashboard from scratch."}
+                          ? "Merancang skema basis data dan membuat dasbor penagihan."
+                          : "Designed the database schema and built the billing dashboard."}
                       </li>
                     </ul>
                   </div>
                 </div>
               </section>
 
-              {/* education */}
-              <section id="cv-education" className="scroll-mt-24">
-                <h2 className="man-section-title mb-5">
+              <section id="cv-education">
+                <h2>
                   {copy.educationTitle}
                 </h2>
 
-                <div className="border-l border-outline-variant pl-4">
-                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h3 className="text-xl font-semibold text-on-surface">
+                <div>
+                  <div>
+                    <h3>
                       Universitas Muhammadiyah Pontianak
                     </h3>
-                    <span className="font-mono text-xs text-muted-olive">
+                    <span>
                       2022 – 2026
                     </span>
                   </div>
-                  <p className="text-sm leading-6 text-on-surface-variant">
+                  <p>
                     {isId
                       ? "S1 Teknik Informatika"
                       : "B.Sc. in Informatics Engineering"}
                   </p>
-                  <p className="mt-1 font-mono text-xs text-muted-olive">
-                    {isId ? "IPK: 3.63 / 4.00" : "GPA: 3.63 / 4.00"}
+                  <p>
+                    {isId ? "IPK 3,63 / 4,00" : "GPA 3.63 / 4.00"}
                   </p>
                 </div>
               </section>
             </div>
 
-            <div className="resume-sidebar min-w-0 space-y-8 border-t border-outline-variant pt-8 @3xl:border-t-0 @3xl:border-l @3xl:pt-0 @3xl:pl-8">
-              {/* availability section */}
+            <div>
               <section>
-                <h2 className="workspace-kicker mb-4">
+                <h2>
                   {copy.availableFor}
                 </h2>
-                <div className="flex flex-col gap-3 text-sm font-light text-on-surface-variant">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-on-surface font-medium text-sm">
+                <div>
+                  <div>
+                    <span>
                       {copy.fullTimeRoles}
                     </span>
-                    <span className="text-xs text-muted-olive leading-relaxed">
+                    <span>
                       {copy.fullTimeDesc}
                     </span>
                   </div>
-                  <div className="h-[0.5px] bg-surface-container"></div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-on-surface font-medium text-sm">
+                  <div>
+                    <span>
                       {copy.freelanceProjects}
                     </span>
-                    <span className="text-xs text-muted-olive leading-relaxed">
+                    <span>
                       {copy.freelanceDesc}
                     </span>
                   </div>
                 </div>
               </section>
 
-              {/* links */}
               <section>
-                <h2 className="workspace-kicker mb-3">
+                <h2>
                   {copy.linksTitle}
                 </h2>
-                <div className="flex flex-col text-sm text-on-surface-variant">
+                <div>
                   <a
                     href="https://github.com/Adibayuluthfiansyah"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
+
                   >
                     <Github
                       size={18}
@@ -294,7 +227,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     href="https://www.linkedin.com/in/adibayuluthfiansyah/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
+
                   >
                     <Linkedin
                       size={18}
@@ -306,7 +239,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     href="https://instagram.com/adibayuluthfiansyah"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
+
                   >
                     <Instagram
                       size={18}
@@ -317,12 +250,11 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </div>
               </section>
 
-              {/* tech stack */}
               <section>
-                <h2 className="workspace-kicker mb-3">
+                <h2>
                   {copy.techStackTitle}
                 </h2>
-                <p className="font-mono text-xs leading-6 text-on-surface-variant">
+                <p>
                   {[
                     "Go (Golang)",
                     "TypeScript",
@@ -336,19 +268,18 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </p>
               </section>
 
-              {/* tools */}
               <section>
-                <h2 className="workspace-kicker mb-3">
+                <h2>
                   {copy.toolsTitle}
                 </h2>
-                <p className="font-mono text-xs leading-6 text-on-surface-variant">
+                <p>
                   {["Docker", "Nginx", "Git", "Bruno"].join(" · ")}
                 </p>
               </section>
             </div>
           </div>
-      </div>
-    </div>
+        </div>
+      </article>
     </IdeShell>
   );
 }

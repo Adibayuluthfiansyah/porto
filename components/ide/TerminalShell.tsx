@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { PROJECTS } from "@/lib/projects";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
 
 interface OutputLine {
@@ -14,7 +15,13 @@ interface OutputLine {
 
 const ROUTES: Record<
   string,
-  "/" | "/about" | "/projects" | "/blog" | "/resume" | "/contact" | "/recon-gallery"
+  | "/"
+  | "/about"
+  | "/projects"
+  | "/blog"
+  | "/resume"
+  | "/contact"
+  | "/recon-gallery"
 > = {
   home: "/",
   "~": "/",
@@ -30,7 +37,8 @@ const ROUTES: Record<
   cv: "/resume",
   contact: "/contact",
   contacts: "/contact",
-  gallery: "/recon-gallery",
+  gallery:
+    process.env.NODE_ENV === "development" ? "/recon-gallery" : "/projects",
 };
 
 const COMMAND_LIST = [
@@ -39,6 +47,7 @@ const COMMAND_LIST = [
   "whoami",
   "neofetch",
   "ls",
+  "ls | grep rust",
   "cd about",
   "cd projects",
   "cd blog",
@@ -134,7 +143,8 @@ export default function TerminalShell({
           ? [
               "inspect adibayu -> ringkasan profil, stack & bukti keamanan",
               "whoami          -> identitas & lokasi",
-              "ls              -> daftar rute portofolio",
+              "ls              -> daftar halaman",
+              "ls | grep rust  -> cari proyek Rust",
               "cd <target>     -> pindah halaman (home, about, projects, resume, contact, blog)",
               "certs           -> buka sertifikat CSIRT BMKG",
               "cat contact     -> email & profil",
@@ -144,7 +154,8 @@ export default function TerminalShell({
           : [
               "inspect adibayu -> profile summary, stack & security evidence",
               "whoami          -> identity & location",
-              "ls              -> list portfolio routes",
+              "ls              -> list pages",
+              "ls | grep rust  -> find Rust projects",
               "cd <target>     -> navigate (home, about, projects, resume, contact, blog)",
               "certs           -> open BMKG CSIRT evidence",
               "cat contact     -> email & verified profiles",
@@ -159,9 +170,15 @@ export default function TerminalShell({
       pushOutput(
         trimmed,
         [
-          "name     : Adibayu Luthfiansyah Setyawan",
-          "role     : Full-Stack & Systems Developer",
-          "location : Pontianak, Indonesia",
+          isId
+            ? "nama     : Adibayu Luthfiansyah Setyawan"
+            : "name     : Adibayu Luthfiansyah Setyawan",
+          isId
+            ? "peran    : Pengembang full-stack"
+            : "role     : Full-stack developer",
+          isId
+            ? "lokasi   : Pontianak, Indonesia"
+            : "location : Pontianak, Indonesia",
           "stack    : TypeScript, Go, Rust, Next.js, PostgreSQL, Docker",
           isId
             ? "keamanan : Riset keamanan web, CLI CREED, Apresiasi CSIRT BMKG"
@@ -178,10 +195,23 @@ export default function TerminalShell({
         [
           "Adibayu Luthfiansyah Setyawan",
           isId
-            ? "Full-Stack & Systems Developer, Pontianak"
-            : "Full-Stack & Systems Developer, Pontianak",
+            ? "Pengembang full-stack, Pontianak"
+            : "Full-stack developer, Pontianak",
         ],
         "accent",
+      );
+      return;
+    }
+
+    const filter = trimmed.match(/^ls\s*\|\s*grep\s+(.+)$/i);
+    if (filter) {
+      const rows = PROJECTS.map(
+        (project) =>
+          project.slug + "   " + (isId ? project.statusId : project.statusEn),
+      ).filter((row) => row.toLowerCase().includes(filter[1].toLowerCase()));
+      pushOutput(
+        trimmed,
+        rows.length ? rows : [isId ? "Tidak ada hasil" : "No matches"],
       );
       return;
     }
@@ -194,14 +224,14 @@ export default function TerminalShell({
               "drwxr-xr-x  projects/   (CREED, RiffKernel, PoseStrip, Dinsos, Invoicing)",
               "-rw-r--r--  about.md    (profil teknis & pengalaman)",
               "-rw-r--r--  resume.md   (CV & unduh PDF)",
-              "-rw-r--r--  contact     (email & tautan terverifikasi)",
+              "-rw-r--r--  contact     (email dan profil)",
               "drwxr-xr-x  blog/       (catatan riset)",
             ]
           : [
               "drwxr-xr-x  projects/   (CREED, RiffKernel, PoseStrip, Dinsos, Invoicing)",
-              "-rw-r--r--  about.md    (technical dossier & timeline)",
+              "-rw-r--r--  about.md    (profile and experience)",
               "-rw-r--r--  resume.md   (CV & PDF download)",
-              "-rw-r--r--  contact     (email & verified links)",
+              "-rw-r--r--  contact     (email and profiles)",
               "drwxr-xr-x  blog/       (research notes)",
             ],
       );
@@ -218,8 +248,8 @@ export default function TerminalShell({
       if (arg === "about" || arg === "about.md") {
         pushOutput(trimmed, [
           isId
-            ? "Full-Stack Developer dari Pontianak. Membangun aplikasi web layanan publik dan UMKM, alat CLI Rust, serta mendalami keamanan web."
-            : "Full-Stack Developer from Pontianak. Building web apps for public offices and businesses, Rust CLI tools, and studying web security.",
+            ? "Saya tinggal di Pontianak. Saya membuat aplikasi web dan alat baris perintah dengan Rust, serta mempelajari keamanan web."
+            : "I live in Pontianak. I build web apps and Rust command-line tools, and I study web security.",
         ]);
         return;
       }
@@ -246,7 +276,10 @@ export default function TerminalShell({
 
     if (cmd === "lang" || cmd === "locale") {
       if (arg === "en" || arg === "id") {
-        router.replace(pathname, { locale: arg });
+        router.replace(
+          pathname + window.location.search + window.location.hash,
+          { locale: arg },
+        );
         onNavigate?.();
         return;
       }
@@ -259,7 +292,7 @@ export default function TerminalShell({
     }
 
     if (cmd === "cd" || cmd === "open" || cmd === "go") {
-      const target = ROUTES[arg];
+      const target = Object.hasOwn(ROUTES, arg) ? ROUTES[arg] : undefined;
       if (target) {
         navigate(target, { mode: "terminal" });
         onNavigate?.();
@@ -277,7 +310,7 @@ export default function TerminalShell({
       return;
     }
 
-    if (ROUTES[cmd]) {
+    if (Object.hasOwn(ROUTES, cmd)) {
       navigate(ROUTES[cmd], { mode: "terminal" });
       onNavigate?.();
       return;
@@ -295,6 +328,7 @@ export default function TerminalShell({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter") {
       e.preventDefault();
       runCommand(input);
@@ -320,7 +354,7 @@ export default function TerminalShell({
       setInput(history[next]);
       return;
     }
-    if (e.key === "Tab") {
+    if (e.key === "Tab" && !e.shiftKey) {
       const q = input.trim().toLowerCase();
       if (!q) return;
       const match = COMMAND_LIST.find((c) => c.startsWith(q) && c !== q);
@@ -336,6 +370,9 @@ export default function TerminalShell({
       {output.length > 0 && (
         <div
           ref={scrollRef}
+          role="log"
+          tabIndex={0}
+          aria-label={isId ? "Keluaran terminal" : "Terminal output"}
           aria-live="polite"
           className={`space-y-2 overflow-y-auto px-4 py-3.5 text-recon-muted ${
             compact ? "max-h-48" : "max-h-56"
@@ -344,11 +381,13 @@ export default function TerminalShell({
           {output.map((entry) => (
             <div
               key={entry.id}
-              className={entry.command ? "terminal-output space-y-0.5" : "space-y-0.5"}
+              className={
+                entry.command ? "terminal-output space-y-0.5" : "space-y-0.5"
+              }
             >
               {entry.command && (
                 <p className="text-recon-fg">
-                  <span className="text-recon-amber">adibayu@recon</span>
+                  <span className="text-recon-amber">adibayu@estuary</span>
                   <span className="text-recon-muted">:~$ </span>
                   <span>{entry.command}</span>
                 </p>
@@ -377,22 +416,23 @@ export default function TerminalShell({
           {isId ? "Perintah terminal" : "Terminal command"}
         </label>
         <span aria-hidden="true" className="shrink-0 select-none">
-          <span className="hidden text-recon-amber sm:inline">adibayu@recon</span>
+          <span className="hidden text-recon-amber sm:inline">
+            adibayu@estuary
+          </span>
           <span className="text-recon-muted">:~$</span>
         </span>
         <input
           id="recon-shell-input"
           ref={inputRef}
           type="text"
+          maxLength={256}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           spellCheck={false}
           autoCapitalize="none"
           autoComplete="off"
-          placeholder={
-            isId ? "ketik help, inspect adibayu, cd projects..." : "type help, inspect adibayu, cd projects..."
-          }
+          placeholder={isId ? "Coba help atau ls" : "Try help or ls"}
           className="min-h-10 w-full bg-transparent text-base text-recon-fg placeholder:text-recon-muted/70 sm:min-h-8 sm:text-[13px]"
         />
       </div>

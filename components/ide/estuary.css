@@ -1,0 +1,677 @@
+.riverhead {
+  position: absolute;
+  z-index: 3;
+  top: max(4svh, env(safe-area-inset-top));
+  left: max(4vw, env(safe-area-inset-left));
+  display: flex;
+  align-items: flex-start;
+  gap: 2.6vw;
+  font:
+    clamp(15px, 1.26vw, 23px)/1.2 var(--font-host-grotesk),
+    sans-serif;
+}
+.riverhead nav {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 1.8vw;
+}
+.riverhead nav a,
+.riverhead button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 40px;
+  min-width: 36px;
+}
+.riverhead .river-tools {
+  font:
+    14px var(--font-jetbrains-mono),
+    monospace;
+  display: grid;
+  justify-items: start;
+}
+.riverhead .riverbrand {
+  display: inline-flex;
+  width: clamp(54px, 5vw, 94px);
+  color: var(--recon-body);
+  margin-top: 5px;
+}
+.riverbrand svg {
+  width: 100%;
+  height: auto;
+}
+.riverhead :is(a[aria-current], button:hover, a:hover) {
+  color: var(--recon-amber);
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+
+.river-map {
+  position: relative;
+  min-height: max(100svh, 680px);
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 73% 54% at 17% 43%, #0d292e 0%, transparent 78%),
+    linear-gradient(118deg, #051114 30%, #071519 69%, #060e14);
+}
+.riverfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.river-intro {
+  position: absolute;
+  bottom: 5svh;
+  left: 4vw;
+  pointer-events: none;
+}
+.river-intro h1 {
+  font:
+    italic clamp(84px, min(13.3vw, 17.5vh), 220px)/0.9 Georgia,
+    serif;
+  letter-spacing: -0.067em;
+  margin: 0 0 2vh -0.05em;
+}
+.river-intro h1 span {
+  display: block;
+  font: normal clamp(24px, 2.7vw, 62px)/1.16 var(--font-host-grotesk);
+  margin: 0.2em 0 0 0.1em;
+  letter-spacing: -0.047em;
+}
+.river-intro p {
+  font:
+    normal clamp(15px, 1.2vw, 23px) var(--font-host-grotesk),
+    sans-serif;
+  color: var(--recon-muted);
+  margin: 0;
+}
+.river-intro i {
+  font:
+    italic 1.18em Georgia,
+    serif;
+  color: var(--recon-fg);
+  margin-left: 1.1em;
+}
+.outlet {
+  position: absolute;
+  left: var(--x);
+  text-align: left;
+  top: var(--y);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 52px;
+  line-height: 1.1;
+  transition: color 0.21s;
+  max-width: 32%;
+}
+.outlet:before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 16px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(50%, -50%);
+  background: var(--recon-bg);
+  border: 1px solid currentColor;
+}
+.outlet strong {
+  font: normal clamp(25px, 3vw, 67px)/1.05 var(--font-host-grotesk);
+  letter-spacing: -0.055em;
+}
+.outlet small {
+  font:
+    12px var(--font-jetbrains-mono),
+    monospace;
+  color: var(--recon-muted);
+  margin-top: 0.56em;
+}
+.outlet:is([aria-current], [aria-pressed="true"]) {
+  color: var(--recon-amber);
+}
+.outlet:is([aria-current], [aria-pressed="true"]):before {
+  background: var(--recon-amber);
+  box-shadow:
+    0 0 0 5px var(--recon-bg),
+    0 0 0 6px var(--recon-amber);
+}
+.outlet[href][aria-current] strong:after {
+  opacity: 1;
+}
+.outlet[href] strong:after {
+  position: absolute;
+  left: calc(100% + 0.22em);
+  top: 0.2em;
+  opacity: 0;
+  transition: opacity 0.24s;
+  content: " ↗";
+  font:
+    normal 0.65em var(--font-host-grotesk),
+    sans-serif;
+}
+.river-cue {
+  position: absolute;
+  bottom: calc(3svh + 13px);
+  right: calc(4vw + 50px);
+  line-height: 44px;
+  color: var(--recon-muted);
+  font:
+    13px var(--font-jetbrains-mono),
+    monospace;
+}
+.river-projects .riverfield {
+  opacity: 0.94;
+}
+.river-projects h1 {
+  position: absolute;
+  top: 7vh;
+  right: 4vw;
+  font:
+    italic 4.5vw/0.95 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+}
+.river-projects .outlet strong {
+  font-size: clamp(26px, 3.4vw, 65px);
+}
+.river-projects {
+  min-height: max(100svh, 760px);
+}
+@media (max-width: 910px) {
+  .riverhead {
+    top: max(12px, env(safe-area-inset-top));
+    left: 5vw;
+    right: 5vw;
+    gap: 3vw;
+    justify-content: space-between;
+  }
+  .riverhead nav {
+    column-gap: 4vw;
+  }
+  .riverhead .riverbrand {
+    width: 45px;
+  }
+  .riverhead nav a,
+  .riverhead button {
+    min-height: 40px;
+  }
+  .riverhead,
+  .riverhead .river-tools {
+    font-size: 14px;
+  }
+  .river-map {
+    min-height: max(100svh, 680px);
+  }
+  .river-intro {
+    left: 5vw;
+    bottom: 5svh;
+  }
+  .river-intro h1 {
+    font-size: min(23vw, 12svh);
+  }
+  .river-intro h1 span {
+    font-size: min(7vw, 4.4svh);
+  }
+  .river-intro p {
+    font-size: 14px;
+  }
+  .river-intro i {
+    margin-left: 0.6em;
+  }
+  .outlet {
+    max-width: 48%;
+  }
+  .outlet strong,
+  .river-projects .outlet strong {
+    font-size: clamp(22px, 5.9vw, 38px);
+  }
+  .outlet small {
+    font-size: 11px;
+  }
+  .river-cue {
+    display: none;
+  }
+  .river-projects {
+    min-height: max(100svh, 656px + 50vw);
+  }
+  .river-projects h1 {
+    top: 142px;
+    left: 5vw;
+    font-size: 42px;
+    margin: 0;
+  }
+  .river-projects .outlet {
+    left: 42%;
+    top: calc(100% - 345px + var(--i) * 64px);
+  }
+  .river-projects .outlet small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 390px) {
+  .riverhead,
+  .riverhead .river-tools {
+    font-size: 13px;
+  }
+  .riverhead .riverbrand {
+    width: 34px;
+  }
+  .riverhead {
+    gap: 2vw;
+  }
+  .riverhead nav {
+    column-gap: 3vw;
+  }
+  .river-intro p {
+    font-size: 12px;
+  }
+  .outlet small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .river-map * {
+    transition: none !important;
+  }
+}
+.outlet:nth-child(1) {
+  --x: 69%;
+  --y: 14%;
+  --i: 0;
+}
+.outlet:nth-child(2) {
+  --x: 76%;
+  --y: 29%;
+  --i: 1;
+}
+.outlet:nth-child(3) {
+  --x: 66%;
+  --y: 46%;
+  --i: 2;
+}
+.outlet:nth-child(4) {
+  --x: 75%;
+  --y: 63%;
+  --i: 3;
+}
+.outlet:nth-child(5) {
+  --x: 64%;
+  --y: 80%;
+  --i: 4;
+}
+.river-projects .outlet:nth-child(1) {
+  --x: 72%;
+  --y: 24%;
+  --i: 0;
+}
+.river-projects .outlet:nth-child(2) {
+  --x: 67%;
+  --y: 38%;
+  --i: 1;
+}
+.river-projects .outlet:nth-child(3) {
+  --x: 73%;
+  --y: 52%;
+  --i: 2;
+}
+.river-projects .outlet:nth-child(4) {
+  --x: 65%;
+  --y: 66%;
+  --i: 3;
+}
+.river-projects .outlet:nth-child(5) {
+  --x: 71%;
+  --y: 80%;
+  --i: 4;
+}
+@media (max-width: 910px) {
+  .river-map .outlet:nth-child(1) {
+    --x: 58%;
+    --y: 23%;
+    --i: 0;
+  }
+  .river-map .outlet:nth-child(2) {
+    --x: 47%;
+    --y: 34%;
+    --i: 1;
+  }
+  .river-map .outlet:nth-child(3) {
+    --x: 56%;
+    --y: 46%;
+    --i: 2;
+  }
+  .river-map .outlet:nth-child(4) {
+    --x: 41%;
+    --y: 58%;
+    --i: 3;
+  }
+  .river-map .outlet:nth-child(5) {
+    --x: 52%;
+    --y: 68%;
+    --i: 4;
+  }
+}
+.estuary {
+  isolation: isolate;
+  position: relative;
+  min-height: 100svh;
+}
+.estuary button {
+  cursor: pointer;
+}
+.estuary :focus-visible {
+  outline: 2px solid var(--recon-amber);
+  outline-offset: 4px;
+}
+.estuary main:not(:has(.river-map)) {
+  padding: max(168px, 19svh) 0 1px;
+}
+.river-tools {
+  order: 3;
+}
+.riverhead .river-tools button {
+  font-size: 13px;
+  justify-content: center;
+}
+.riverhead .river-tools > button {
+  justify-self: center;
+  color: var(--recon-body);
+}
+.riverbrand path {
+  transform-origin: center;
+  transition: translate 0.38s var(--ease-out-ui);
+}
+.riverbrand:is(:hover, :focus-visible) path:nth-child(odd) {
+  translate: 25px -16px;
+}
+.riverbrand:is(:hover, :focus-visible) path:nth-child(even) {
+  translate: -25px 16px;
+}
+.outlet strong {
+  position: relative;
+  white-space: nowrap;
+}
+.outlet:before {
+  transition:
+    box-shadow 0.24s,
+    background-color 0.24s;
+}
+.river-intro h1 span {
+  font-weight: 400;
+}
+@media (max-width: 910px) {
+  .estuary main:not(:has(.river-map)) {
+    padding-top: 139px;
+  }
+  .river-intro {
+    bottom: max(3.5svh, env(safe-area-inset-bottom));
+  }
+  .river-intro p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6em;
+  }
+  .river-intro i {
+    margin: 0;
+  }
+}
+@media (max-width: 420px) {
+  .river-intro h1 {
+    font-size: min(22vw, 11svh + 10px);
+  }
+  .river-intro h1 span {
+    font-size: 6.6vw;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estuary main:not(:has(.river-map)) h1,
+  .river-intro h1 span {
+    animation: typeset 0.66s var(--ease-out-ui);
+  }
+  @keyframes typeset {
+    from {
+      translate: 0.08em 0;
+      opacity: 0.46;
+    }
+  }
+  .outlet strong {
+    transition: translate 0.38s var(--ease-out-ui);
+  }
+  .outlet:is(:hover, :focus-visible, [aria-current], [aria-pressed="true"])
+    strong {
+    translate: 5px 0;
+  }
+  .shell-overlay {
+    animation: shade 0.16s ease-out;
+  }
+  .shell-overlay > div {
+    animation: prompt 0.22s var(--ease-out-ui);
+  }
+  .shell-overlay[inert] {
+    animation: withdraw 0.15s ease-in both;
+  }
+  @keyframes shade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes prompt {
+    from {
+      clip-path: inset(0 0 64%);
+      translate: 0 -6px;
+    }
+  }
+  @keyframes withdraw {
+    to {
+      opacity: 0;
+      translate: 0 -5px;
+    }
+  }
+  .river-nav a,
+  .river-tools button {
+    transition:
+      color 0.15s,
+      translate 0.2s;
+  }
+  .river-nav a:hover,
+  .river-tools button:hover {
+    translate: 3px 0;
+  }
+  .estuary button:active {
+    translate: 0 2px;
+  }
+}
+.letter {
+  margin: 4vh 5vw 8vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  column-gap: 6vw;
+}
+.letter h1 {
+  font:
+    italic clamp(60px, 10vw, 169px)/1 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+}
+.letter p {
+  max-width: 50ch;
+  font-size: clamp(18px, 1.65vw, 30px);
+  margin: 2vh 0;
+  color: var(--recon-body);
+}
+.letter address {
+  font-style: normal;
+  grid-column: 1/-1;
+}
+.letter address a {
+  display: block;
+  font-size: 5.6vw;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+  color: var(--recon-fg);
+  transition: color 0.26s;
+}
+.letter button,
+.letter nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+}
+.letter button {
+  font: 14px var(--font-jetbrains-mono);
+  margin-top: 1rem;
+}
+.letter nav {
+  display: flex;
+  gap: 1vw 4vw;
+  flex-wrap: wrap;
+  margin-top: 5vh;
+  grid-column: 1/-1;
+  justify-content: flex-end;
+  color: var(--recon-body);
+}
+.letter :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+@media (max-width: 700px) {
+  .letter address a {
+    font-size: 7.3vw;
+    overflow-wrap: anywhere;
+  }
+}
+@media print {
+  .estuary main:not(:has(.river-map)) {
+    padding: 0;
+  }
+}
+
+.estuary {
+  background: radial-gradient(ellipse 55% 42% at 94% 0%, #0b2025, transparent);
+}
+.riverhead::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -5vh -4vw -5vh -5vw;
+  background: radial-gradient(ellipse at 42% 38%, #061115 30%, transparent 74%);
+  z-index: -1;
+}
+.flow-toggle {
+  position: absolute;
+  bottom: 3svh;
+  right: 4vw;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--recon-muted);
+  z-index: 2;
+}
+.flow-toggle:hover {
+  color: var(--recon-amber);
+}
+.letter address > svg {
+  width: 100%;
+  height: clamp(90px, 17vh, 190px);
+  fill: none;
+  stroke: #669e9c;
+  stroke-width: 0.7;
+  opacity: 0.8;
+  margin: 2vh 0;
+}
+.letter address > svg path:nth-child(16) {
+  stroke: var(--recon-amber);
+  stroke-width: 1.4;
+}
+.letter address button {
+  color: var(--recon-muted);
+}
+
+.letter address a:hover {
+  color: var(--recon-amber);
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter address > svg path {
+    transition: translate 0.55s var(--ease-out-ui);
+  }
+  .letter address:has(:hover, :focus-visible) > svg path:nth-child(3n) {
+    translate: 0 -9px;
+  }
+}
+@media (max-width: 910px) {
+  .letter {
+    display: block;
+  }
+  .letter nav {
+    justify-content: start;
+  }
+  .flow-toggle {
+    bottom: calc(3.5svh + 29px);
+    right: 3vw;
+  }
+  .river-projects .flow-toggle {
+    bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-toggle {
+    display: none;
+  }
+  .estuary *,
+  .estuary *::before,
+  .estuary *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 910px) {
+  .riverhead {
+    left: max(5vw, env(safe-area-inset-left));
+    right: max(5vw, env(safe-area-inset-right));
+  }
+  .riverhead .river-tools button {
+    min-width: 30px;
+    padding-inline: 2px;
+  }
+  .riverhead .river-tools > button {
+    min-height: 44px;
+  }
+  .river-map .outlet strong {
+    font-size: clamp(21px, 5.8vw, 38px);
+  }
+  .river-intro p {
+    line-height: 1.6;
+  }
+}
+.shell-overlay {
+  padding-top: max(3svh, env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.shell-overlay > div {
+  max-height: calc(
+    94dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+}
+.shell-overlay .terminal-output {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 510px) {
+  .shell-overlay > div {
+    scroll-padding-block: 12px;
+  }
+  .shell-overlay [role="log"] {
+    max-height: 25dvh;
+  }
+}
