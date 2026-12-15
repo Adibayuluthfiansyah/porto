@@ -22,7 +22,6 @@ export async function generateMetadata({
       "Rust Security CLI",
       "SaaS Application",
       "Next.js Projects",
-      "Go Backend",
       "TypeScript Projects",
       "PostgreSQL Database",
       "Web Development Portfolio",

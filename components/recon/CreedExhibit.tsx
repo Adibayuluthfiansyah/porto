@@ -13,6 +13,7 @@ interface ReplayStep {
   tag: "CMD" | "INFO" | "FINDING" | "OK";
   file?: string;
   text: string;
+  textId?: string;
 }
 
 const SYNTHETIC_FILES = [
@@ -22,22 +23,23 @@ const SYNTHETIC_FILES = [
 ] as const;
 
 const SYNTHETIC_STEPS: ReplayStep[] = [
-  { tag: "CMD", text: "$ creed (synthetic audit simulation on dummy-fixture/)" },
-  { tag: "INFO", text: "[SCAN] Inspecting 3 synthetic files and local dummy commit history..." },
+  { tag: "CMD", text: "CREED · dummy-fixture/" },
+  { tag: "INFO", text: "3 example files and their commit history", textId: "3 berkas contoh dan riwayat commit" },
   {
     tag: "FINDING",
     file: ".env.example",
-    text: "[FINDING] .env.example:14  DUMMY_AWS_KEY=AKIAIOSFODNN7EXAMPLE (redacted)",
+    text: "[FINDING] .env.example:14  DUMMY_KEY=[…]",
   },
   {
     tag: "FINDING",
     file: "config/db.toml",
-    text: "[FINDING] commit 9f2a1c0   config/db.toml  DUMMY_TOKEN=tok_example_0000",
+    text: "[FINDING] commit 9f2a1c0   config/db.toml  DUMMY_TOKEN=[…]",
   },
   {
     tag: "OK",
     file: "README.md",
-    text: "[REPORT] 2 synthetic findings flagged for rotation. Zero real credentials scanned.",
+    text: "[REPORT] 2 findings in the example repository.",
+    textId: "[REPORT] 2 temuan di repositori contoh.",
   },
 ];
 
@@ -54,7 +56,6 @@ export default function CreedExhibit({
     () => true,
   );
   const sectionRef = useRef<HTMLDivElement | null>(null);
-  // Start densely populated (3 lines) so initial scroll entry never shows an empty black box
   const [visibleCount, setVisibleCount] = useState(3);
   const [playing, setPlaying] = useState(false);
   const [selectedFile, setSelectedFile] = useState<string | null>(".env.example");
@@ -115,7 +116,7 @@ export default function CreedExhibit({
           <div className="flex items-center gap-2">
             <span className="tui-pane-index">[CREED]</span>
             <span className="text-recon-fg">
-              {isId ? "SIMULASI OUTPUT · DATA DUMMY" : "SIMULATED OUTPUT · SYNTHETIC FIXTURE"}
+              {isId ? "CONTOH HASIL AUDIT" : "SAMPLE AUDIT"}
             </span>
           </div>
           {!reduced && (
@@ -205,7 +206,7 @@ export default function CreedExhibit({
                             : "text-recon-body"
                   }`}
                 >
-                  {step.text}
+                  {isId && step.textId ? step.textId : step.text}
                 </p>
               );
             })}
@@ -215,8 +216,8 @@ export default function CreedExhibit({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-recon-border bg-recon-surface px-4 py-2.5 font-mono text-[11px] text-recon-muted">
           <span>
             {isId
-              ? "Simulasi data fiktif (tidak memindai sistem pengunjung)."
-              : "Illustrative synthetic fixture only (never scans visitor systems)."}
+              ? "Simulasi ini memakai data contoh. Perangkatmu tidak dipindai."
+              : "This example uses fictional data. It doesn’t scan your device."}
           </span>
           <span className="tabular-nums text-recon-amber">
             {effectiveCount}/{SYNTHETIC_STEPS.length}
@@ -235,8 +236,8 @@ export default function CreedExhibit({
           </h3>
           <p className="text-sm leading-relaxed text-recon-body sm:text-base">
             {isId
-              ? "Kredensial jarang benar-benar hilang hanya karena satu baris dihapus. CREED menelusuri berkas konfigurasi dan riwayat commit dengan Rust dan Tokio agar kebocoran ditemukan lebih dulu."
-              : "Secrets rarely disappear when a file is edited. CREED walks configuration files and commit history in Rust and Tokio so maintainers can catch exposed credentials before someone else does."}
+              ? "CREED memeriksa berkas konfigurasi dan riwayat commit di repositori publik GitHub untuk menemukan kredensial yang bocor."
+              : "CREED checks configuration files and commit history in public GitHub repositories for exposed credentials."}
           </p>
         </div>
 

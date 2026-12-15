@@ -11,12 +11,12 @@
   },
   "about": {
     "label": "Tentang",
-    "role": "Full-stack developer, berbasis di Pontianak",
+    "role": "Full-stack developer di Pontianak, Indonesia",
     "workHeading": "Pengembangan web",
-    "bio1": "Sebagian besar proyek saya berjalan di balik halaman login: sistem internal instansi dan aplikasi penagihan bisnis lokal. Di Dinas Sosial Kubu Raya, saya membangun antarmuka untuk unggah arsip, pantau status berkas, dan manajemen hak akses.",
+    "bio1": "Saya membuat aplikasi web untuk instansi pemerintah dan UMKM. Di Dinas Sosial Kubu Raya, saya mengerjakan antarmuka yang dipakai staf untuk mengarsipkan dokumen, memantau status berkas, dan mengatur hak akses.",
     "projectLink": "Lihat proyek Dinsos",
     "securityHeading": "Keamanan web",
-    "bio2": "Di luar membangun aplikasi, saya mendalami keamanan web dengan membongkar cara kerja sistem untuk mencari celah yang sering terlewat. Salah satu laporan saya ke tim CSIRT BMKG mendapat Sertifikat Apresiasi.",
+    "bio2": "Saya juga mempelajari keamanan web. Saya pernah melaporkan celah keamanan ke tim CSIRT BMKG dan menerima sertifikat apresiasi dari mereka.",
     "certificateLink": "Lihat sertifikat BMKG",
     "resumeLink": "Buka CV",
     "techStack1Title": "Teknologi utama",
@@ -53,16 +53,16 @@
       {
         "id": "posestrip",
         "title": "PoseStrip",
-        "type": "Proyek tim · Dalam pengembangan",
-        "description": "Saya dan tim sedang membangun photobooth yang bisa dipakai langsung di browser. Pengguna bisa mengambil atau mengunggah foto, memilih bingkai, lalu mengunduh strip dalam format PNG atau JPEG.",
+        "type": "Proyek tim · Bilik foto",
+        "description": "Di PoseStrip, saya ikut mengerjakan halaman foto dan pemilihan bingkai. Kamu bisa memotret atau mengunggah foto, menyusunnya menjadi strip, lalu menyimpannya sebagai PNG atau JPEG. Foto tetap di perangkatmu.",
         "imageAlts": ["Beranda PoseStrip dengan contoh strip foto", "Photobooth dengan kamera dan pratinjau strip", "Galeri bingkai dengan contoh strip foto"],
-        "techStack": ["Next.js"]
+        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
       {
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Perangkat lunak audio · Beta eksperimental",
-        "description": "RiffKernel adalah aplikasi efek gitar yang berjalan di browser. Kamu bisa merakit pedalboard dengan model ampli dan kabinet, menyimpan tone, dan latihan dengan backing track. Rust dan WebAssembly memproses audio langsung di perangkat.",
+        "description": "Saya membuat RiffKernel untuk bereksperimen dengan efek gitar di browser. Kamu bisa menyetel ampli, menyimpan tone, dan berlatih dengan backing track. Kode Rust yang dikompilasi ke WebAssembly memproses audio di perangkatmu.",
         "imageAlts": ["Pedalboard dan kontrol ampli di RiffKernel Studio", "Banner proyek RiffKernel"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
       },
@@ -70,32 +70,33 @@
         "id": "creed",
         "title": "CREED",
         "type": "Alat keamanan · CLI Rust",
-        "description": "CREED adalah alat baris perintah untuk mengaudit kredensial yang terekspos di repositori. CREED memeriksa file konfigurasi dan riwayat commit agar pengelola repo bisa menemukan kredensial yang perlu dihapus atau diganti.",
+        "description": "Saya ikut mengembangkan CREED, alat audit keamanan berbasis Rust yang dijalankan lewat terminal. CREED memeriksa apakah ada kredensial yang bocor di repositori publik GitHub dan melaporkan masalah konfigurasi situs web.",
         "imageAlts": ["Logo CREED"],
         "techStack": ["Rust", "Tokio"]
       },
       {
         "id": "project-2",
-        "title": "Sistem Arsip Dinsos Kubu Raya",
+        "title": "Arsip Dinsos Kubu Raya",
         "type": "Magang · Frontend",
-        "description": "Saya mengerjakan frontend untuk dashboard arsip internal Dinas Sosial Kubu Raya. Staf bisa mengunggah berkas, melacak status, dan mengelola akun sesuai hak aksesnya.",
+        "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat antarmuka untuk mengunggah berkas, memeriksa statusnya, dan mengelola akun pengguna.",
         "imageAlts": ["Dashboard arsip dokumen Dinsos Kubu Raya", "Halaman awal aplikasi Dinsos Kubu Raya"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
       {
         "id": "project-3",
-        "title": "SaaS Invoicing Otomatis",
+        "title": "Tagihan o7ong",
         "type": "Proyek pribadi · Full-stack",
-        "description": "Saya membuat aplikasi penagihan untuk UMKM. Pengguna bisa membuat invoice, mengekspor PDF, dan menjadwalkan pengingat. Saya menghubungkan pembayaran Midtrans dan memakai Next.js Server Actions untuk memverifikasi status pembayaran.",
+        "description": "Saya membuat o7ong untuk pekerja lepas dan UMKM. Pengguna bisa membuat tagihan, mengunduhnya sebagai PDF, dan mengirimkannya lewat email. Untuk pembayaran, saya mengintegrasikan Midtrans.",
+        "imageAlts": ["Halaman awal o7ong", "Dasbor tagihan", "Formulir tagihan baru"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
       }
     ]
   },
   "contact": {
     "label": "Kontak",
-    "heading": "Hubungi Langsung",
-    "description": "Terbuka untuk posisi full-stack, backend, dan proyek web terpilih. Kirim email langsung, semua pesan saya baca sendiri.",
-    "emailAction": "Kirim email",
+    "heading": "Hubungi saya",
+    "description": "Saya terbuka untuk posisi full-stack atau backend. Untuk proyek web, ceritakan siapa penggunanya dan apa yang perlu mereka lakukan.",
+    "emailAction": "Kirim email ke",
     "profiles": "Tautan lain",
     "emailLabel": "Email",
     "emailValue": "adibayu@adibayuluthfiansyah.dev",
@@ -131,8 +132,8 @@
       "dashboardLabel": "Dasbor",
       "skipToContent": "Langsung ke konten",
       "languageLabel": "Bahasa",
-      "switchToEnglish": "Ganti ke Inggris (EN)",
-      "switchToIndonesian": "Ganti ke Indonesia (ID)",
+      "switchToEnglish": "EN · Gunakan bahasa Inggris",
+      "switchToIndonesian": "ID · Gunakan bahasa Indonesia",
       "avatarAlt": "Potret Adibayu Luthfiansyah"
     },
     "tree": {
@@ -206,9 +207,9 @@
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
     "homeDescription": "Portofolio full-stack developer dari Pontianak yang mengerjakan aplikasi web dan alat keamanan.",
-    "homeOgDescription": "Lihat PoseStrip, aplikasi efek gitar RiffKernel, CLI keamanan CREED, serta proyek arsip dokumen dan invoicing.",
+    "homeOgDescription": "Proyek Adibayu Luthfiansyah, termasuk CREED, RiffKernel, PoseStrip, o7ong, dan aplikasi arsip Dinas Sosial Kubu Raya.",
     "scrollingText": "FULL-STACK DEVELOPER • BELAJAR KEAMANAN SIBER • ",
-    "ariaHero": "Bagian hero",
+    "ariaHero": "Adibayu dan proyek pilihan",
     "ariaTitles": "Judul profesional",
     "ariaAbout": "Tentang saya",
     "ariaProjects": "Proyek portofolio",
@@ -225,7 +226,7 @@
       },
       "projects": {
         "title": "Proyek",
-        "description": "Lihat PoseStrip, aplikasi efek gitar RiffKernel, CLI keamanan CREED, serta proyek arsip dokumen dan invoicing."
+        "description": "Proyek Adibayu Luthfiansyah, termasuk CREED, RiffKernel, PoseStrip, o7ong, dan aplikasi arsip Dinas Sosial Kubu Raya."
       },
       "resume": {
         "title": "Resume",
@@ -233,8 +234,8 @@
       },
       "blog": {
         "title": "Blog",
-        "description": "Catatan tentang pengembangan full-stack dan pembelajaran keamanan siber.",
-        "postFallbackDescription": "Baca catatan ini."
+        "description": "Catatan Adibayu tentang pengembangan web dan keamanan.",
+        "postFallbackDescription": "Catatan oleh Adibayu Luthfiansyah."
       }
     }
   }

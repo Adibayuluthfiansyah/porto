@@ -1,3 +1,5 @@
+import { Link } from "@/i18n/routing";
+import "../notes.css";
 import fs from "fs";
 import matter from "gray-matter";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -82,32 +84,14 @@ export default async function BlogPost({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <article className="workspace-page max-w-4xl">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <p className="workspace-kicker wrap-anywhere">
-            ~ $ glow ~/blog/{slug}.mdx
-          </p>
-          {date && (
-            <time dateTime={date} className="tabular-nums text-muted-olive">
-              {date}
-            </time>
-          )}
+      <article className="notes-reader">
+        <div>
+          <Link href="/blog">← {locale === "id" ? "Catatan" : "Field Notes"}</Link>
+          {date && <time dateTime={date}>{date}</time>}
         </div>
-
-        <div className="tui-pane">
-          <div className="tui-pane-header">
-            <span className="truncate text-on-surface-variant">~/blog/{slug}.mdx</span>
-            <span className="shrink-0 text-muted-olive">READER</span>
-          </div>
-          <div className="p-5 sm:p-8">
-            <h1 className="workspace-heading mb-6 border-b border-border pb-5">
-              {data.title}
-            </h1>
-
-            <div className="prose prose-invert max-w-none wrap-break-word font-sans md:prose-lg prose-headings:font-display prose-headings:font-semibold prose-headings:text-on-surface prose-p:text-reading prose-a:text-secondary prose-strong:text-on-surface prose-code:font-mono prose-code:text-pink-dark prose-pre:border prose-pre:border-border prose-pre:bg-surface-container-lowest">
-              <MDXRemote source={content} />
-            </div>
-          </div>
+        <h1>{data.title}</h1>
+        <div className="prose md:prose-lg">
+          <MDXRemote source={content} />
         </div>
       </article>
     </IdeShell>

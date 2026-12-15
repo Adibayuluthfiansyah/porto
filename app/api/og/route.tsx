@@ -13,11 +13,11 @@ export async function GET(request: Request) {
     () => null,
   );
 
-  const label = "Full-Stack Developer";
+  const label = locale==="id"?"Pengembang full-stack":"Full-stack developer";
   const tagline =
     locale === "id"
-      ? "Sedang belajar keamanan siber."
-      : "Currently learning cybersecurity.";
+      ? "Pontianak, Indonesia"
+      : "Pontianak, Indonesia";
 
   const image = new ImageResponse(
     <div
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
         width: "100%",
         display: "flex",
         flexDirection: "row",
-        background: "#15170E",
+        background: "#061115",
         color: "#EBE7E2",
         fontFamily: "sans-serif",
       }}
@@ -58,7 +58,7 @@ export async function GET(request: Request) {
             style={{
               width: "100%",
               height: "100%",
-              background: "#1a1b26",
+              background: "#0b2026",
               display: "flex",
             }}
           />
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
             right: 0,
             width: "60%",
             height: "100%",
-            background: "linear-gradient(to right, transparent, #15170E)",
+            background: "linear-gradient(to right, transparent, #061115)",
             display: "flex",
           }}
         />
@@ -83,7 +83,7 @@ export async function GET(request: Request) {
             left: 0,
             width: "100%",
             height: "30%",
-            background: "linear-gradient(to bottom, transparent, #15170E)",
+            background: "linear-gradient(to bottom, transparent, #061115)",
             display: "flex",
           }}
         />
@@ -102,7 +102,7 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 14,
-            color: "#F472C1",
+            color: "#e1ee98",
             letterSpacing: "0.2em",
             textTransform: "uppercase",
             marginBottom: 16,
@@ -116,7 +116,7 @@ export async function GET(request: Request) {
           style={{
             width: 120,
             height: "3px",
-            background: "#D9399C",
+            background: "#75c4b3",
             marginBottom: 28,
             display: "flex",
           }}
@@ -142,7 +142,7 @@ export async function GET(request: Request) {
             fontStyle: "italic",
             lineHeight: 0.95,
             letterSpacing: "-0.03em",
-            color: "#A6AA80",
+            color: "#c4d8d4",
             display: "flex",
           }}
         >
@@ -177,7 +177,7 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 18,
-            color: "#555555",
+            color: "#9ebbb9",
             lineHeight: 1.4,
             marginBottom: 24,
             display: "flex",
@@ -189,7 +189,7 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 14,
-            color: "#555555",
+            color: "#9ebbb9",
             letterSpacing: "0.08em",
             display: "flex",
           }}

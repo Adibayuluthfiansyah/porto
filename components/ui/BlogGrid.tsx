@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
+import "@/app/[locale]/blog/notes.css";
 
 interface BlogPost {
   slug: string;
@@ -10,86 +11,71 @@ interface BlogPost {
   image: string;
 }
 
-interface BlogGridProps {
-  posts: BlogPost[];
-}
-
-export default function BlogGrid({ posts }: BlogGridProps) {
+export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
   const t = useTranslations("blog");
   const isId = useLocale() === "id";
 
   return (
-    <div className="editorial-surface min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))]">
-      <div className="border-b border-recon-border bg-recon-bg text-recon-fg">
-        <div className="workspace-page py-10 sm:py-14">
-          <h1 className="workspace-heading text-recon-fg">{t("heading")}</h1>
-        </div>
-      </div>
-
-      <section className="workspace-page">
-        {posts.length === 0 ? (
-          <div className="max-w-[58ch] space-y-5">
-            <p className="font-mono text-xs text-recon-amber">
-              {isId ? "ARSIP KOSONG · 00 CATATAN" : "EMPTY ARCHIVE · 00 NOTES"}
-            </p>
-            <p className="text-base leading-relaxed text-recon-body">
+    <div
+      className={posts.length ? "notes-edition" : "notes-edition notes-empty"}
+    >
+      <h1>{t("heading")}</h1>
+      {posts.length === 0 ? (
+        <>
+          <svg
+            viewBox="0 0 900 210"
+            preserveAspectRatio="none"
+            className="notes-flow"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="note-ink">
+                <stop stopColor="#256565" />
+                <stop offset=".45" stopColor="#75beae" />
+                <stop offset="1" stopColor="var(--recon-amber)" />
+              </linearGradient>
+            </defs>
+            {Array.from({ length: 50 }, (_, i) => {
+              const bend = i * 0.075;
+              return (
+                <path
+                  key={i}
+                  d={`M0 ${120 + i}
+              C180 ${40 + 120 * Math.cos(bend)} 230 ${65 + 120 * Math.sin(bend)} 390 ${75 + i}
+              S590 ${195 - i * 4} 720 ${116 - i * 0.7}
+              Q815 ${90 + 30 * Math.sin(bend)} 900 102`}
+                />
+              );
+            })}
+          </svg>
+          <div>
+            <p>
               {isId
-                ? "Belum ada catatan yang dibuka ke publik. Tulisan tentang keamanan web, sistem Rust, dan arsitektur produksi akan muncul di sini saat sudah siap."
-                : "No notes are public yet. Write-ups on web security, Rust internals, and production systems will appear here once they are ready."}
+                ? "Belum ada catatan yang terbit."
+                : "I haven’t published any notes yet."}
             </p>
-            <p className="font-mono text-xs text-recon-muted">
-              {(isId
-                ? ["Riset Keamanan", "Sistem Rust", "Catatan Full-Stack"]
-                : ["Security Research", "Rust Systems", "Full-Stack Notes"]
-              ).join("  ·  ")}
-            </p>
-            <div className="pt-2">
-              <Link href="/projects" className="terminal-link">
-                {isId ? "Lihat proyek dan bukti keamanan" : "Browse projects and security evidence"}
-              </Link>
-            </div>
+            <Link href="/projects">
+              {isId ? "Lihat proyek saya" : "Browse my projects"} ↗
+            </Link>
           </div>
-        ) : (
-          <div className="grid gap-10 sm:grid-cols-2">
-            {posts.map((post, idx) => (
-              <Link
-                key={post.slug}
-                href={`/blog/${post.slug}`}
-                className="group flex min-w-0 flex-col border-t border-recon-border pt-5 transition-colors hover:border-recon-amber"
-              >
-                <div className="mb-3 flex items-center justify-between font-mono text-xs text-recon-muted">
-                  <span className="font-semibold text-recon-amber">
-                    {String(idx + 1).padStart(2, "0")} · {post.slug}.mdx
-                  </span>
-                  {post.date && (
-                    <time dateTime={post.date} className="tabular-nums">
-                      {post.date}
-                    </time>
-                  )}
+        </>
+      ) : (
+        <ol>
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <Link href={`/blog/${post.slug}`}>
+                <Image src={post.image} alt="" width={360} height={210} />
+                <div>
+                  {post.date && <time dateTime={post.date}>{post.date}</time>}
+                  <h2>{post.title}</h2>
+                  <p>{post.description}</p>
+                  {t("readMore")} →
                 </div>
-                <div className="relative mb-4 aspect-[16/10] overflow-hidden bg-recon-surface">
-                  <Image
-                    src={post.image}
-                    alt={post.title}
-                    fill
-                    sizes="(max-width: 768px) 94vw, 48vw"
-                    className="object-cover"
-                  />
-                </div>
-                <h2 className="font-display text-2xl leading-snug font-medium text-recon-fg transition-colors group-hover:text-recon-amber">
-                  {post.title}
-                </h2>
-                <p className="mt-2 mb-4 grow text-sm leading-relaxed text-recon-body sm:text-base">
-                  {post.description}
-                </p>
-                <span className="font-mono text-xs font-semibold text-recon-amber">
-                  {t("readMore")}
-                </span>
               </Link>
-            ))}
-          </div>
-        )}
-      </section>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

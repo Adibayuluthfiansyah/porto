@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, routing } from "@/i18n/routing";
+import { Link, routing, usePathname } from "@/i18n/routing";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
-import BufferlineHeader, { TMUX_WINDOWS } from "./BufferlineHeader";
-import StatuslineFooter from "./StatuslineFooter";
+import { TMUX_WINDOWS } from "./BufferlineHeader";
+import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
+import "./estuary.css";
 import TerminalShell from "./TerminalShell";
 import { useVimKeys } from "./useVimKeys";
 
@@ -15,7 +16,12 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
   const isId = locale === "id";
   const { navigate } = useReconTransition();
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [insertMode, setInsertMode] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const dismiss = () => {
+    setCmdOpen(false);
+    setClosing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+  const path = usePathname();
   const cmdBtnRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -23,26 +29,6 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
     const onOpenShell = () => setCmdOpen(true);
     window.addEventListener("recon:open-shell", onOpenShell);
     return () => window.removeEventListener("recon:open-shell", onOpenShell);
-  }, []);
-
-  useEffect(() => {
-    const isEditable = (el: EventTarget | null) =>
-      el instanceof HTMLInputElement ||
-      el instanceof HTMLTextAreaElement ||
-      (el instanceof HTMLElement && el.isContentEditable);
-
-    const onFocusIn = (e: FocusEvent) => {
-      if (isEditable(e.target)) setInsertMode(true);
-    };
-    const onFocusOut = (e: FocusEvent) => {
-      if (isEditable(e.target)) setInsertMode(false);
-    };
-    document.addEventListener("focusin", onFocusIn);
-    document.addEventListener("focusout", onFocusOut);
-    return () => {
-      document.removeEventListener("focusin", onFocusIn);
-      document.removeEventListener("focusout", onFocusOut);
-    };
   }, []);
 
   useVimKeys((key) => {
@@ -62,19 +48,31 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
+    if (!closing) return;
+    const timeout = setTimeout(() => setClosing(false), 145);
+    return () => clearTimeout(timeout);
+  }, [closing]);
+  useEffect(() => {
     if (!cmdOpen) return;
     const trigger = cmdBtnRef.current;
-    if (window.matchMedia("(pointer: coarse)").matches) {
-      dialogRef.current?.querySelector("button")?.focus();
+    if (
+      window.matchMedia("(pointer: coarse)").matches ||
+      !dialogRef.current?.contains(document.activeElement)
+    ) {
+      dialogRef.current
+        ?.querySelector<HTMLElement>(
+          window.matchMedia("(pointer: coarse)").matches ? "button" : "input",
+        )
+        ?.focus();
     }
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        setCmdOpen(false);
+        dismiss();
         return;
       }
-      if (e.key === "Tab" && dialogRef.current) {
+      if (!e.defaultPrevented && e.key === "Tab" && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
         );
@@ -99,58 +97,92 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
   }, [cmdOpen]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-recon-bg text-recon-fg">
+    <div className="estuary">
       <a
+        inert={cmdOpen}
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[200] focus:bg-recon-amber focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:text-[#090B0E]"
       >
         {t("skipToContent")}
       </a>
 
-      <BufferlineHeader onOpenCommand={() => setCmdOpen(true)} cmdBtnRef={cmdBtnRef} />
-
-      <main
-        id="main"
-        className="w-full min-w-0 flex-1 overflow-x-clip pt-(--tmux-topbar) pb-(--tmux-statusline)"
-      >
-        <span id="top" className="sr-only">
-          top
-        </span>
+      <header inert={cmdOpen} className="riverhead">
+        <Link
+          href="/"
+          aria-label={isId ? "Beranda" : "Home"}
+          className="riverbrand"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="-55 -45 590 550"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="6"
+          >
+            {Array.from({ length: 9 }, (_, i) => (
+              <path
+                key={i}
+                transform={`rotate(${(i - 4) * 2} 240 240) translate(${(i - 4) * 8} 0)`}
+                d="M380 82Q319 42 276 48C141 57 29 195 24 335C21 421 61 464 128 453Q214 441 300 282L280 369C257 483 354 487 457 353L449 344Q347 434 385 316L472 32L403 58ZM354 123C324 247 217 401 158 392C82 379 192 74 297 78Q354 77 354 123Z"
+              />
+            ))}
+          </svg>
+        </Link>
+        <nav className="river-nav" aria-label={t("menuLabel")}>
+          {TMUX_WINDOWS.map((win) => (
+            <Link
+              key={win.key}
+              href={win.href}
+              aria-current={path === win.href ? "page" : undefined}
+            >
+              {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
+            </Link>
+          ))}
+        </nav>
+        <div className="river-tools">
+          <LanguageSwitcher />
+          <button
+            ref={cmdBtnRef}
+            onClick={() => setCmdOpen(true)}
+            aria-haspopup="dialog"
+          >
+            <span aria-hidden="true">: </span>Terminal
+          </button>
+        </div>
+      </header>
+      <main inert={cmdOpen} id="main" tabIndex={-1}>
+        <span id="top" />
         {children}
       </main>
-
-      <StatuslineFooter
-        mode={cmdOpen ? "COMMAND" : insertMode ? "INSERT" : "NORMAL"}
-        onOpenCommand={() => setCmdOpen(true)}
-      />
-
-      {/* Instant 0ms Command Drawer (Emil Kowalski rule for frequent keyboard triggers) */}
-      {cmdOpen && (
+      {(cmdOpen || closing) && (
         <div
-          className="fixed inset-0 z-[100] flex items-start justify-center px-3 pt-14 sm:pt-20"
+          inert={!cmdOpen}
+          className="shell-overlay fixed inset-0 z-[100] flex items-start justify-center px-3 pt-14 sm:pt-20"
           role="dialog"
           aria-modal="true"
-          aria-label={isId ? "Palet perintah dan terminal" : "Command palette and shell"}
+          aria-label={
+            isId ? "Palet perintah dan terminal" : "Command palette and shell"
+          }
         >
           <button
             type="button"
             tabIndex={-1}
             aria-label={isId ? "Tutup palet perintah" : "Close command palette"}
-            onClick={() => setCmdOpen(false)}
+            onClick={dismiss}
             className="absolute inset-0 cursor-default bg-black/75"
           />
           <div
             ref={dialogRef}
-            className="relative z-10 max-h-[calc(100dvh-5rem)] w-full max-w-2xl overflow-y-auto border border-recon-amber bg-recon-bg shadow-2xl"
+            className="relative z-10 max-h-[calc(100dvh-5rem)] w-full max-w-2xl overflow-y-auto border border-recon-border bg-recon-bg shadow-2xl"
           >
             <div className="tui-pane-header">
               <span>
                 <span className="tui-pane-index">:</span>{" "}
-                {isId ? "Navigasi & terminal RECON" : "RECON navigation & shell"}
+                {isId ? "Navigasi & terminal" : "Navigation & terminal"}
               </span>
               <button
                 type="button"
-                onClick={() => setCmdOpen(false)}
+                onClick={dismiss}
                 className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center px-2 text-recon-muted transition-colors hover:text-recon-fg"
               >
                 [Esc]
@@ -164,7 +196,7 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={win.href}
                   href={win.href}
-                  onClick={() => setCmdOpen(false)}
+                  onClick={dismiss}
                   className="terminal-link"
                 >
                   <span aria-hidden="true" className="text-recon-amber">
@@ -174,7 +206,11 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
                 </Link>
               ))}
             </nav>
-            <TerminalShell compact autoFocus onNavigate={() => setCmdOpen(false)} />
+            <TerminalShell
+              compact
+              autoFocus
+              onNavigate={() => setCmdOpen(false)}
+            />
           </div>
         </div>
       )}

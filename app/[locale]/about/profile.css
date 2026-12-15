@@ -1,0 +1,127 @@
+.folioBio {
+  width: 90%;
+  max-width: 1460px;
+  margin: 4svh auto 12svh;
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
+  gap: clamp(4rem, 10svh, 9rem) 6vw;
+  align-items: start;
+}
+.folioBio figure {
+  width: min(100%, 17vw, 238px);
+  justify-self: end;
+}
+.folioBio figure div {
+  background: radial-gradient(ellipse at 42% 54%, #1d393a, transparent 68%);
+  mask-image: linear-gradient(black 65%, transparent);
+}
+.folioBio figure img {
+  height: auto;
+  width: 100%;
+  filter: grayscale(0.8);
+}
+.folioBio figcaption,
+.folioBio time {
+  font: 13px/1.6 var(--font-jetbrains-mono);
+  color: var(--recon-muted);
+}
+.folioBio figcaption {
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.folioBio h1 {
+  font: 400 clamp(55px, 7.5vw, 125px)/0.99 var(--font-host-grotesk);
+  letter-spacing: -0.066em;
+  margin-bottom: 0.62em;
+}
+.folioBio h1 em,
+.folioBio h2 {
+  font-family: Georgia, serif;
+  font-style: italic;
+  color: var(--recon-body);
+  letter-spacing: -0.046em;
+}
+.folioBio h1 em {
+  display: inline-block;
+  margin-left: 0.66em;
+  font-size: 1.12em;
+}
+.folioBio h1 span {
+  margin-left: 1.55em;
+}
+.folioBio p {
+  color: var(--recon-body);
+  font-size: clamp(19px, 1.65vw, 27px);
+  max-width: 48ch;
+  line-height: 1.48;
+  letter-spacing: -0.015em;
+}
+.folioBio a + p {
+  margin-top: 1.35em;
+}
+.folioBio :is(button, a) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin: 4px 22px 0 0;
+  text-underline-offset: 0.32em;
+}
+.folioBio button {
+  color: var(--recon-body);
+}
+.folioBio :is(button[aria-pressed="true"], a) {
+  color: var(--recon-amber);
+}
+.folioBio :is(button[aria-pressed="true"], button:hover, a:hover) {
+  text-decoration: underline;
+}
+.folioBio h2 {
+  font-size: clamp(33px, 3.25vw, 58px);
+  line-height: 1.03;
+  margin-bottom: 1.5rem;
+}
+.folioBio li {
+  margin-bottom: 1.5em;
+  color: var(--recon-body);
+}
+.folioBio h3 {
+  font-size: 1.2em;
+  color: var(--recon-fg);
+  margin: 0.35em 0;
+  line-height: 1.2;
+}
+.folioBio nav {
+  margin-top: 1.5rem;
+  font-size: clamp(21px, 2.1vw, 32px);
+}
+@media (max-width: 820px) {
+  .folioBio {
+    display: block;
+    margin-top: 2svh;
+  }
+  .folioBio figure {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    margin: 0 0 1.5rem;
+    width: 100%;
+  }
+  .folioBio figure div {
+    width: clamp(76px, 20vw, 104px);
+  }
+  .folioBio figcaption {
+    font-size: 12px;
+  }
+  .folioBio h1 {
+    font-size: 13.8vw;
+  }
+  .folioBio h1 em {
+    margin-left: 0.4em;
+  }
+  .folioBio h1 span {
+    margin-left: 1.1em;
+  }
+  .folioBio :is(aside, section) {
+    margin-top: 3.5rem;
+  }
+}

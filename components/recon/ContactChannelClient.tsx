@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import ContactSignalSculpture from "./ContactSignalSculpture";
+import { useState, useEffect } from "react";
+import { ArrowUpRight, Copy, Check } from "lucide-react";
 
 interface ProfileLink {
   label: string;
@@ -28,104 +28,71 @@ export default function ContactChannelClient({
 }) {
   const [copied, setCopied] = useState(false);
 
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2600);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2600);
+      setFailed(false);
     } catch {
+      setFailed(true);
       setCopied(false);
     }
   };
 
   return (
-    <section
-      id="contact"
-      aria-labelledby="contact-heading"
-      className="relative isolate min-h-[calc(100dvh-var(--tmux-topbar)-var(--tmux-statusline))] overflow-hidden"
-    >
-      <ContactSignalSculpture />
-      <div className="workspace-page relative z-10">
-      <p className="font-mono text-xs text-recon-muted mb-5">
-        {isId ? "KONTAK · PONTIANAK, ID" : "DIRECT CHANNEL · PONTIANAK, ID"}
-      </p>
-
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <h1 id="contact-heading" className="workspace-heading text-recon-fg">
-            {heading}
-          </h1>
-          <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-recon-body sm:text-lg">
-            {description}
-          </p>
-
-          <address className="mt-10 border-t border-recon-border pt-6 not-italic">
-            <p className="font-mono text-xs text-recon-muted">
-              {isId ? "EMAIL LANGSUNG" : "DIRECT EMAIL"}
-            </p>
-            <a
-              href={`mailto:${email}`}
-              className="mt-2 inline-block break-all font-display text-2xl font-medium tracking-tight text-recon-fg transition-colors hover:text-recon-amber sm:text-3xl"
-            >
-              {email}
-            </a>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href={`mailto:${email}`} className="recon-btn-primary">
-                {emailAction}
-              </a>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="recon-btn-ghost cursor-pointer"
-              >
-                {copied
-                  ? isId
-                    ? "[OK] Email disalin"
-                    : "[OK] Email copied"
-                  : isId
-                    ? "Salin email"
-                    : "Copy email"}
-              </button>
-            </div>
-            <p aria-live="polite" className="mt-3 font-mono text-xs text-recon-ok">
-              {copied
-                ? isId
-                  ? "Alamat email berhasil disalin ke clipboard."
-                  : "Email address copied to clipboard."
-                : ""}
-            </p>
-          </address>
-        </div>
-
-        <section
-          aria-labelledby="contact-profiles"
-          className="border-t border-recon-border pt-8 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
+    <section className="letter" id="contact">
+      <h1>{heading}</h1>
+      <p>{description}</p>
+      <address>
+        <svg
+          viewBox="0 0 1000 140"
+          preserveAspectRatio="none"
+          aria-hidden="true"
         >
-          <h2 id="contact-profiles" className="man-section-title mb-4">
-            {profilesHeading}
-          </h2>
-          <ul className="divide-y divide-recon-border">
-            {profiles.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex min-h-14 flex-col justify-center gap-1 py-3"
-                >
-                  <span className="font-display text-base font-medium text-recon-fg transition-colors group-hover:text-recon-amber">
-                    {link.label}
-                  </span>
-                  <span className="break-all font-mono text-xs text-recon-muted">
-                    {link.value}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-      </div>
+          {Array.from({ length: 30 }, (_, i) => (
+            <path
+              key={i}
+              d={`M0 ${125 - i * 1.3} C265 ${132 - i * i * 0.11} 365 ${i * 5} 612 86 S862 ${80 - i * 4} 1000 ${60 + i * 0.6}`}
+            />
+          ))}
+        </svg>
+        <a href={"mailto:" + email} aria-label={emailAction + " " + email}>
+          {email.split("@")[0]}
+          <wbr />@{email.split("@")[1]}
+        </a>
+        <button onClick={handleCopy} aria-live="polite">
+          {copied ? <Check /> : <Copy />}
+          {copied
+            ? isId
+              ? "Tersalin"
+              : "Copied"
+            : isId
+              ? "Salin alamat"
+              : "Copy email"}
+        </button>
+        {failed && (
+          <p role="status">
+            {isId
+              ? "Pilih dan salin alamat di atas."
+              : "Select the address above to copy it manually."}
+          </p>
+        )}
+      </address>
+      <nav aria-label={profilesHeading}>
+        {profiles.map((profile) => (
+          <a key={profile.href} href={profile.href}>
+            {profile.label}
+            <ArrowUpRight />
+          </a>
+        ))}
+      </nav>
     </section>
   );
 }

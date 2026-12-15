@@ -1,160 +1,207 @@
-import { chromium } from "@playwright/test";
+import { chromium, firefox, webkit, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
-const BASE = process.env.BASE_URL || "http://127.0.0.1:3000";
-const SHOT_DIR =
-  process.env.SHOT_DIR ||
-  "/home/adibayu/.gemini/antigravity-cli/brain/a842e402-f751-446e-a925-a977af43c5eb/screenshots";
-fs.mkdirSync(SHOT_DIR, { recursive: true });
-
-const ROUTES = [
-  "/en",
-  "/id",
-  "/en/about",
-  "/en/projects",
-  "/en/blog",
-  "/en/resume",
-  "/en/contact",
-  "/en/recon-gallery",
+const base = process.env.BASE_URL || "http://127.0.0.1:3000";
+const shots =
+  process.env.SHOT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), "estuary-"));
+const engine = process.env.BROWSER || "chromium";
+const type = { chromium, firefox, webkit }[engine];
+const profiles = [
+  [320, 680],
+  [360, 740],
+  [375, 812],
+  [390, 844],
+  [414, 896],
+  [430, 932],
+  [768, 1024],
+  [1024, 768],
+  [1280, 800],
+  [1440, 900],
+  [1920, 1080],
+  [2560, 1080],
+  [844, 390],
+  [667, 375],
 ];
-
-const WIDTHS = [360, 390, 768, 1024, 1440, 1920];
-
-async function run() {
-  const browser = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
-    headless: true,
-    args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader"],
+const pages = ["", "/about", "/projects", "/resume", "/contact", "/blog"];
+const reports = [],
+  issues = [],
+  errors = [];
+fs.mkdirSync(shots, { recursive: true });
+const browser = await type.launch(
+  engine === "chromium"
+    ? {
+        executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+        args: ["--enable-unsafe-swiftshader"],
+      }
+    : { executablePath: process.env.BROWSER_PATH },
+);
+try {
+  const context = await browser.newContext({
+    reducedMotion: "reduce",
+    viewport: { width: 1440, height: 900 },
+    hasTouch: true,
   });
-
-  const consoleErrors = [];
-  const pageErrors = [];
-  const overflowIssues = [];
-  const axeSummary = [];
-  const clickThrough = [];
-
-  try {
-    const context = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-    });
-    const page = await context.newPage();
-    page.on("console", (msg) => {
-      if (msg.type() === "error") consoleErrors.push(`${page.url()}: ${msg.text()}`);
-    });
-    page.on("pageerror", (err) => pageErrors.push(`${page.url()}: ${err.message}`));
-
-    // 1. Check all routes at 1440x900 + Axe audit + desktop screenshots
-    for (const route of ROUTES) {
-      const res = await page.goto(`${BASE}${route}`, { waitUntil: "load" });
-      const status = res?.status() ?? 0;
-      if (status !== 200) {
-        throw new Error(`Route ${route} returned HTTP ${status}`);
-      }
-      await page.waitForTimeout(450);
-
-      if (["/en", "/en/projects", "/en/about", "/en/recon-gallery"].includes(route)) {
-        const name = route.replace(/\//g, "_").replace(/^_/, "") || "home";
-        await page.screenshot({ path: path.join(SHOT_DIR, `desktop-${name}.png`) });
-      }
-
-      if (["/en", "/en/about", "/en/projects", "/en/resume", "/en/contact"].includes(route)) {
-        const results = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa"])
-          .analyze();
-        const serious = results.violations.filter(
-          (v) => v.impact === "critical" || v.impact === "serious",
+  const external = new Set();
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === new URL(base).origin) return route.continue();
+    external.add(url.origin);
+    return route.fulfill({ status: 204, body: "" });
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(7000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" || /hydration|did not match/i.test(m.text()))
+      errors.push(m.text().slice(0, 180));
+  });
+  for (const locale of ["en", "id"]) {
+    for (const route of pages) {
+      const key = locale + route;
+      const res = await page.goto(base + "/" + key);
+      expect(res.status()).toBe(200);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("main h1")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      for (const [width, height] of profiles) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(
+          () =>
+            new Promise((r) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => r())),
+            ),
         );
-        axeSummary.push({
-          route,
-          total: results.violations.length,
-          criticalOrSerious: serious.length,
-          ids: serious.map((v) => `${v.id}(${v.impact})`),
+        const layout = await page.evaluate(() => {
+          const box = (e) => e.getBoundingClientRect();
+          const controls = [
+            ...document.querySelectorAll(
+              ".riverhead a,.riverhead button,.outlet,.editionPrint,.river-intro,.river-jumps",
+            ),
+          ].filter((e) => box(e).width);
+          const collisions = [];
+          for (const [i, el] of controls.entries()) {
+            const a = box(el);
+            if (a.right > innerWidth + 1 || a.left < 0 || a.top < 0)
+              collisions.push("edge " + el.className);
+            for (const other of controls.slice(i + 1)) {
+              const b = box(other);
+              if (
+                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2
+              )
+                collisions.push(el.className + " vs " + other.className);
+            }
+          }
+          const small = [...document.querySelectorAll("a,button")]
+            .filter(
+              (e) =>
+                box(e).width > 0 &&
+                (box(e).width < 24 || box(e).height < 24) &&
+                !e.classList.contains("sr-only"),
+            )
+            .map((e) => e.textContent.slice(0, 20));
+          return {
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            collisions,
+            small,
+          };
         });
-      }
-    }
-
-    // 2. Interactive click-through checks (antislop R-35)
-    await page.goto(`${BASE}/en`, { waitUntil: "load" });
-    await page.waitForTimeout(450);
-    await page.keyboard.press(":");
-    await page.waitForSelector('div[role="dialog"]');
-    await page.fill("#recon-shell-input", "inspect adibayu");
-    await page.keyboard.press("Enter");
-    const shellText = await page.locator('div[role="dialog"]').innerText();
-    if (!shellText.includes("Adibayu Luthfiansyah Setyawan")) {
-      throw new Error("Terminal shell 'inspect adibayu' did not render expected output");
-    }
-    await page.keyboard.press("Escape");
-    await page.waitForSelector('div[role="dialog"]', { state: "detached" });
-    clickThrough.push("PASS: ':' opens command drawer -> 'inspect adibayu' outputs verified profile -> Esc closes");
-
-    // Projects keyboard & interactive demo check
-    await page.goto(`${BASE}/en/projects#posestrip`, { waitUntil: "load" });
-    const projHeading = await page.locator("article h2").first().innerText();
-    clickThrough.push(`PASS: /en/projects#posestrip deep-link active (${projHeading})`);
-    await page.keyboard.press("j");
-    const nextHeading = await page.locator("article h2").first().innerText();
-    clickThrough.push(`PASS: keyboard 'j' advances project exhibition (${projHeading} -> ${nextHeading})`);
-
-    // Contact copy-email check
-    await page.goto(`${BASE}/en/contact`, { waitUntil: "load" });
-    const copyBtn = page.getByRole("button", { name: /Copy email/i });
-    await copyBtn.click();
-    clickThrough.push("PASS: /en/contact Copy email button interactive");
-
-    // 3. Multi-viewport horizontal overflow matrix (360..1920)
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 844 });
-      for (const route of ["/en", "/id", "/en/projects", "/en/about", "/en/resume", "/en/contact"]) {
-        await page.goto(`${BASE}${route}`, { waitUntil: "load" });
-        await page.waitForTimeout(200);
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-        );
-        if (overflow) overflowIssues.push(`${width}px ${route}`);
-        if (width === 390 && (route === "/en" || route === "/en/projects")) {
-          const name = route.replace(/\//g, "_").replace(/^_/, "");
-          await page.screenshot({ path: path.join(SHOT_DIR, `mobile-${name}.png`) });
+        if (
+          layout.overflow > 1 ||
+          layout.collisions.length ||
+          layout.small.length
+        )
+          issues.push({ key, width, ...layout });
+        if ([320, 390, 768, 1440].includes(width)) {
+          const name = key.replace("/", "-");
+          await page.screenshot({
+            path: path.join(shots, name + "-" + width + ".jpg"),
+            quality: 84,
+          });
+        }
+        if ((width === 390 || width === 1440) && engine === "chromium") {
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+            .analyze();
+          reports.push({
+            key,
+            width,
+            violations: violations.map((v) => [
+              v.id,
+              v.impact,
+              v.nodes.map((n) => n.target),
+            ]),
+          });
         }
       }
+      console.log("checked", key, issues.length);
     }
-
-    // 4. Reduced motion check
-    const reducedCtx = await browser.newContext({
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: "reduce",
-    });
-    const reducedPage = await reducedCtx.newPage();
-    await reducedPage.goto(`${BASE}/en`, { waitUntil: "load" });
-    const h1Visible = await reducedPage.locator("#hero-heading").isVisible();
-    clickThrough.push(`PASS: prefers-reduced-motion hero heading immediately visible (${h1Visible})`);
-    await reducedCtx.close();
-
-    console.log(
-      JSON.stringify(
-        {
-          ok: consoleErrors.length === 0 && pageErrors.length === 0 && overflowIssues.length === 0,
-          routesChecked: ROUTES.length,
-          widthsChecked: WIDTHS,
-          consoleErrors,
-          pageErrors,
-          overflowIssues,
-          axeSummary,
-          clickThrough,
-          screenshots: fs.readdirSync(SHOT_DIR),
-        },
-        null,
-        2,
-      ),
-    );
-  } finally {
-    await browser.close();
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + "/en");
+  await expect(page.locator(".outlet[aria-current]")).toHaveCount(1);
+  expect(
+    await page.locator("canvas").evaluate(async (c) => {
+      const before = c.toDataURL();
+      await new Promise((r) => setTimeout(r, 420));
+      return before === c.toDataURL();
+    }),
+  ).toBeTruthy();
+  await page.keyboard.press(":");
+  const input = page.locator("#recon-shell-input");
+  await input.fill("inspect adibayu");
+  await input.press("Enter");
+  await expect(page.locator(".terminal-output")).toContainText(
+    "Adibayu Luthfiansyah Setyawan",
+  );
+  await input.press("Escape");
+  await expect(page.locator('div[role="dialog"]')).toHaveCount(0);
+  await expect(page.locator(".river-tools>button")).toBeFocused();
+  await page.goto(base + "/en/projects#posestrip");
+  await expect(page.locator(".outlet[aria-pressed=true]")).toContainText(
+    "PoseStrip",
+  );
+  await page.keyboard.press("j");
+  await expect(page.locator(".outlet[aria-pressed=true]")).toContainText(
+    "Dinsos",
+  );
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator(".outlet[aria-pressed=true]")).toContainText(
+    "PoseStrip",
+  );
+  await page.tap(".exposure");
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.goto(base + "/en/contact");
+  if (engine === "chromium") {
+    await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+    const copy = page.getByRole("button", { name: /Copy email/i });
+    await copy.click();
+    await expect(page.locator("address button")).toContainText("Copied");
+  }
+  console.log("interactions complete", browser.version(), [...external]);
+} finally {
+  const result = {
+    engine,
+    profiles,
+    routes: pages.length * 2,
+    issues,
+    errors,
+    reports,
+  };
+  fs.writeFileSync(
+    path.join(shots, "summary.json"),
+    JSON.stringify(result, null, 2),
+  );
+  if (
+    issues.length ||
+    errors.length ||
+    reports.some((r) => r.violations.length)
+  )
+    process.exitCode = 1;
+  await browser.close();
 }
-
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
