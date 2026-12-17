@@ -38,7 +38,7 @@ export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
             {Array.from({ length: 50 }, (_, i) => {
               const bend = i * 0.075;
               return (
-                <path
+                <path pathLength="1"
                   key={i}
                   d={`M0 ${120 + i}
               C180 ${40 + 120 * Math.cos(bend)} 230 ${65 + 120 * Math.sin(bend)} 390 ${75 + i}

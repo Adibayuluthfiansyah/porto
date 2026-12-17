@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t('homeDescription'),
     ogDescription: t('homeOgDescription'),
     path: "",
-    imageAlt: title,
     absoluteTitle: true,
   });
 }

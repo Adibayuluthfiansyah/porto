@@ -26,7 +26,7 @@ function LocaleButton({
       aria-label={label}
       className={`inline-flex h-11 min-w-9 cursor-pointer items-center justify-center px-1.5 font-mono text-[11px] transition-colors sm:h-6 sm:min-w-7 ${
         active
-          ? "font-bold text-recon-fg underline decoration-recon-amber decoration-2 underline-offset-4"
+          ? "font-bold text-recon-fg underline decoration-current decoration-1 underline-offset-4"
           : "text-recon-muted hover:text-recon-fg"
       }`}
     >
