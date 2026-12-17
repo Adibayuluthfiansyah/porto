@@ -29,18 +29,21 @@ try {
     const counts = { frames: 0, uploads: 0, textures: 0, buffers: 0, programs: 0 };
     window.previewStats = counts;
     const gl = WebGL2RenderingContext.prototype;
+    let shellPass = 0;
     for (const [method, key, delta] of [
       ["createTexture", "textures", 1], ["deleteTexture", "textures", -1],
       ["createBuffer", "buffers", 1], ["deleteBuffer", "buffers", -1],
       ["createProgram", "programs", 1], ["deleteProgram", "programs", -1],
       ["texImage2D", "uploads", 1],
-      // Each mesh frame draws the two faces separately.
-      ["drawElements", "frames", 0.5],
+      // Count the final shell pass after the rear shell and appendages.
+      ["drawElements", "frames", 1],
     ]) {
       const original = gl[method];
       gl[method] = function (...args) {
         const result = original.apply(this, args);
-        if (this.canvas.closest(".preview-window")) counts[key] += delta;
+        if (this.canvas.closest(".preview-window")) {
+          if (key !== "frames" || (args[3] > 0 && ++shellPass % 2 === 0)) counts[key] += delta;
+        }
         return result;
       };
     }

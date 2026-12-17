@@ -14,20 +14,30 @@ function stripMask(x: number, y: number) {
   return feather(x * x * x * x + y * y * y * y, .36, 1.12);
 }
 
-function preparePreview(image: HTMLImageElement) {
+function preparePreview(image: HTMLImageElement): ImageData | null {
   const canvas = document.createElement("canvas");
-  const creed = image.currentSrc.endsWith("/creed-cover-v1.webp");
-  const strips = image.currentSrc.endsWith("/posestrip-home-v1.webp");
-  const frames = image.currentSrc.endsWith("/posestrip-frames-v1.webp");
-  const booth = image.currentSrc.endsWith("/posestrip-booth-v1.webp");
-  const dark = image.currentSrc.includes("/riffkernel-");
+  const path = new URL(image.currentSrc || image.src).pathname;
+  const creed = path.endsWith("/creed-cover-v1.webp");
+  const strips = path.endsWith("/posestrip-home-v1.webp");
+  const frames = path.endsWith("/posestrip-frames-v1.webp");
+  const booth = path.endsWith("/posestrip-booth-v1.webp");
+  const dark = path.includes("/riffkernel-");
+  const studio = path.endsWith("/riffkernel-studio-v1.webp");
+  const archive = path.endsWith("/dashboard-dinsos.webp");
+  const invoices = path.endsWith("/inv-lp2.webp");
+  const form = path.endsWith("/inv-lp3.webp");
+  const dashboard = archive || invoices || form;
+  const landing = path.endsWith("/lp-dinsos.webp") || path.endsWith("/inv-lp.webp");
   const width = Math.min(image.naturalWidth, innerWidth <= 600 ? 840 : 1200);
   const height = Math.round(width * image.naturalHeight / image.naturalWidth);
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return image;
-  ctx.drawImage(image, 0, 0, width, height);
+  if (!ctx) return null;
+  const zoom = invoices ? 1.53 : form ? 1.41 : archive || studio || landing ? 1.12 : 1;
+  const focusX = archive ? .45 : invoices ? .405 : .5;
+  const focusY = archive ? .45 : invoices ? .43 : form ? .49 : .5;
+  ctx.drawImage(image, width * (.5 - focusX * zoom), height * (.5 - focusY * zoom), width * zoom, height * zoom);
   if (creed) {
     // Only the wordmark survives the mask. Match crop edges to pixel centres.
     const left = Math.ceil(.18 * width - .5);
@@ -39,9 +49,13 @@ function preparePreview(image: HTMLImageElement) {
       const peak = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
       pixels[i + 3] *= Math.max(0, Math.min(1, (peak - 25) / 35));
     }
-    ctx.clearRect(0, 0, width, height);
-    ctx.putImageData(mark, left, top);
-    return canvas;
+    if (!hasContent(mark)) return null;
+    const result = new ImageData(width, height);
+    const stride = mark.width * 4;
+    for (let row = 0; row < mark.height; row++) {
+      result.data.set(pixels.subarray(row * stride, (row + 1) * stride), ((row + top) * width + left) * 4);
+    }
+    return result;
   }
   const frame = ctx.getImageData(0, 0, width, height);
   const pixels = frame.data;
@@ -53,13 +67,20 @@ function preparePreview(image: HTMLImageElement) {
       const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
       const peak = Math.max(r, g, b);
       const heading = (frames || booth) && v < -.58;
-      const contour = heading ? 1 : feather(u * u + v * v, .79, 1.35);
+      const distance = u * u + v * v;
+      const contour = heading ? 1 : feather(distance, .79, 1.35);
       const edge = feather(Math.max(Math.abs(u), Math.abs(v)), .9, 1);
       pixels[i + 3] *= contour * edge;
       if (!pixels[i + 3]) continue;
       if (dark) {
-        const ink = Math.max(0, Math.min(1, (peak - 25) / 35));
+        const ink = studio ? 1 - feather(peak, 15, 45) : Math.max(0, Math.min(1, (peak - 25) / 35));
         pixels[i + 3] *= ink;
+        if (studio) {
+          const gain = 1 + .48 * feather(peak, 100, 238);
+          pixels[i] *= gain;
+          pixels[i + 1] *= gain;
+          pixels[i + 2] *= gain;
+        }
       } else {
         const low = Math.min(r, g, b);
         if (strips && u > .15) {
@@ -73,17 +94,38 @@ function preparePreview(image: HTMLImageElement) {
           pixels[i + 3] *= stripMask((u + .708 - column * .473) / .115, (v - .51) / .54);
         } else if (booth && u > -.92 && u < .12 && v > -.38 && v < .95) {
           const lens = stripMask((u + .4) / .5, (v - .28) / .64);
-          pixels[i + 3] *= lens * (1 - feather(peak, 44, 110));
-          pixels[i] = 206;
-          pixels[i + 1] = 241;
-          pixels[i + 2] = 232;
+          const detail = 1 - feather(peak, 44, 110);
+          pixels[i + 3] *= lens * (.46 + .54 * detail);
+          pixels[i] = 6 + 200 * detail;
+          pixels[i + 1] = 17 + 224 * detail;
+          pixels[i + 2] = 21 + 211 * detail;
         } else {
-          pixels[i + 3] *= feather(low, 141, 205);
+          const ink = archive ? feather(low, 198, 230) : feather(low, 172, 226);
+          const panel = dashboard ? .52 * feather(distance, .48, 1.16) : 0;
+          pixels[i + 3] *= Math.max(ink, panel);
           const blue = Math.min(1, Math.max(0, (b - r - 12) / 60));
-          pixels[i] = 250 - 138 * blue;
-          pixels[i + 1] = 248 - 45 * blue;
-          pixels[i + 2] = 232 + 23 * blue;
+          const shade = dashboard ? .065 + .47 * feather(low, 217, 240) : 1;
+          const value = shade + (1 - shade) * ink;
+          pixels[i] = (250 - 138 * blue) * value;
+          pixels[i + 1] = (248 - 45 * blue) * value;
+          pixels[i + 2] = (232 + 23 * blue) * value;
         }
+      }
+    }
+  }
+  if (dashboard || landing || booth || frames || strips) {
+    // Preserve fine strokes when the texture is reduced to the size of the bell.
+    const stride = width * 4;
+    const neighbors = [-stride, -4, 4, stride];
+    for (let i = stride + 4; i < pixels.length - stride - 4; i += 4) {
+      if (pixels[i + 3] < 220) continue;
+      for (let n = 0; n < neighbors.length; n++) {
+        const j = i + neighbors[n];
+        if (pixels[j + 3] >= 150) continue;
+        pixels[j] = pixels[i];
+        pixels[j + 1] = pixels[i + 1];
+        pixels[j + 2] = pixels[i + 2];
+        pixels[j + 3] = 150;
       }
     }
   }
@@ -92,15 +134,20 @@ function preparePreview(image: HTMLImageElement) {
     ctx.clearRect(0, 0, width, height);
     ctx.putImageData(frame, 0, 0, 0, header, width, height - header);
     ctx.putImageData(frame, Math.round(width * .11), Math.round(height * .05), 0, 0, Math.round(width * .52), header);
-  } else {
-    ctx.putImageData(frame, 0, 0);
+    const adjusted = ctx.getImageData(0, 0, width, height);
+    return hasContent(adjusted) ? adjusted : null;
   }
-  return canvas;
+  return hasContent(frame) ? frame : null;
 }
 
-type Preview = HTMLCanvasElement | HTMLImageElement;
+function hasContent({ data }: ImageData) {
+  for (let i = 3; i < data.length; i += 4) {
+    if (data[i] > 32) return true;
+  }
+  return false;
+}
 
-function paintStill(canvas: HTMLCanvasElement, photo: Preview, mobile: boolean) {
+function paintStill(canvas: HTMLCanvasElement, photo: HTMLCanvasElement, mobile: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width, height } = canvas;
@@ -111,11 +158,25 @@ function paintStill(canvas: HTMLCanvasElement, photo: Preview, mobile: boolean) 
     ctx.translate(1000, 0);
     ctx.scale(-1, 1);
   }
+  const glow = ctx.createLinearGradient(505, 0, 945, 0);
+  glow.addColorStop(0, "#8ddfd1b0");
+  glow.addColorStop(1, "#22616900");
+  ctx.strokeStyle = glow;
+  for (let i = -6; i <= 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(485, 275 + i * 29);
+    ctx.bezierCurveTo(620, 273 + i * 28, 685, 335 - i * 18, 945, 275 + i * 20);
+    ctx.lineWidth = Math.abs(i) < 2 ? 7 : 2;
+    ctx.stroke();
+  }
   ctx.beginPath();
-  ctx.moveTo(825, 100);
-  ctx.bezierCurveTo(510, -75, 30, 55, 30, 290);
-  ctx.bezierCurveTo(30, 500, 540, 595, 845, 435);
-  ctx.bezierCurveTo(730, 350, 770, 185, 825, 100);
+  ctx.moveTo(585, 39);
+  ctx.bezierCurveTo(300, 32, 45, 72, 45, 290);
+  ctx.bezierCurveTo(45, 495, 300, 519, 585, 505);
+  ctx.bezierCurveTo(523, 507, 507, 467, 533, 418);
+  ctx.bezierCurveTo(487, 410, 478, 337, 516, 297);
+  ctx.bezierCurveTo(477, 266, 487, 191, 525, 168);
+  ctx.bezierCurveTo(493, 119, 518, 51, 585, 39);
   ctx.closePath();
   ctx.clip();
   ctx.fillStyle = "#0c282e";
@@ -125,13 +186,15 @@ function paintStill(canvas: HTMLCanvasElement, photo: Preview, mobile: boolean) 
     ctx.translate(1000, 0);
     ctx.scale(-1, 1);
   }
-  const imageHeight = Math.min(390, 680 * photo.height / photo.width);
-  ctx.translate(mobile ? 587 : 413, 275);
-  ctx.rotate(mobile ? 0.085 : -0.085);
-  ctx.drawImage(photo, -340, -imageHeight / 2, 680, imageHeight);
+  const imageHeight = Math.min(300, 480 * photo.height / photo.width);
+  ctx.translate(mobile ? 713 : 287, 275);
+  ctx.rotate(mobile ? 0.045 : -0.045);
+  ctx.drawImage(photo, -240, -imageHeight / 2, 480, imageHeight);
   ctx.restore();
-  const veil = ctx.createRadialGradient(420, 275, 110, 420, 275, 395);
-  veil.addColorStop(0, "#08363d20");
+  const veil = ctx.createRadialGradient(535, 275, 0, 535, 275, 500);
+  veil.addColorStop(0, "#8ddfd1ab");
+  veil.addColorStop(.29, "#22616935");
+  veil.addColorStop(.74, "#08363d20");
   veil.addColorStop(1, "#226169ce");
   ctx.fillStyle = veil;
   ctx.fillRect(0, 0, 1000, 550);
@@ -154,7 +217,8 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
     if (!canvas || !image) return;
     let bell: Bell | undefined;
     let source = "";
-    let preview: Preview;
+    const preview = document.createElement("canvas");
+    let retry = 0;
     let time = 0, pulse = 0, tiltX = 0, tiltY = 0, drift = 0;
     let steady = true;
     let mobile = innerWidth <= 910;
@@ -176,21 +240,45 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
     function refresh() {
       if (!canvas || !image || !image.complete || !image.naturalWidth) return;
       if (!bell && canvas.dataset.mode !== "still") return;
+      cancelAnimationFrame(retry);
+      const src = image.currentSrc || image.src;
+      if (!renderPreview(src)) {
+        retry = requestAnimationFrame(() => {
+          if (image.complete && (image.currentSrc || image.src) === src && !renderPreview(src)) showPhoto();
+        });
+      }
+    }
+    function renderPreview(src: string) {
+      try {
+        return drawPreview(src);
+      } catch (error) {
+        if (error instanceof DOMException) return false;
+        throw error;
+      }
+    }
+    function drawPreview(src: string) {
+      if (!canvas || !image) return false;
       if (bell) {
-        bell.setPhoto(image, time, preparePreview);
+        if (!bell.setPhoto(image, time, preparePreview)) return false;
         bell.draw(time, pulse, tiltX, tiltY, mobile, steady, drift);
-      } else {
-        if (source !== image.currentSrc) {
-          source = image.currentSrc;
-          preview = preparePreview(image);
+      } else if (canvas.dataset.mode === "still") {
+        if (source !== src) {
+          const pixels = preparePreview(image);
+          const ctx = preview.getContext("2d");
+          if (!pixels || !ctx) return false;
+          preview.width = pixels.width;
+          preview.height = pixels.height;
+          ctx.putImageData(pixels, 0, 0);
+          source = src;
         }
         paintStill(canvas, preview, mobile);
-      }
+      } else return false;
       delete canvas.dataset.failed;
       if (!canvas.dataset.ready) {
         canvas.dataset.ready = "true";
         canvas.dispatchEvent(new Event("preview-ready", { bubbles: true }));
       }
+      return true;
     }
     const showPhoto = () => {
       delete canvas.dataset.ready;
@@ -214,6 +302,7 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
     };
     const onLost = (event: Event) => {
       event.preventDefault();
+      cancelAnimationFrame(retry);
       bell?.dispose();
       bell = undefined;
       showPhoto();
@@ -225,7 +314,7 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
       tiltX = x;
       tiltY = y;
       steady = paused;
-      bell?.draw(clock, impulse, x, y, phone, paused, drift);
+      if (!canvas.dataset.failed) return bell?.draw(clock, impulse, x, y, phone, paused, drift);
     };
     let startup = requestAnimationFrame(() => {
       startup = requestAnimationFrame(init);
@@ -240,6 +329,7 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
     canvas.addEventListener("webglcontextrestored", init);
     return () => {
       cancelAnimationFrame(startup);
+      cancelAnimationFrame(retry);
       frameRef.current = null;
       observer.disconnect();
       image.removeEventListener("load", refresh);
@@ -252,7 +342,7 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
 
   return (
     <span className="preview-window">
-      <Image ref={photo} src={src} alt={alt} width={1184} height={740} unoptimized loading="eager" />
+      <Image ref={photo} src={src} alt={alt} width={1184} height={740} unoptimized loading="eager" decoding="sync" />
       <canvas ref={surface} width={1000} height={550} aria-hidden="true" />
     </span>
   );

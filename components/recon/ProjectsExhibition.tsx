@@ -13,6 +13,7 @@ export interface ExhibitionProject {
   slug: string;
   title: string;
   type: string;
+  summary: string;
   description: string;
   techStack: string[];
   images: readonly string[];
@@ -490,7 +491,10 @@ export default function ProjectsExhibition({
             )}
           </dialog>
           <figcaption>
-            <span aria-live="polite"><span key={active.slug}>{active.type}</span></span>{" "}
+            <span className="project-summary" aria-live="polite" aria-atomic="true">
+              <span key={active.slug}>{active.summary}</span>
+            </span>
+            <span>{active.type}</span>
             {active.images.length > 1 && (
               <div>
                 {active.images.map((src, i) => (
