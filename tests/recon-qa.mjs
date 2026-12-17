@@ -142,7 +142,9 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(base + "/en");
-  await expect(page.locator(".outlet[aria-current]")).toHaveCount(1);
+  await expect(page.locator(".riverfield")).toHaveAttribute("style", /width/);
+  const highlighted = page.locator(".outlet[data-active]");
+  await expect(highlighted).toHaveCount(0);
   expect(
     await page.locator("canvas").evaluate(async (c) => {
       const before = c.toDataURL();
@@ -150,6 +152,10 @@ try {
       return before === c.toDataURL();
     }),
   ).toBeTruthy();
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator(".outlet").last()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(highlighted).toContainText("CREED");
   await page.keyboard.press(":");
   const input = page.locator("#recon-shell-input");
   await input.fill("inspect adibayu");
@@ -160,6 +166,18 @@ try {
   await input.press("Escape");
   await expect(page.locator('div[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(".river-tools>button")).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator(".flow-toggle").click();
+  const pose = await page.locator(".outlet").nth(2).boundingBox();
+  await page.mouse.move(pose.x - 22, pose.y + pose.height / 2);
+  await expect(page.locator(".riverfield")).toHaveCSS("cursor", "pointer");
+  await expect(highlighted).toContainText("PoseStrip");
+  await page.mouse.click(pose.x - 22, pose.y + pose.height / 2);
+  await expect(page).toHaveURL(/projects#posestrip$/);
+  await expect(page.locator(".flow-toggle")).toHaveAccessibleName(
+    "Resume motion",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(base + "/en/projects#posestrip");
   await expect(page.locator(".outlet[aria-pressed=true]")).toContainText(
     "PoseStrip",
@@ -172,16 +190,90 @@ try {
   await expect(page.locator(".outlet[aria-pressed=true]")).toContainText(
     "PoseStrip",
   );
+  await expect(page.locator(".exposure canvas[data-ready]")).toBeVisible();
   await page.tap(".exposure");
   await expect(page.locator("dialog[open]")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".proof-controls span")).toHaveText("2 / 3");
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.tap(".river-jumps a:first-child");
+  await expect(page).toHaveURL(/#project-info-posestrip$/);
+  await expect(page.locator("figcaption button[aria-pressed=true]")).toHaveText("02");
+  await page.reload();
+  await expect(page.locator(".editionLead h2")).toHaveText("PoseStrip");
+  await expect(page.locator(".editionLead h2")).toBeInViewport();
+  await page.locator(".river-tools [role=group] button").last().click();
+  await expect(page).toHaveURL(/id\/projects#project-info-posestrip$/);
+  await expect(page.locator(".editionLead h2")).toHaveText("PoseStrip");
   await page.goto(base + "/en/contact");
+  await page.evaluate(() => document.fonts.ready);
+  const emailLines = await page.locator("address a").evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+  });
+  expect(emailLines).toBe(1);
+  await page.setViewportSize({ width: 1440, height: 900 });
   if (engine === "chromium") {
     await context.grantPermissions(["clipboard-write", "clipboard-read"]);
     const copy = page.getByRole("button", { name: /Copy email/i });
     await copy.click();
     await expect(page.locator("address button")).toContainText("Copied");
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.previewFlashes = [];
+    function inspectFrame() {
+      const img = document.querySelector(".preview-window img");
+      if (img && (getComputedStyle(img).opacity !== "0" ||
+          !img.getAttribute("src")?.includes("posestrip"))) {
+        window.previewFlashes.push(img.getAttribute("src"));
+      }
+      if (!document.querySelector(".riverfield[data-ready]")) {
+        requestAnimationFrame(inspectFrame);
+      }
+    }
+    requestAnimationFrame(inspectFrame);
+  });
+  for (const path of ["/en", "/en/projects#posestrip"]) {
+    await page.goto(base + path);
+    await page.reload();
+    await expect(page.locator(".riverfield")).toHaveCSS("opacity", path === "/en" ? "1" : "0.94");
+    if (path.includes("#")) {
+      await expect(page.locator(".editionPrint")).toHaveCSS("opacity", "1");
+      await expect(page.locator(".outlet[aria-pressed=true]")).toHaveText("PoseStrip");
+      expect(await page.evaluate(() => window.previewFlashes)).toEqual([]);
+    }
+  }
+  if (await page.locator('.preview-window canvas[data-mode="webgl"]').count()) {
+    await page.evaluate(() => sessionStorage.removeItem("currents:paused"));
+    await page.addInitScript(() => {
+      const proto = WebGL2RenderingContext.prototype;
+      const draw = proto.drawElements;
+      window.bellFrames = [];
+      let pending = false;
+      proto.drawElements = function (...args) {
+        if (!pending && this.canvas.closest(".preview-window")) {
+          pending = true;
+          requestAnimationFrame((t) => {
+            window.bellFrames.push(t);
+            pending = false;
+          });
+        }
+        return draw.apply(this, args);
+      };
+    });
+    await page.reload();
+    await page.waitForFunction(() => window.bellFrames.length > 0);
+    await page.waitForTimeout(4000);
+    const frames = await page.evaluate(() => window.bellFrames.map(t => t - window.bellFrames[0]));
+    const entry = frames.filter(t => t < 700).length;
+    const idle = frames.filter(t => t >= 1000 && t < 4000).length;
+    console.log("WebGL frames in first 700ms", entry, "idle FPS", Math.round(idle / 3));
+    expect(entry).toBeGreaterThan(1);
+    expect(idle).toBeGreaterThan(1);
   }
   console.log("interactions complete", browser.version(), [...external]);
 } finally {

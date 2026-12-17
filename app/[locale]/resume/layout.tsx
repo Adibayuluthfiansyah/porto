@@ -18,17 +18,6 @@ export async function generateMetadata({
     description,
     path: "/resume",
     type: "profile",
-    keywords: [
-      "Resume",
-      "CV",
-      "Full Stack Developer Resume",
-      "TypeScript Developer",
-      "Next.js Experience",
-      "Go Developer",
-      "NestJS Developer",
-      "Pontianak Developer",
-      "Cybersecurity Learning",
-    ],
   });
 }
 

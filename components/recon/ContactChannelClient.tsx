@@ -57,7 +57,7 @@ export default function ContactChannelClient({
           aria-hidden="true"
         >
           {Array.from({ length: 30 }, (_, i) => (
-            <path
+            <path pathLength="1"
               key={i}
               d={`M0 ${125 - i * 1.3} C265 ${132 - i * i * 0.11} 365 ${i * 5} 612 86 S862 ${80 - i * 4} 1000 ${60 + i * 0.6}`}
             />
@@ -67,20 +67,20 @@ export default function ContactChannelClient({
           {email.split("@")[0]}
           <wbr />@{email.split("@")[1]}
         </a>
-        <button onClick={handleCopy} aria-live="polite">
+        <button onClick={handleCopy} data-copied={copied} aria-live="polite">
           {copied ? <Check /> : <Copy />}
           {copied
             ? isId
-              ? "Tersalin"
+              ? "Email tersalin"
               : "Copied"
             : isId
-              ? "Salin alamat"
+              ? "Salin email"
               : "Copy email"}
         </button>
         {failed && (
           <p role="status">
             {isId
-              ? "Pilih dan salin alamat di atas."
+              ? "Gagal menyalin. Pilih alamat email di atas dan salin secara manual."
               : "Select the address above to copy it manually."}
           </p>
         )}

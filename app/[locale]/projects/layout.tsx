@@ -17,20 +17,6 @@ export async function generateMetadata({
     title,
     description,
     path: "/projects",
-    keywords: [
-      "Full Stack Projects",
-      "Rust Security CLI",
-      "SaaS Application",
-      "Next.js Projects",
-      "TypeScript Projects",
-      "PostgreSQL Database",
-      "Web Development Portfolio",
-      "Midtrans Integration",
-      "Prisma ORM",
-      "Certificates",
-      "BMKG",
-      "Vulnerability Disclosure",
-    ],
   });
 }
 

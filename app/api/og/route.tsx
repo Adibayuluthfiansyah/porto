@@ -13,11 +13,8 @@ export async function GET(request: Request) {
     () => null,
   );
 
-  const label = locale==="id"?"Pengembang full-stack":"Full-stack developer";
-  const tagline =
-    locale === "id"
-      ? "Pontianak, Indonesia"
-      : "Pontianak, Indonesia";
+  const label = locale === "id" ? "Pengembang full-stack" : "Full-stack developer";
+  const tagline = "Pontianak, Indonesia";
 
   const image = new ImageResponse(
     <div

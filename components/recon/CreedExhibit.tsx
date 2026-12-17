@@ -110,8 +110,7 @@ export default function CreedExhibit({
 
   return (
     <div ref={sectionRef} className="grid gap-6 lg:grid-cols-12 lg:items-start">
-      {/* Left 8 columns: Interactive Synthetic Fixture Tree + Dense Terminal Output */}
-      <div className="tui-pane min-w-0 overflow-hidden lg:col-span-8">
+      <div className={`tui-pane min-w-0 overflow-hidden ${compact ? "lg:col-span-12" : "lg:col-span-8"}`}>
         <div className="tui-pane-header flex-wrap">
           <div className="flex items-center gap-2">
             <span className="tui-pane-index">[CREED]</span>
@@ -225,51 +224,50 @@ export default function CreedExhibit({
         </div>
       </div>
 
-      {/* Right 4 columns: Verified Technical Context */}
-      <div className="flex min-w-0 flex-col justify-between gap-5 border-t border-recon-border pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
-        <div className="space-y-3">
-          <p className="font-mono text-xs text-recon-amber">
-            {isId ? "ALAT KEAMANAN · CLI RUST" : "SECURITY TOOLING · RUST CLI"}
-          </p>
-          <h3 className="font-display text-2xl font-medium tracking-tight text-recon-fg">
-            CREED
-          </h3>
-          <p className="text-sm leading-relaxed text-recon-body sm:text-base">
-            {isId
-              ? "CREED memeriksa berkas konfigurasi dan riwayat commit di repositori publik GitHub untuk menemukan kredensial yang bocor."
-              : "CREED checks configuration files and commit history in public GitHub repositories for exposed credentials."}
-          </p>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-3 border-y border-recon-border py-3.5 font-mono text-xs">
-          <div>
-            <dt className="text-recon-muted">Runtime</dt>
-            <dd className="mt-0.5 text-recon-fg">Rust / Tokio</dd>
+      {!compact && (
+        <div className="flex min-w-0 flex-col justify-between gap-5 border-t border-recon-border pt-5 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
+          <div className="space-y-3">
+            <p className="font-mono text-xs text-recon-amber">
+              {isId ? "ALAT KEAMANAN · CLI RUST" : "SECURITY TOOLING · RUST CLI"}
+            </p>
+            <h3 className="font-display text-2xl font-medium tracking-tight text-recon-fg">
+              CREED
+            </h3>
+            <p className="text-sm leading-relaxed text-recon-body sm:text-base">
+              {isId
+                ? "CREED memeriksa berkas konfigurasi dan riwayat commit di repositori publik GitHub untuk menemukan kredensial yang bocor."
+                : "CREED checks configuration files and commit history in public GitHub repositories for exposed credentials."}
+            </p>
           </div>
-          <div>
-            <dt className="text-recon-muted">{isId ? "Fokus" : "Scope"}</dt>
-            <dd className="mt-0.5 text-recon-fg">
-              {isId ? "Konfig & Git" : "Configs & Git"}
-            </dd>
-          </div>
-        </dl>
 
-        <div className="flex flex-wrap items-center gap-4">
-          {!compact && (
+          <dl className="grid grid-cols-2 gap-3 border-y border-recon-border py-3.5 font-mono text-xs">
+            <div>
+              <dt className="text-recon-muted">Runtime</dt>
+              <dd className="mt-0.5 text-recon-fg">Rust / Tokio</dd>
+            </div>
+            <div>
+              <dt className="text-recon-muted">{isId ? "Fokus" : "Scope"}</dt>
+              <dd className="mt-0.5 text-recon-fg">
+                {isId ? "Konfig & Git" : "Configs & Git"}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-4">
             <Link href="/projects#creed" className="recon-btn-primary">
               {isId ? "Lihat studi kasus" : "Open case study"}
             </Link>
-          )}
-          <a
-            href="https://github.com/Hytam-Tech/CREED"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="terminal-link"
-          >
-            {isId ? "Kode di GitHub" : "View on GitHub"}
-          </a>
+            <a
+              href="https://github.com/Hytam-Tech/CREED"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="terminal-link"
+            >
+              {isId ? "Kode di GitHub" : "View on GitHub"}
+            </a>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

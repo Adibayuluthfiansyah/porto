@@ -1,0 +1,142 @@
+.editionPrint figcaption [aria-live] > span { display: inline-block; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes rise {
+    from { opacity: .22; transform: translateY(.48em); }
+  }
+  @keyframes unfurl {
+    from {
+      opacity: .35;
+      transform: translateY(.2em) skewX(-9deg) scaleX(.91);
+      clip-path: inset(-35% 88% -40% -18%);
+    }
+    to { clip-path: inset(-35% -18% -40% -18%); }
+  }
+  @keyframes surface {
+    from { opacity: .32; transform: translateX(-.52em); }
+  }
+  @keyframes draw-line {
+    from { stroke-dashoffset: 1; }
+  }
+  @keyframes open-wave {
+    from { transform: scaleY(.12); opacity: .18; }
+  }
+
+  .letter h1,
+  .notes-edition h1 {
+    display: block;
+    transform-origin: left bottom;
+    animation: unfurl 640ms var(--ease-out-ui);
+  }
+  @keyframes drift-in {
+    from { transform: translateY(.12em) rotate(-1.2deg); opacity: .62; }
+  }
+  .river-intro h1, .river-projects h1 {
+    transform-origin: left center;
+    animation: drift-in 920ms var(--ease-out-ui);
+  }
+  .river-intro p {
+    animation: drift-in 780ms var(--ease-out-ui) 110ms backwards;
+  }
+  .notes-empty > div,
+  .letter > p {
+    animation: rise 480ms var(--ease-out-ui) 90ms backwards;
+  }
+  .outlet strong { transform-origin: left center; }
+  .river-map:has(.flow-toggle[data-paused="true"]) :is(.outlet > *, h1, .river-intro *, figcaption span) {
+    animation: none;
+  }
+  .editionPrint figcaption [aria-live] > span,
+  .folioBio nav a {
+    animation: rise 220ms var(--ease-out-ui);
+  }
+  .folioBio h1,
+  .notes-reader h1,
+  .cv-sheet h1 {
+    animation: rise 520ms var(--ease-out-ui);
+  }
+  .folioBio h1 em {
+    transform-origin: left bottom;
+    animation: unfurl 680ms var(--ease-out-ui) 70ms backwards;
+  }
+  .folioBio h1 span {
+    display: inline-block;
+    animation: surface 540ms var(--ease-out-ui) 150ms backwards;
+  }
+  .folioBio figure div {
+    transform-origin: center bottom;
+    animation: portrait 760ms var(--ease-out-ui);
+  }
+  @keyframes portrait {
+    from { opacity: .35; transform: scale(.94); }
+  }
+  .cv-index > span {
+    display: block;
+    margin-bottom: 0;
+    transform-origin: left bottom;
+    animation: unfurl 520ms var(--ease-out-ui);
+  }
+  .cv-index nav a {
+    animation: surface 360ms var(--ease-out-ui) backwards;
+  }
+  .cv-index nav a:nth-child(2) { animation-delay: 45ms; }
+  .cv-index nav a:nth-child(3) { animation-delay: 90ms; }
+  .cv-index nav a:nth-child(4) { animation-delay: 135ms; }
+  .cv-index nav a[download] { animation-delay: 180ms; }
+
+  .letter address > svg,
+  .notes-flow {
+    animation: open-wave 820ms var(--ease-out-ui);
+  }
+  .letter address > svg path:nth-child(16),
+  .notes-flow path:nth-of-type(20) {
+    stroke-dasharray: 1;
+    animation: draw-line 850ms var(--ease-in-out-ui) 80ms backwards;
+  }
+  .letter address > a {
+    animation: rise 520ms var(--ease-out-ui) 180ms backwards;
+  }
+  .letter [data-copied="true"] svg {
+    animation: rise 180ms var(--ease-out-ui);
+  }
+  @supports (animation-timeline: view()) {
+    .cv-record section:not(:target) h2,
+    .folioBio section li,
+    .editionLead h2,
+    .notes-edition li h2 {
+      animation: surface linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .outlet:hover strong { translate: 3px 0; }
+  .letter nav svg, .cv-index [download] svg {
+    transition: transform 180ms var(--ease-out-ui);
+  }
+  .letter nav a:hover svg { transform: translate(3px, -3px); }
+  .cv-index [download]:hover svg { transform: translateY(3px); }
+}
+
+@media (scripting: enabled) {
+  .river-projects:not(:has(.preview-window)) figcaption {
+    visibility: hidden;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .river-map .riverfield,
+  .river-map .editionPrint {
+    transition: opacity 580ms var(--ease-out-ui);
+  }
+  .riverfield:not([data-ready]),
+  .river-map:has(.riverfield:not([data-ready])) .editionPrint {
+    opacity: 0;
+  }
+  .river-map .outlet {
+    transition: color 180ms ease, opacity 540ms var(--ease-out-ui);
+  }
+  .river-map:has(.riverfield:not([data-ready])) .outlet:not(:focus-visible) {
+    opacity: .68;
+  }
+}

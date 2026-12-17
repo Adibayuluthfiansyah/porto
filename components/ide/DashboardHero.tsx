@@ -6,14 +6,14 @@ import Currents from "./Currents";
 export default function DashboardHero() {
   const id = useLocale() === "id";
   const kinds = [
-    "Rust CLI",
-    id ? "Efek gitar" : "Guitar effects",
+    id ? "CLI keamanan" : "Security CLI",
+    "Audio DSP",
     id ? "Bilik foto" : "Photo booth",
-    id ? "Dokumen" : "Documents",
-    id ? "Tagihan" : "Invoicing",
+    id ? "Arsip digital" : "Digital archive",
+    id ? "Aplikasi faktur" : "Invoicing",
   ];
   return (
-    <div className="river-map">
+    <div className="river-map river-home">
       <Currents />
       <div className="river-intro">
         <h1>
@@ -35,7 +35,7 @@ export default function DashboardHero() {
         ))}
       </nav>
       <span className="river-cue">
-        {id ? "Ikuti aliran" : "Trace a branch"} · ↑ ↓
+        {id ? "Pilih proyek" : "Select a project"} · ↑ ↓
       </span>
     </div>
   );

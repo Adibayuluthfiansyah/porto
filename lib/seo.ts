@@ -22,7 +22,6 @@ type PageMetadata = {
   description: string;
   path: string;
   type?: "website" | "profile" | "article";
-  keywords?: string[];
   image?: string;
   imageAlt?: string;
   ogDescription?: string;
@@ -43,23 +42,24 @@ export function buildPageMetadata({
   description,
   path,
   type = "website",
-  keywords,
   image,
-  imageAlt = "Adibayu Luthfiansyah Portfolio",
+  imageAlt,
   ogDescription = description,
   publishedTime,
   absoluteTitle = false,
 }: PageMetadata): Metadata {
   const canonical = `${SITE_URL}/${locale}${path}`;
   const imageUrl = new URL(image || `/api/og?locale=${locale}`, SITE_URL).href;
-  const socialImage = { url: imageUrl, alt: imageAlt };
+  const portraitAlt = locale === "id"
+    ? "Adibayu Luthfiansyah Setyawan, pengembang full-stack di Pontianak, Indonesia"
+    : "Adibayu Luthfiansyah Setyawan, full-stack developer in Pontianak, Indonesia";
+  const socialImage = { url: imageUrl, alt: image ? imageAlt ?? title : portraitAlt };
   const ogTitle = absoluteTitle ? title : `${title} | ${SITE_NAME}`;
 
   return {
     metadataBase: new URL(SITE_URL),
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    keywords,
     robots: indexableRobots,
     alternates: {
       canonical,
@@ -87,7 +87,6 @@ export function buildPageMetadata({
       title: ogTitle,
       description: ogDescription,
       images: [socialImage],
-      creator: "@adibayuluthfiansyah",
     },
   };
 }

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import type { BellFrame } from "../recon/PelagicPreview";
 import { useLocale } from "next-intl";
 import { Pause, Play } from "lucide-react";
 import { useVimKeys } from "./useVimKeys";
@@ -7,24 +8,52 @@ import { useVimKeys } from "./useVimKeys";
 type Point = [number, number];
 type Stream = { points: Point[]; fibers: Point[][]; offsets: Float32Array };
 
-export default function Currents({ index }: { index?: number }) {
+const pauseKey = "currents:paused";
+let sessionPaused: boolean | undefined;
+function readPause() {
+  if (sessionPaused === undefined) {
+    try {
+      sessionPaused = sessionStorage.getItem(pauseKey) === "true";
+    } catch {
+      sessionPaused = false;
+    }
+  }
+  return sessionPaused;
+}
+function subscribePause(update: () => void) {
+  window.addEventListener(pauseKey, update);
+  return () => window.removeEventListener(pauseKey, update);
+}
+function togglePause() {
+  sessionPaused = !readPause();
+  window.dispatchEvent(new Event(pauseKey));
+  try {
+    sessionStorage.setItem(pauseKey, String(sessionPaused));
+  } catch {
+    return;
+  }
+}
+
+type FrameRef = React.RefObject<BellFrame | null>;
+
+export default function Currents({ index, bellFrame }: { index?: number; bellFrame?: FrameRef }) {
   const id = useLocale() === "id";
-  const [paused, setPaused] = useState(false);
+  const paused = useSyncExternalStore(subscribePause, readPause, () => false);
   const ref = useRef<HTMLCanvasElement>(null);
   const control = useRef<ReturnType<typeof mount>>(undefined);
   const projects = index !== undefined;
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    const river = mount(canvas, projects);
+    const river = mount(canvas, projects, bellFrame);
     control.current = river;
     return () => {
       river?.destroy();
       control.current = undefined;
     };
-  }, [projects]);
+  }, [projects, bellFrame]);
   useEffect(() => {
-    control.current?.select(index ?? 1);
+    if (index !== undefined && index >= 0) control.current?.select(index);
   }, [index]);
   useVimKeys((key) => {
     if (
@@ -57,9 +86,10 @@ export default function Currents({ index }: { index?: number }) {
       <button
         type="button"
         className="flow-toggle"
+        data-paused={paused}
         aria-label={label}
         title={label}
-        onClick={() => setPaused(!paused)}
+        onClick={togglePause}
       >
         {paused ? <Play size={15} /> : <Pause size={15} />}
       </button>
@@ -67,12 +97,14 @@ export default function Currents({ index }: { index?: number }) {
   );
 }
 
-function mount(canvas: HTMLCanvasElement, projects: boolean) {
+function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRef) {
   const map = canvas.parentElement!;
 
   const ctx = canvas.getContext("2d")!;
   if (!ctx) return;
   const buttons = Array.from(map.querySelectorAll<HTMLElement>(".outlet"));
+  const titles = buttons.map(button => button.querySelector("strong")!);
+  let introComplete = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let lines: Stream[] = [],
     nodes: Point[] = [],
@@ -94,33 +126,34 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
     projected = 0,
     traceAt = 0,
     moving = false;
+  let selectedAt = -10, tiltX = 0, tiltY = 0, aimX = 0, aimY = 0;
   const power = buttons.map(() => 0);
   const { sin, cos, PI } = Math;
   function select(i: number) {
     if (i === active) return;
-    if (active === -1) power[i] = 1;
+    if (projects && active === -1) power[i] = 1;
+    if (i >= 0 && !still() && (!projects || active >= 0)) selectedAt = clock;
     active = i;
     if (!projects)
-      buttons.forEach((b, k) => {
-        if (k === i) b.setAttribute("aria-current", "true");
-        else b.removeAttribute("aria-current");
-      });
+      buttons.forEach((b, k) => b.toggleAttribute("data-active", k === i));
     wake();
   }
   function build() {
     const phone = innerWidth <= 910;
     w = map.clientWidth;
     h = map.clientHeight;
+    const landscape = !projects && h <= 510;
     const mapBox = map.getBoundingClientRect();
     nodes = buttons.map((b) => {
       const r = b.getBoundingClientRect();
       return [r.left - mapBox.left - 16, r.top - mapBox.top + r.height / 2];
     });
     const rect = frame?.getBoundingClientRect();
-    const sx =
-      rect && !phone ? rect.right - mapBox.left - rect.width * 0.095 : -18;
+    const sx = rect
+      ? rect.left - mapBox.left + rect.width * (phone ? 0.18 : 0.69)
+      : -18;
     // Only rasterize the portion of the page crossed by the currents.
-    originX = Math.max(0, Math.floor(sx) - 8);
+    originX = phone ? 0 : Math.max(0, Math.floor(sx) - 8);
     const extent =
       Math.min(w, Math.ceil(Math.max(...nodes.map(([x]) => x)) + 14)) - originX;
     const d = Math.min(phone ? 1.2 : 1.5, devicePixelRatio, 1630 / extent);
@@ -128,36 +161,43 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
       height = Math.round(h * d);
     canvas.style.transform = `translateX(${originX}px)`;
     canvas.style.width = extent + "px";
+    canvas.style.maskImage = rect && !phone
+      ? `linear-gradient(to right, transparent 8px, black ${8 + rect.width * .16}px)`
+      : "";
     // Even assigning the same width clears a canvas.
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(d, 0, 0, d, -originX * d, 0);
     lines = nodes.map(([ex, ey], i) => {
-      const mouth =
-        rect && !phone
-          ? rect.top - mapBox.top + rect.height * (0.21 + i * 0.145)
-          : phone
-            ? projects
-              ? h - 250
-              : h * 0.43
-            : h * 0.47;
-      function coord(u: number, l: number): Point {
-        const s = u * u * (3 - 2 * u),
-          wave = sin(PI * u);
-        const a =
-          wave *
-          (phone
-            ? w * 0.095
-            : projects
-              ? Math.min((ex - sx) * 0.117, 30)
-              : Math.min(w * 0.082, h * 0.114));
+      let mouth = h * (phone ? 0.43 : 0.47);
+      let bend = phone ? w * 0.095 : Math.min(w * 0.082, h * 0.114);
+      if (landscape) {
+        mouth = h * 0.51;
+        bend = h * 0.045;
+      } else if (rect) {
+        mouth = rect.top - mapBox.top + rect.height * (phone ? 0.58 : 0.27 + i * 0.095);
+        bend = Math.min((ex - sx) * 0.117, 30);
+      }
+      const sections = Array.from({ length: 97 }, (_, n) => {
+        const u = n / 96;
+        const t = landscape ? u ** 3 : u;
+        const s = t * t * (3 - 2 * t);
+        const wave = windowing[n];
+        if (projects && phone) {
+          const turn = Math.max(0, (u - 0.52) / 0.48);
+          const spine = w * 0.055 + (sx - w * 0.055) * (1 - u) ** 12;
+          const x = spine + (ex - spine) * turn ** 2;
+          const y = mouth + (ey - mouth) * s;
+          return (l: number): Point => [
+            x + wave * w * (0.012 * (2 - i) + 0.018 * l),
+            y + wave * l * (8 + turn * 26),
+          ];
+        }
+        const a = wave * bend;
         const drift = (i - 2) * 0.061;
-        const x =
-          ex * u +
-          sx * (1 - u) +
-          a *
-            (projects || phone ? 0.13 : 0.46) *
-            (sin(u * 7 + i * 0.43) + l * 0.51);
+        const x = ex * u + sx * (1 - u);
+        const width = a * (projects || phone ? 0.13 : 0.46);
+        const turn = sin(u * 7 + i * 0.43);
         const y =
           mouth +
           (ey - mouth) * s +
@@ -165,36 +205,31 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
             (sin(u * (projects ? 6.3 : 8.9) + drift * 3.6) +
               (projects ? 0.06 : 0.16) * sin(u * 21 + i * 0.39) +
               (projects ? 0.02 : 0.08) * sin(u * 29 + drift));
-        const spread =
-          (1 - s) *
-            ((i - 2) * 0.44 + l) *
-            ((projects && !phone ? 0.012 : 0.046) * h) +
-          a *
-            l *
-            (0.4 + 0.19 * cos(u * 13 + i * 1.4) + 0.16 * cos(u * 22 + l * 3));
-        return [
-          x,
-          y +
-            spread +
-            wave *
-              (phone || projects ? 0.28 : 1) *
-              (sin(u * 39 + i + l) * 1.5 + sin(u * 51 - l) * 1.6),
+        const spread = (1 - s) * (projects && !phone ? .023 : .046) * h;
+        const twist = .4 + .19 * cos(u * 13 + i * 1.4);
+        const ripple = wave * (phone || projects ? .28 : 1);
+        return (l: number): Point => [
+          x + width * (turn + l * .51),
+          y + spread * ((i - 2) * .44 + l) +
+            a * l * (twist + .16 * cos(u * 22 + l * 3)) +
+            ripple * (sin(u * 39 + i + l) * 1.5 + sin(u * 51 - l) * 1.6),
         ];
-      }
-      const count = projects ? 15 : phone ? 19 : 25;
-      const sample = (layer: number) =>
-        Array.from({ length: 97 }, (_, j) => coord(j / 96, layer));
+      });
+      const count = projects || phone ? 19 : 25;
+      const sample = (layer: number) => sections.map(section => section(layer));
       const fibers = Array.from({ length: count }, (_, j) =>
         sample(((j + 0.36 * sin(j * 13 + i)) * 2) / count - 1),
       );
       return { points: sample(0), fibers, offsets: new Float32Array(97) };
     });
     cancelAnimationFrame(raf);
-    draw(performance.now());
+    last = performance.now();
+    draw(last);
   }
   const windowing = Float32Array.from({ length: 97 }, (_, n) =>
     sin((PI * n) / 96),
   );
+  const wakeOffsets = new Float32Array(97);
   const shades = ["#398ba4", "#5ab1bb", "#8ddfd1", "#caffe6"];
   function wake() {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
@@ -205,7 +240,12 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
     const steady = still();
     const dt = Math.max(0, Math.min(55, t - last));
     last = t;
-    if (!steady) clock += dt * 0.001;
+    if (!canvas.dataset.ready) {
+      if (frame && !frame.querySelector("canvas[data-ready],canvas[data-failed]")) return;
+      canvas.dataset.ready = "true";
+    }
+    if (steady && projects && clock === 0) clock = 1.6;
+    if (!steady) clock += dt * .001;
     const alpha = steady ? 1 : 1 - Math.exp(-dt / 145);
     // Coarsen only the sample spacing during persistent slow frames. Preserve all strands.
     if (!steady && dt > 0) {
@@ -214,6 +254,21 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
       if (cost < 20) stride = 1;
       if (projects || w <= 910) stride = 2;
     }
+    const progress = (clock - selectedAt) / .36;
+    const pulse = steady ? 0 : Math.exp(-(((progress - 1) / .49) ** 2));
+    const drift = projects && !steady ? 3 * sin(clock * .86) : 0;
+    if (projects && !steady) {
+      for (let n = 0; n < wakeOffsets.length; n++) {
+        const u = n / 96;
+        const beat = .5 + .5 * cos(2.12 * (clock - .62 - u * .85));
+        wakeOffsets[n] = (beat ** 3 * h * .006 + pulse * 2.4) * (1 - u) ** 3;
+      }
+    }
+    if (bellFrame?.current) {
+      tiltX += (aimX - tiltX) * alpha;
+      tiltY += (aimY - tiltY) * alpha;
+      bellFrame.current(clock, pulse, steady ? 0 : tiltX, steady ? 0 : tiltY, w <= 910, steady, drift);
+    }
     traceAt += (projected - traceAt) * alpha;
     skew += ((moving ? 1 : 0) - skew) * alpha;
     ctx.clearRect(0, 0, w, h);
@@ -221,21 +276,34 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
     lines.forEach(({ points, fibers, offsets }, i) => {
       power[i] += (Number(i === active) - power[i]) * alpha;
       const phase = clock * 0.69 - i * 0.61;
-      // Use one displacement field for drawing and pointer hit testing. Both ends stay pinned.
+      const arrival = steady ? 2 : (clock - i * .062) / .74;
+      const sweep = Math.max(0, Math.min(1, arrival));
+      const ease = sweep * sweep * (3 - 2 * sweep);
+      if (!introComplete) {
+        const lift = Math.exp(-(((arrival - .94) / .32) ** 2));
+        titles[i].style.transform = arrival < 1.6
+          ? `translate(${3 * lift}px, ${-1.5 * lift}px)` : "";
+      }
+      // Share the displacement with hit testing and keep the label end pinned.
       for (let n = 0; n < 97; n++) {
         const crest =
           0.64 * sin(n * 0.094 - phase) +
           0.3 * cos(n * 0.19 - clock * 0.94 + i) +
           0.11 * sin(n * 0.38 - clock * 1.45);
-        const pull = skew * power[i] * Math.exp(-(((n - traceAt) / 11) ** 2));
-        offsets[n] = windowing[n] * amplitude * (crest - 0.68 * pull);
+        const pull = steady || skew === 0 || power[i] === 0
+          ? 0
+          : skew * power[i] * Math.exp(-(((n - traceAt) / 11) ** 2));
+        const surge = arrival < 1.35
+          ? Math.exp(-(((n / 96 - arrival) / .22) ** 2)) : 0;
+        offsets[n] = windowing[n] * amplitude * (crest - .68 * pull - .85 * surge)
+          + (projects && !steady ? drift * (1 - n / 96) ** 3 + wakeOffsets[n] * (2 - i) : 0);
       }
       fibers.forEach((fiber, j) => {
         const l = j / fibers.length;
         const lift = 0.88 + 0.21 * sin(clock * 0.57 + j * 0.63 + i);
         const gleam = 0.5 + 0.5 * sin(l * 19 - phase * 1.32 + i * 0.3);
         ctx.globalAlpha =
-          (0.28 + 0.44 * gleam + 0.22 * power[i]) * (0.5 + 0.5 * sin(l * PI));
+          (.32 + .68 * ease) * (0.28 + 0.44 * gleam + 0.22 * power[i]) * (0.5 + 0.5 * sin(l * PI));
         ctx.strokeStyle =
           shades[j % 11 === 0 ? 3 : j % 4 === 0 ? 2 : j % 3 === 0 ? 1 : 0];
         ctx.lineWidth = j % 9 === 0 ? 1.08 : 0.72;
@@ -268,6 +336,18 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
       ctx.strokeStyle = "#e1ee98";
       ctx.lineWidth = 1.35;
       ctx.stroke();
+      if (!steady && i === active && progress < 1) {
+        const position = 96 * (1 - progress * progress * (3 - 2 * progress));
+        const n = Math.min(95, Math.floor(position));
+        const fraction = position - n;
+        const x = points[n][0] + fraction * (points[n + 1][0] - points[n][0]);
+        const y = points[n][1] + offsets[n];
+        const glow = sin(PI * progress);
+        ctx.beginPath();
+        ctx.arc(x, y + fraction * (points[n + 1][1] + offsets[n + 1] - y), 3 * glow, 0, 2 * PI);
+        ctx.fillStyle = "#e1ee98";
+        ctx.fill();
+      }
       if (!steady && skew > 0.01) {
         const n = Math.round(traceAt);
         ctx.beginPath();
@@ -277,18 +357,34 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
         ctx.stroke();
       }
     });
+    if (steady || clock > 1.5) introComplete = true;
     ctx.globalAlpha = 1;
     if (!steady) wake();
   }
+  let hover: { x: number; y: number; index: number } | null = null;
+  function focusedIndex() {
+    return buttons.findIndex((button) => button === document.activeElement);
+  }
+  function clearPointer() {
+    hover = null;
+    canvas.style.cursor = "default";
+    moving = false;
+    if (!projects) select(focusedIndex());
+    if (!still()) wake();
+  }
   function point(e: MouseEvent) {
-    if (!nodes.length || (still() && e.type !== "click")) return;
+    if (!nodes.length) return;
     const x = e.offsetX + originX,
       y = e.offsetY;
-    let best = Infinity,
-      next = active,
+    if (e.type === "click" && hover?.x === x && hover.y === y) {
+      buttons[hover.index].click();
+      return;
+    }
+    let best = (projects ? 30 : 22) ** 2,
+      next = -1,
       sample = 0;
     lines.forEach(({ points, offsets }, i) => {
-      for (let n = 21; n < points.length; n += 2) {
+      for (let n = 21; n < points.length; n++) {
         const p = points[n],
           d = (x - p[0]) ** 2 + (y - p[1] - offsets[n]) ** 2;
         if (d < best) {
@@ -298,38 +394,33 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
         }
       }
     });
-    moving = best < Math.min(h * 0.18, w * 0.18) ** 2;
-    if (moving) {
-      if (next !== active && e.type !== "click" && active >= 0) {
-        const { points, offsets } = lines[active];
-        const distance = points.findIndex(
-          ([px, py], n) =>
-            n > 20 && (x - px) ** 2 + (y - py - offsets[n]) ** 2 < best + 64,
-        );
-        if (distance >= 0) {
-          next = active;
-          sample = distance;
-        }
-      }
-      projected = sample;
-      if (!projects) {
-        select(next);
-        if (e.type === "click" && best < 18 ** 2) buttons[next].click();
-      } else if (e.type === "click" && best < 30 ** 2) buttons[next].click();
-      else if (next !== active) moving = false;
-    }
+    if (next < 0) return clearPointer();
+    if (e.type === "pointermove") hover = { x, y, index: next };
+    canvas.style.cursor = "pointer";
+    projected = sample;
+    if (!projects) select(next);
+    moving = next === active;
+    if (e.type === "click") buttons[next].click();
     if (!still()) wake();
   }
   canvas.onpointermove = (e) => {
     if (e.pointerType !== "touch") point(e);
   };
   canvas.onclick = point;
-  canvas.onpointerleave = () => {
-    moving = false;
-    wake();
-  };
+  canvas.onpointerleave = clearPointer;
+  canvas.style.cursor = "default";
 
   const listeners = new AbortController();
+  frame?.addEventListener("preview-ready", wake, { signal: listeners.signal });
+  frame?.addEventListener("pointermove", (e) => {
+    if (still() || e.pointerType === "touch") return;
+    const box = frame.getBoundingClientRect();
+    aimX = ((e.clientX - box.left) / box.width - .5) * .14;
+    aimY = (.5 - (e.clientY - box.top) / box.height) * .14;
+  }, { signal: listeners.signal });
+  frame?.addEventListener("pointerleave", () => {
+    aimX = aimY = 0;
+  }, { signal: listeners.signal });
   const shell = canvas.closest(".estuary");
   const overlays = new MutationObserver(() => {
     covered = !!shell?.querySelector(".shell-overlay,dialog[open]");
@@ -340,31 +431,22 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
   if (proof)
     overlays.observe(proof, { attributes: true, attributeFilter: ["open"] });
   buttons.forEach((button, i) => {
-    if (!projects)
-      for (const event of ["focus", "pointerenter"])
-        button.addEventListener(event, () => select(i), {
-          signal: listeners.signal,
-        });
+    if (projects) return;
+    const options = { signal: listeners.signal };
+    for (const event of ["focus", "pointerenter"])
+      button.addEventListener(event, () => select(i), options);
+    button.addEventListener("pointerleave", clearPointer, options);
+    button.addEventListener("blur", () => select(-1), options);
   });
-  const resize = new ResizeObserver(build),
-    observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      wake();
-    });
-
+  const resize = new ResizeObserver(build);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    wake();
+  });
   reduced.addEventListener("change", wake, { signal: listeners.signal });
   if (frame) resize.observe(frame);
   resize.observe(map);
-  // Endpoints depend on the label height, never its active indicator.
-  let heights = buttons.map((button) => button.offsetHeight);
-  const labels = new ResizeObserver(() => {
-    const next = buttons.map((button) => button.offsetHeight);
-    if (next.some((height, i) => height !== heights[i])) {
-      heights = next;
-      build();
-    }
-  });
-  buttons.forEach((b) => labels.observe(b));
+  buttons.forEach(button => resize.observe(button));
   observer.observe(canvas);
 
   document.addEventListener("visibilitychange", wake);
@@ -372,13 +454,18 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
     select,
     pause(value: boolean) {
       paused = value;
+      if (value) clock = Math.max(clock, 1.6);
       wake();
     },
     step(delta: number) {
-      const target =
-        buttons[(active + delta + buttons.length) % buttons.length];
+      const focused = focusedIndex();
+      const start = focused >= 0 ? focused : active;
+      const next = start < 0 && delta < 0 ? buttons.length - 1 : start + delta;
+      const index = (next + buttons.length) % buttons.length;
+      const target = buttons[index];
       target.focus();
       if (projects) target.click();
+      else select(index);
     },
     destroy() {
       listeners.abort();
@@ -388,7 +475,6 @@ function mount(canvas: HTMLCanvasElement, projects: boolean) {
       cancelAnimationFrame(raf);
       overlays.disconnect();
       observer.disconnect();
-      labels.disconnect();
       resize.disconnect();
 
       document.removeEventListener("visibilitychange", wake);

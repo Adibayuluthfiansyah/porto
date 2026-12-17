@@ -9,6 +9,7 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
+  "script-src-attr 'none'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://vercel.live",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",

@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, routing, usePathname } from "@/i18n/routing";
+import { Link, routing, usePathname, useRouter } from "@/i18n/routing";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
 import { TMUX_WINDOWS } from "./BufferlineHeader";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import "./estuary.css";
+import "./motion.css";
 import TerminalShell from "./TerminalShell";
 import { useVimKeys } from "./useVimKeys";
 
@@ -22,6 +23,7 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
     setClosing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   };
   const path = usePathname();
+  const router = useRouter();
   const cmdBtnRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
@@ -109,6 +111,9 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
       <header inert={cmdOpen} className="riverhead">
         <Link
           href="/"
+          prefetch={false}
+          onPointerEnter={() => router.prefetch("/")}
+          onFocus={() => router.prefetch("/")}
           aria-label={isId ? "Beranda" : "Home"}
           className="riverbrand"
         >
@@ -133,6 +138,9 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
             <Link
               key={win.key}
               href={win.href}
+              prefetch={false}
+              onPointerEnter={() => router.prefetch(win.href)}
+              onFocus={() => router.prefetch(win.href)}
               aria-current={path === win.href ? "page" : undefined}
             >
               {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
@@ -183,7 +191,7 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={dismiss}
-                className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center px-2 text-recon-muted transition-colors hover:text-recon-fg"
+                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-recon-muted transition-colors hover:text-recon-fg"
               >
                 [Esc]
               </button>
@@ -199,10 +207,10 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
                   onClick={dismiss}
                   className="terminal-link"
                 >
-                  <span aria-hidden="true" className="text-recon-amber">
+                  <span aria-hidden="true" className="text-recon-muted">
                     {win.key}:
                   </span>
-                  {isId ? win.id : win.en}
+                  {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
                 </Link>
               ))}
             </nav>

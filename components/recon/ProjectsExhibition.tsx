@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useVimKeys } from "@/components/ide/useVimKeys";
+import PelagicPreview, { type BellFrame } from "./PelagicPreview";
 import CreedExhibit from "./CreedExhibit";
 import Currents from "@/components/ide/Currents";
-import { Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import Image from "next/image";
 
 export interface ExhibitionProject {
@@ -327,16 +328,16 @@ export default function ProjectsExhibition({
   certificates: CertificateData[];
   isId: boolean;
 }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [{ activeIndex, imgIndex }, setSelection] = useState({ activeIndex: -1, imgIndex: 0 });
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const bellFrame = useRef<BellFrame | null>(null);
   const viewer = useRef<HTMLDialogElement>(null);
-  const [imgIndex, setImgIndex] = useState(0);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const selectProject = (idx: number, focusOption = false) => {
     const safeIdx =
       ((idx % projects.length) + projects.length) % projects.length;
-    setActiveIndex(safeIdx);
-    setImgIndex(0);
+    setSelection({ activeIndex: safeIdx, imgIndex: 0 });
     const target = projects[safeIdx];
     if (target && typeof window !== "undefined") {
       const hash = `#${target.slug}`;
@@ -352,13 +353,12 @@ export default function ProjectsExhibition({
 
   useEffect(() => {
     const syncFromHash = () => {
-      const hash = window.location.hash.replace(/^#/, "");
-      if (!hash) return;
+      const hash = window.location.hash.replace(/^#(project-info-)?/, "");
       const found = projects.findIndex((p) => p.slug === hash || p.id === hash);
-      if (found >= 0) {
-        setActiveIndex(found);
-        setImgIndex(0);
-      }
+      setSelection(current => {
+        const index = found >= 0 ? found : Math.max(0, current.activeIndex);
+        return index === current.activeIndex ? current : { activeIndex: index, imgIndex: 0 };
+      });
     };
     syncFromHash();
     window.addEventListener("hashchange", syncFromHash);
@@ -385,6 +385,13 @@ export default function ProjectsExhibition({
   const active = projects[activeIndex] ?? projects[0];
   if (!active) return null;
 
+  const count = active.images.length;
+  const stepImage = (direction: number) => {
+    setSelection(current => ({
+      ...current,
+      imgIndex: (current.imgIndex + direction + count) % count,
+    }));
+  };
   const activeImageSrc = active.images[imgIndex] ?? active.images[0];
   const activeImageAlt = active.imageAlts[imgIndex] ?? active.title;
 
@@ -395,7 +402,7 @@ export default function ProjectsExhibition({
   return (
     <div className="editions">
       <div className="river-map river-projects">
-        <Currents index={activeIndex} />
+        <Currents index={activeIndex} bellFrame={bellFrame} />
         <h1>{isId ? "Proyek" : "Projects"}</h1>
         <nav aria-label={isId ? "Pilih proyek" : "Choose a project"}>
           {projects.map((project, i) => (
@@ -423,29 +430,20 @@ export default function ProjectsExhibition({
             }
             onClick={() => viewer.current?.showModal()}
           >
-            {projects.map((project, i) => {
-              const selected = i === activeIndex;
-              const src = selected ? activeImageSrc : project.images[0];
-              return (
-                <Image
-                  key={project.slug}
-                  src={src}
-                  alt={selected ? activeImageAlt : ""}
-                  aria-hidden={!selected}
-                  width={1184}
-                  height={740}
-                  unoptimized
-                  loading="eager"
-                />
-              );
-            })}
-            <Expand aria-hidden="true" size={20} />
+            {activeIndex >= 0 && <PelagicPreview frame={bellFrame} src={activeImageSrc} alt={activeImageAlt} />}
+            <Expand className="preview-expand" aria-hidden="true" size={20} />
           </button>
           <dialog
             ref={viewer}
             aria-modal="true"
             aria-label={active.title}
             className="fullProof"
+            onKeyDown={event => {
+              if (count < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              stepImage(event.key === "ArrowLeft" ? -1 : 1);
+            }}
             onClick={(event) => {
               if (event.target === event.currentTarget)
                 event.currentTarget.close();
@@ -459,22 +457,47 @@ export default function ProjectsExhibition({
               <X />
             </button>
             <Image
+              key={activeImageSrc}
+              onTouchStart={({ touches }) => {
+                swipeStart.current = touches.length === 1
+                  ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+              }}
+              onTouchCancel={() => { swipeStart.current = null; }}
+              onTouchEnd={({ changedTouches }) => {
+                const start = swipeStart.current;
+                swipeStart.current = null;
+                if (!start || count < 2) return;
+                const dx = changedTouches[0].clientX - start.x;
+                const dy = changedTouches[0].clientY - start.y;
+                if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) stepImage(dx < 0 ? 1 : -1);
+              }}
               src={activeImageSrc}
               alt={activeImageAlt}
               width={1600}
               height={980}
               unoptimized
             />
+            {count > 1 && (
+              <div className="proof-controls">
+                <button type="button" aria-label={isId ? "Gambar sebelumnya" : "Previous image"} onClick={() => stepImage(-1)}>
+                  <ChevronLeft size={20} />
+                </button>
+                <span aria-live="polite" aria-atomic="true">{imgIndex + 1} / {count}</span>
+                <button type="button" aria-label={isId ? "Gambar berikutnya" : "Next image"} onClick={() => stepImage(1)}>
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+            )}
           </dialog>
           <figcaption>
-            <span aria-live="polite">{active.type}</span>{" "}
+            <span aria-live="polite"><span key={active.slug}>{active.type}</span></span>{" "}
             {active.images.length > 1 && (
               <div>
                 {active.images.map((src, i) => (
                   <button
                     key={src}
                     type="button"
-                    onClick={() => setImgIndex(i)}
+                    onClick={() => setSelection({ activeIndex, imgIndex: i })}
                     aria-label={isId ? `Gambar ${i + 1}` : `Image ${i + 1}`}
                     aria-pressed={i === imgIndex}
                   >
@@ -486,7 +509,7 @@ export default function ProjectsExhibition({
           </figcaption>
         </figure>
         <div className="river-jumps">
-          <a href="#project-info">
+          <a href={`#project-info-${active.slug}`}>
             {isId ? "Detail proyek" : "Project details"} ↓
           </a>
           <a href="#security">BMKG ↘</a>
@@ -494,6 +517,9 @@ export default function ProjectsExhibition({
       </div>
 
       <article id="project-info">
+        {projects.map(project => (
+          <span key={project.id} id={`project-info-${project.slug}`} className="project-anchor" aria-hidden="true" />
+        ))}
         <div className="editionLead">
           <div>
             <h2

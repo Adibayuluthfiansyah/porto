@@ -49,7 +49,14 @@ export default async function About({
       <article className="folioBio" id="about">
         <figure>
           <div>
-            <Image src="/hero.webp" width={432} height={578} alt={profile.mainEntity.name} priority />
+            <Image
+              src="/hero.webp"
+              width={432}
+              height={578}
+              sizes="(max-width: 820px) clamp(76px, 20vw, 104px), min(17vw, 238px)"
+              alt={profile.mainEntity.name}
+              loading="eager"
+            />
           </div>
           <figcaption>{t("role")}</figcaption>
         </figure>
@@ -72,9 +79,9 @@ export default async function About({
             </li>
             <li>
               <time>2022</time> – <time>2026</time>
-              <h3>{isId ? "S1 Teknik Informatika" : "B.Sc. Informatics Engineering"}</h3>
+              <h3>{isId ? "S1 Teknik Informatika" : "B.Sc. in Informatics Engineering"}</h3>
               Universitas Muhammadiyah Pontianak<br />
-              {isId ? "IPK" : "GPA"} 3.63 / 4.00
+              {isId ? "IPK 3,63 / 4,00" : "GPA 3.63 / 4.00"}
             </li>
           </ol>
           <Link href="/resume">{t("resumeLink")} ↗</Link>

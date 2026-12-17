@@ -4,7 +4,7 @@
     "firstName": "Adibayu",
     "middleName": "Luthfiansyah",
     "lastName": "Setyawan",
-    "description": "I build web applications for public services and small businesses from Pontianak.",
+    "description": "Based in Pontianak, I build web applications for public services and small businesses.",
     "cta1": "Get in touch",
     "cta2": "View Projects",
     "imageAlt": "Profile photo of Adibayu Luthfiansyah"
@@ -13,7 +13,7 @@
     "label": "About",
     "role": "Full-stack developer in Pontianak, Indonesia",
     "workHeading": "Web development",
-    "bio1": "I build web apps for public offices and small businesses. At Kubu Raya Social Services, I worked on the screens staff use to file documents, check their status and manage access.",
+    "bio1": "I build web apps for public offices and small businesses. At Kubu Raya Social Services, I worked on the screens staff use to file documents, check their status, and manage access.",
     "projectLink": "See the document dashboard",
     "securityHeading": "Web security",
     "bio2": "I also study web security. BMKG gave me a certificate of appreciation for reporting a vulnerability to its incident response team.",
@@ -41,7 +41,7 @@
         {
           "id": "csirt-bmkg",
           "title": "BMKG Certificate of Appreciation",
-          "description": "I received this certificate after reporting a vulnerability to BMKG's incident response team.",
+          "description": "BMKG awarded me this certificate for reporting a vulnerability to its incident response team.",
           "url": "/CSIRT-BMKG.pdf",
           "image": "/csirt-bmkg.webp",
           "imageAlt": "Certificate of Appreciation from BMKG awarded to Adibayu Luthfiansyah Setyawan"
@@ -54,7 +54,7 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Team project · Photo booth",
-        "description": "I worked on the booth and frame picker for PoseStrip. You can take or upload photos, arrange them in a strip and save it as a PNG or JPEG. The photos stay on your device.",
+        "description": "I helped build the photo booth and frame picker in PoseStrip. You can take or upload photos, arrange them in a strip, and save it as a PNG or JPEG. Your photos stay on your device.",
         "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -62,7 +62,7 @@
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Audio software · Experimental beta",
-        "description": "I built RiffKernel to experiment with guitar effects in the browser. You can adjust an amp, save a tone and play along with a backing track. Rust code compiled to WebAssembly processes the audio on your device.",
+        "description": "I built RiffKernel to experiment with guitar effects in the browser. You can adjust an amp, save a tone, and play along with a backing track. Rust code compiled to WebAssembly processes the audio on your device.",
         "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
       },
@@ -78,7 +78,7 @@
         "id": "project-2",
         "title": "Dinsos Kubu Raya archives",
         "type": "Internship · Frontend",
-        "description": "During my internship at Kubu Raya Social Services, I built screens for staff to upload documents, check their status and manage user accounts.",
+        "description": "During my internship at Kubu Raya Social Services, I built screens for staff to upload documents, check their status, and manage user accounts.",
         "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -86,7 +86,7 @@
         "id": "project-3",
         "title": "o7ong invoicing",
         "type": "Personal project · Full-stack",
-        "description": "I built o7ong for freelancers and small businesses. They can create invoices, export PDFs and email clients. I integrated Midtrans for payments.",
+        "description": "I built o7ong so freelancers and small businesses can create invoices, download them as PDFs, and email them to clients. I integrated Midtrans to process payments.",
         "imageAlts": ["o7ong invoicing homepage", "Invoice dashboard", "New invoice form"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
       }
@@ -95,7 +95,7 @@
   "contact": {
     "label": "Contact",
     "heading": "Get in touch",
-    "description": "I’m open to full-stack and backend roles. For project inquiries, tell me who will use the software and what they need to do.",
+    "description": "I’m open to full-stack and backend roles. Have a web project in mind? Tell me who it’s for and what they need to do.",
     "emailAction": "Email",
     "profiles": "Elsewhere",
     "emailLabel": "Email",
@@ -167,7 +167,7 @@
       "telemetry": "Full-stack background, EN/ID"
     },
     "menu": {
-      "about": { "key": "a", "label": "About Me", "desc": "Bio, full-stack work, and security learning" },
+      "about": { "key": "a", "label": "About Me", "desc": "My background, full-stack work, and what I’m learning about security" },
       "projects": {
         "key": "p",
         "label": "Featured Projects",
@@ -181,7 +181,7 @@
       "skills": {
         "key": "s",
         "label": "Core Tech and Skills",
-        "desc": "Full-stack tech and security learning"
+        "desc": "Full-stack tools and what I’m learning about security"
       },
       "contact": { "key": "c", "label": "Get in Touch", "desc": "Email and Instagram" },
       "resume": { "key": "r", "label": "Curriculum Vitae", "desc": "Resume page and PDF download" },
@@ -207,7 +207,7 @@
   "metadata": {
     "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
     "homeDescription": "Portfolio of a full-stack developer in Pontianak, covering web apps and security tools.",
-    "homeOgDescription": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong and a document archive for Kubu Raya Social Services.",
+    "homeOgDescription": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong, and a document archive for Kubu Raya Social Services.",
     "scrollingText": "FULL-STACK DEVELOPER • LEARNING CYBERSECURITY • ",
     "ariaHero": "Adibayu and selected projects",
     "ariaTitles": "Professional titles",
@@ -226,11 +226,11 @@
       },
       "projects": {
         "title": "Projects",
-        "description": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong and a document archive for Kubu Raya Social Services."
+        "description": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong, and a document archive for Kubu Raya Social Services."
       },
       "resume": {
         "title": "Resume",
-        "description": "Résumé of Adibayu Luthfiansyah, a full-stack developer in Pontianak. Includes his frontend internship, project work, and education."
+        "description": "Adibayu Luthfiansyah’s résumé covers his frontend internship, projects, and education. He’s a full-stack developer based in Pontianak."
       },
       "blog": {
         "title": "Blog",

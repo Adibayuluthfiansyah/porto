@@ -1,4 +1,5 @@
 import "./cv.css";
+import localFont from "next/font/local";
 import {
   Github,
   Linkedin,
@@ -7,6 +8,14 @@ import {
 import IdeShell from "@/components/ide/IdeShell";
 import ResumeSectionNav from "@/components/recon/ResumeSectionNav";
 import { setRequestLocale } from "next-intl/server";
+
+const upright = localFont({
+  src: "../../fonts/Newsreader-Regular.woff2",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
 
 export default async function Resume({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -18,13 +27,13 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
     role: isId ? "Pengembang full-stack" : "Full-stack developer",
     profileTitle: isId ? "Profil" : "Profile",
     profileText: isId
-      ? "Saya membuat aplikasi web untuk instansi pemerintah dan usaha lokal di Pontianak. BMKG memberi saya sertifikat apresiasi setelah saya melaporkan celah keamanan web kepada tim CSIRT mereka."
-      : "I build web applications for public offices and local businesses in Pontianak. BMKG gave me a certificate of appreciation for reporting a web vulnerability to its incident response team.",
+      ? "Saya membuat aplikasi web untuk instansi pemerintah dan usaha lokal di Pontianak. Saya juga menerima sertifikat apresiasi dari BMKG setelah melaporkan celah keamanan web ke tim CSIRT mereka."
+      : "I build web apps for government agencies and local businesses in Pontianak. I received a certificate of appreciation from BMKG for reporting a web vulnerability to its incident response team.",
     experienceTitle: isId ? "Pengalaman" : "Experience",
     projectsTitle: isId ? "Proyek pilihan" : "Selected projects",
     educationTitle: isId ? "Pendidikan" : "Education",
     availableFor: isId ? "Ketersediaan" : "Availability",
-    fullTimeRoles: isId ? "Posisi full-time" : "Full-time roles",
+    fullTimeRoles: isId ? "Posisi purnawaktu" : "Full-time roles",
     fullTimeDesc: isId
       ? "Full-Stack atau Backend Engineer"
       : "Full-Stack or Backend Engineer",
@@ -45,7 +54,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
           <ResumeSectionNav isId={isId} downloadLabel={copy.downloadPdf} />
         </div>
         <div>
-          <h1>Adibayu Luthfiansyah <i>Setyawan</i></h1>
+          <h1><span className={upright.className}>Adibayu Luthfiansyah</span> <i>Setyawan</i></h1>
           <p>{copy.role} · Pontianak, Indonesia</p>
           <a href="mailto:adibayu@adibayuluthfiansyah.dev">adibayu@adibayuluthfiansyah.dev</a>
           <div className="cv-record">
@@ -81,18 +90,13 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                     <ul>
                       <li>
                         {isId
-                          ? "Mengerjakan frontend aplikasi arsip Dinas Sosial."
-                          : "Built the frontend for the department’s document archive."}
+                          ? "Membuat antarmuka aplikasi arsip untuk mengunggah dokumen, memantau status berkas, dan mengelola akun staf."
+                          : "Built an interface that lets staff upload documents, track their status, and manage accounts."}
                       </li>
                       <li>
                         {isId
-                          ? "Membuat halaman untuk mengunggah berkas, memeriksa statusnya, dan mengelola akun staf."
-                          : "Added screens for uploading documents, checking their status and managing staff accounts."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Menambahkan log aktivitas dan proteksi rute untuk menjaga akses data dan jejak audit."
-                          : "Added activity logging and route guards to keep internal records auditable."}
+                          ? "Menambahkan log aktivitas untuk audit dan membatasi akses ke halaman internal."
+                          : "Added activity logs for audits and route guards to restrict access to internal pages."}
                       </li>
                     </ul>
                   </div>
@@ -112,7 +116,7 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                         {isId ? "Alat keamanan" : "Security tooling"}
                       </span>
                     </div>
-                    <p>Rust · Tokio</p>
+                    <p className="cv-stack">Rust · Tokio</p>
                     <p>
                       {isId
                         ? "Ikut mengembangkan CLI Rust untuk memeriksa kebocoran kredensial di repositori publik GitHub dan meninjau konfigurasi situs web."
@@ -130,15 +134,15 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                         {isId ? "Proyek pribadi" : "Personal project"}
                       </span>
                     </div>
-                    <p>
+                    <p className="cv-stack">
                       Next.js · TypeScript · Prisma · PostgreSQL · Midtrans ·
                       Server Actions
                     </p>
                     <ul>
                       <li>
                         {isId
-                          ? "Membuat aplikasi untuk menyusun tagihan, mengekspor PDF, dan mengirim tagihan lewat email."
-                          : "Built an app for creating invoices, exporting PDFs and emailing clients."}
+                          ? "Membuat aplikasi untuk menyusun tagihan, mengekspornya ke PDF, dan mengirimkannya lewat email."
+                          : "Built an app for creating invoices, exporting them as PDFs, and emailing them to clients."}
                       </li>
                       <li>
                         {isId
