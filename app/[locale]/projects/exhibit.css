@@ -38,11 +38,14 @@
 .preview-window:has(canvas[data-failed]) img {
   opacity: 1;
 }
+.preview-window canvas[data-failed] {
+  opacity: 0;
+}
 .exposure .preview-expand {
   z-index: 3;
   position: absolute;
-  bottom: 0;
-  right: 0;
+  bottom: 7%;
+  left: 6%;
   background: #061115c9;
   color: var(--recon-fg);
   border-radius: 50%;
@@ -98,12 +101,23 @@
   font: 14px var(--font-jetbrains-mono);
 }
 .editionPrint figcaption {
-  justify-content: space-between;
-  min-height: 55px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(44px, auto);
+  margin-top: 10px;
   color: var(--recon-muted);
   font-size: clamp(13px, 1vw, 15px);
   line-height: 1.5;
-  gap: 8px;
+  gap: 0 8px;
+}
+.project-summary {
+  grid-column: 1 / -1;
+  font: 400 clamp(16px, 1.3vw, 22px)/1.35 var(--font-host-grotesk);
+  color: var(--recon-fg);
+  text-wrap: balance;
+}
+.editionPrint figcaption > span:last-of-type {
+  text-wrap: balance;
 }
 .editionPrint figcaption div {
   display: flex;
@@ -235,6 +249,11 @@
   }
 }
 @media (max-width: 910px) {
+  .exposure .preview-expand {
+    left: auto;
+    bottom: 0;
+    right: 1%;
+  }
   .editionPrint {
     top: 202px;
     left: 11vw;
@@ -243,6 +262,10 @@
 
   .editionPrint figcaption {
     font-size: 12px;
+    margin-top: 6px;
+  }
+  .project-summary {
+    font-size: clamp(15px, 3vw, 18px);
   }
   .river-jumps {
     bottom: var(--jump-inset);

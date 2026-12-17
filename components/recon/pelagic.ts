@@ -1,15 +1,81 @@
 const columns = 28;
 const rows = 120;
+const arms = 4;
+const tendrils = 12;
+const segments = 64;
+const tendrilSegments = 20;
+const pleats = 6;
+const bellVertices = (columns + 1) * (rows + 1);
+const armVertices = (segments + 1) * (pleats + 1);
 
 const vertexShader = `#version 300 es
 precision highp float;
 uniform float direction;
+uniform float pixel;
 uniform float time, impulse;
-uniform vec2 tilt;
+uniform vec4 rotation;
+
 out vec2 polar, surface;
 out vec3 local;
 out vec4 thread;
+flat out int tissueType;
+out vec4 illumination;
+
+vec3 rotatePoint(vec3 p) {
+  p.xz = mat2(rotation.x,rotation.y,-rotation.y,rotation.x)*p.xz;
+  p.yz = mat2(rotation.z,-rotation.w,rotation.w,rotation.z)*p.yz;
+  return p;
+}
+
+void projectPoint(vec3 p) {
+  p = rotatePoint(p);
+  local = p;
+  gl_Position = vec4(direction*p.x,p.y/.55,-p.z,1.-.135*p.z);
+}
+
+void appendage(int id) {
+  bool thin = id >= ${arms * armVertices};
+  int width = thin ? 2 : ${pleats + 1};
+  int index = thin ? id - ${arms * armVertices} : id;
+  int steps = thin ? ${tendrilSegments} : ${segments};
+  float k = float(index / (width * (steps+1)));
+  float t = float(index / width % (steps+1)) / float(steps);
+  float v = 2.*float(index % width)/float(width-1)-1.;
+  float wave = 6.*t - time*1.28;
+  float beat = .5 + .5*cos(2.12*(time - .56 - .8*t));
+  float push = beat*beat*beat;
+  vec3 p;
+  if (thin) {
+    float a = 6.2831853*k/${tendrils}.;
+    float r = (.394 - .096*push)*(1. - .48*t);
+    p = vec3(.02 + .73*t + .16*push*(1.-t), r*cos(a), r*sin(a));
+    p.y += max(.003, 1.55*pixel)*v + t*(.032*sin(wave+k*2.) + .09*cos(a));
+  } else {
+    float a = 1.571*k + .74*sin(wave+k) + t*3.;
+    float curl = (18.+1.2*k)*t + k*4. - time*1.32 + 1.12*sin(7.*t+k);
+    float flounce = sin(curl + 1.6*v) + .16*sin(1.74*curl - 2.*v);
+    float edge = v*v;
+    float span = (.077 + .03*sin(wave+k))*(1. - .72*t);
+    float r = .034 + .075*sin(t*3.14) + .024*push;
+    p = vec3(-.15 + t*(1.09 - .065*k), r*cos(a), r*sin(a));
+    float twist = .64*sin(wave + k + 1.8*t);
+    p.x += .008*edge*cos(curl) + .055*push*(1.-t);
+    p.y += span*(v*cos(twist) + .29*edge*flounce) + .035*sin(wave)*t;
+    p.z += span*(.54*sin(curl+v)*edge + v*sin(twist));
+  }
+  projectPoint(p);
+  polar = vec2(t,v);
+  surface = vec2(0.);
+  thread = vec4(0.);
+  illumination = vec4(0.);
+  tissueType = thin ? 2 : 1;
+}
 void main() {
+  if (gl_VertexID >= ${bellVertices}) {
+    appendage(gl_VertexID - ${bellVertices});
+    return;
+  }
+  tissueType = 0;
   vec2 uv = vec2(float(gl_VertexID % ${columns + 1}) / ${columns}.0,
                  1. - float(gl_VertexID / ${columns + 1}) / ${rows}.0);
   float u = uv.x;
@@ -20,25 +86,34 @@ void main() {
   float pulse = beat * beat * beat;
   float launch = 1. - smoothstep(.0, .98, stroke);
   float thrust = smoothstep(.05, .58, stroke) * (1. - smoothstep(.58, 1.68, stroke));
-  float skirt = smoothstep(.56, 1., u);
-  float fold = .62*sin(12.*a + .7*sin(phase)) + .38*sin(23.*a - phase + u*6.);
-  float radius = sin(u * 2.04 + .26*sin(u*3.14159)) * (1. + .035 * sin(3.*a + u*4. + phase) + .052*skirt*fold);
-  float x = -.957 + 1.65 * (1. - cos(u * 1.61)) + skirt*.061*fold;
-  vec3 p = vec3(x, .453*radius*cos(a), .52*radius*sin(a));
-  surface = vec2(p.x - .21*p.z, p.y);
-  float contraction = pulse * (.12 + .045 * launch) + .05 * impulse;
-  p.yz *= 1. - contraction * smoothstep(.22, .97, u);
-  p.x += skirt * (.052 * pulse + .024 * impulse) + .084 * launch * (1. - skirt) - .019 * thrust;
-  p.y -= .036 * launch * (1. - .6 * skirt);
-  p.x -= p.z * (.21 + tilt.x);
-  p.y += .021 * sin(3.6*x + phase*.65) + .054*x + p.z*tilt.y;
-  p.y += .035 * (x + .12) * smoothstep(.0,.38,p.z);
-  float strand = a * 1.90986 + .13*sin(u*5. + time*.54 + a*3.);
+  float skirt = smoothstep(.61, 1., u);
+  float lobe = 10.*a + .38*sin(phase + 3.*a);
+  float fold = .78*cos(lobe) - .22*cos(2.*lobe);
+  float angle = u * 1.57;
+  float profile = angle + .19*sin(3.14159*u);
+  float radius = .466*sin(profile) - .035*smoothstep(.87,1.,u);
+  radius *= 1. + .018*sin(3.*a + u*4. + phase) + .068*skirt*fold;
+  float x = -.91 + 1.135 * (1. - cos(angle)) + skirt*.072*fold;
+  vec3 p = vec3(x, radius*cos(a), radius*sin(a));
+  float contraction = pulse * (.24 + .04 * launch) + .055 * impulse;
+  p.yz *= 1. - contraction * smoothstep(.38, 1., u);
+  p.x += smoothstep(.28, 1., u) * (.18 * pulse + .024 * impulse);
+  p.x += .056 * launch * (1. - skirt) - .019 * thrust;
+  p.y -= .021 * launch * (1. - .6 * skirt);
+  p.y += .014 * sin(3.6*x + phase*.65) + .036*x;
+  surface = vec2(x - .36*radius*sin(a), radius*cos(a));
+  float strand = lobe/6.2831853 + .16*sin(u*5. + phase + a*3.);
   thread = vec4(strand, .32*sin(14.*u+a*9.), .5+.5*cos(strand*6.283 + u*5.),
-                .28*sin(22.*u+sin(a*6.)*3.));
+                .5+.5*cos(lobe));
   polar = vec2(u,a);
-  local = p;
-  gl_Position = vec4(direction * p.x, p.y / .55, -p.z, 1.);
+  projectPoint(p);
+  vec2 center = local.xy - vec2(.08,0.);
+  // Interpolate the dome's facing angle across triangles to locate the silhouette.
+  float slope = .466*cos(profile)*(1.+.38*cos(3.14159*u));
+  vec3 normal = rotatePoint(normalize(vec3(-slope,1.135*sin(angle)*vec2(cos(a),sin(a)))));
+  float facing = dot(normal, vec3(0.,0.,1.) - .135*local);
+  illumination = vec4(sin(3.14159*u), exp(-7.*(u-.81)*(u-.81)),
+                      exp(-dot(center,center*vec2(30.,32.))), facing);
 }`;
 
 const fragmentShader = `#version 300 es
@@ -50,8 +125,10 @@ uniform float time, direction, impulse, aspect;
 in vec2 polar, surface;
 in vec3 local;
 in vec4 thread;
+flat in int tissueType;
+in vec4 illumination;
 vec2 projectUV(vec2 q, float ratio) {
-  q /= vec2(.673, min(.373, .673/ratio));
+  q /= vec2(.48, min(.30, .48/ratio));
   q.y += .105 * (q.x*q.x - .25);
   q.y *= 1. + .16*q.x*q.x - .074*q.x*direction;
   q.x *= 1. + .095*q.y*q.y;
@@ -65,45 +142,66 @@ void main() {
   float u = polar.x;
   float a = polar.y;
   vec3 n = normalize(cross(dFdx(local),dFdy(local)));
+  n *= direction;
+  if (tissueType != 0) {
+    float fade = 1.-smoothstep(.68,1.,u);
+    float frill = smoothstep(.53,1.,abs(a));
+    float light = 1.-abs(n.z);
+    float filamentLight = filament(3.*a + .38*sin(22.*u),.055);
+    float nearSide = smoothstep(-.12,.3,local.z);
+    vec3 tissue = vec3(.025,.125,.16) + vec3(.37,.73,.69)*(.23 + .48*light + .34*frill + .21*nearSide);
+    color = tissueType == 2
+      ? vec4(.55,.875,.82,(.12+.16*nearSide)*(1.-smoothstep(.18,.96,u))*(1.-smoothstep(.0,1.,abs(a))))
+      : vec4(tissue,fade*(.17 + .33*light + .18*frill + .13*filamentLight + .11*nearSide));
+    return;
+  }
   float edge = (1. - abs(n.z)) * (1. - abs(n.z));
-  float rim = smoothstep(.84,1.,u);
+  // Feather the open rim by its screen-space footprint and soften grazing facets.
+  float lip = smoothstep(0., max(fwidth(u), .0001) * 1.35, 1.-u);
+  float silhouette = smoothstep(0., max(.001, 1.8*fwidth(illumination.w)), abs(illumination.w));
+  float opacity = lip * mix(silhouette, 1., smoothstep(.72,.96,u));
+  float rim = smoothstep(.89,1.,u);
   float strand = thread.x;
   float ribs = filament(strand,.024);
+  float pearl = smoothstep(.955,1.,u);
+  if (!gl_FrontFacing) {
+    vec3 inner = vec3(.025,.125,.16) + vec3(.37,.73,.69)*(.18 + edge + .25*ribs + .52*pearl);
+    color = vec4(inner*.66,opacity*(.23 + .38*edge + .13*ribs + .26*rim));
+    return;
+  }
   float silk = filament(strand*7. + thread.y,.043);
   float shimmer = thread.z;
-  float fringe = filament(u*32.+.45*cos(a*12.),.08)*rim;
-  float lace = filament(12.*u+.36*cos(35.*a+time*.23),.055) * smoothstep(.70,.94,u);
-  float veins = filament(strand*3.+thread.w,.034);
-  float speck = fract(sin(dot(floor(polar*vec2(230.,160.)),vec2(13.64,75.31)))*4353.2);
-  float pearl = smoothstep(.975,1.,u);
+  float arc = illumination.x;
+  float canal = filament(3.*strand + .48*arc,.045);
+  float scallop = 1.-smoothstep(.0,.023,abs(u-.82-.124*thread.w));
+  float hub = illumination.z;
+  float halo = illumination.y;
   float shine = max(0.,dot(n,normalize(vec3(-.4,.72,.57))));
+  float diffuse = .5 + .5*dot(n,normalize(vec3(-.42,.81,.4)));
   shine *= shine;
   shine *= shine;
   shine *= shine;
   shine *= shine;
   vec3 tissue = vec3(.025,.125,.16) + vec3(.06,.24,.26)*shimmer;
-  tissue += vec3(.37,.73,.69)*(edge + .26*ribs + .16*silk + .3*fringe + .52*pearl
-      + .24*lace + .09*veins + .55*shine + .36*step(.989,speck));
+  tissue *= .46 + .87*diffuse;
+  tissue += vec3(.37,.73,.69)*(edge + .26*ribs + .16*silk + .52*pearl
+      + .22*canal*halo + .23*scallop + .64*shine + .46*hub);
   tissue += vec3(.58,.75,.38)*impulse*rim*.6;
-  float alpha = clamp(.20 + .54*edge + .21*rim + .21*ribs + .11*silk + .16*fringe + pearl,0.,1.);
-  if (local.z <= .045) {
-    color = vec4(tissue, alpha);
-    return;
-  }
-  vec2 q = vec2((surface.x + .126)*direction, surface.y);
+  float alpha = clamp(.20 + .54*edge + .21*rim + .21*ribs + .11*silk + .2*hub + pearl,0.,1.);
+  vec2 q = vec2((surface.x + .425)*direction, surface.y);
   vec2 st = projectUV(q,aspect);
   vec4 sampleColor = texture(photo,st,-.55);
   if (blend < 1.) {
     float front = 2.8*blend - 1.4 + surface.x + .06*shimmer;
     vec4 old = texture(previous,projectUV(q,previousAspect),-.55);
     sampleColor = mix(old,sampleColor,smoothstep(-.34,.34,front));
-    tissue += vec3(.08,.22,.19) * (1.-smoothstep(.0,.38,abs(front)));
+    if (local.z > .045) tissue += vec3(.08,.22,.19) * (1.-smoothstep(.0,.38,abs(front)));
   }
-  float depth = smoothstep(.045,.41,local.z);
+  float depth = smoothstep(-.22,.15,local.z);
   float coverage = sampleColor.a * depth * (1.-rim);
   vec3 image = sampleColor.rgb / max(sampleColor.a, .001) * vec3(.93,1.,.98);
   vec3 layer = mix(image,tissue,.035 + .035*ribs) + vec3(.10,.22,.22)*shine;
-  color = vec4(mix(tissue,layer,coverage),mix(alpha,1.,coverage));
+  color = vec4(mix(tissue,layer,coverage),opacity*mix(alpha,1.,coverage));
 }`;
 
 function createProgram(gl: WebGL2RenderingContext) {
@@ -126,24 +224,34 @@ function createProgram(gl: WebGL2RenderingContext) {
 }
 
 function gridIndices() {
-  const indices = new Uint16Array(columns * rows * 6);
+  const indices = new Uint16Array((columns * rows + segments * arms * pleats + tendrilSegments * tendrils) * 6);
   let i = 0;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < columns; x++) {
-      const a = y * (columns + 1) + x;
-      const b = a + columns + 1;
-      indices[i++] = a;
-      indices[i++] = b;
-      indices[i++] = a + 1;
-      indices[i++] = b;
-      indices[i++] = b + 1;
-      indices[i++] = a + 1;
+  function grid(start: number, width: number, height: number) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const a = start + y * (width + 1) + x;
+        const b = a + width + 1;
+        indices[i++] = a;
+        indices[i++] = b;
+        indices[i++] = a + 1;
+        indices[i++] = b;
+        indices[i++] = b + 1;
+        indices[i++] = a + 1;
+      }
     }
   }
+  for (let k = 0; k < tendrils; k++) {
+    grid(bellVertices + arms * armVertices + k * (tendrilSegments + 1) * 2, 1, tendrilSegments);
+  }
+  for (let k = 0; k < arms; k++) grid(bellVertices + k * armVertices, pleats, segments);
+  grid(0, columns, rows);
   return indices;
 }
 
 const indices = gridIndices();
+const shellCount = columns * rows * 6;
+const innerCount = indices.length - shellCount;
+const shellOffset = innerCount * indices.BYTES_PER_ELEMENT;
 
 export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
   const program = createProgram(gl);
@@ -152,8 +260,8 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   const uniforms = {
     photo: location("photo"), previous: location("previous"),
     aspect: location("aspect"), previousAspect: location("previousAspect"),
-    time: location("time"), impulse: location("impulse"), tilt: location("tilt"),
-    direction: location("direction"), blend: location("blend"),
+    time: location("time"), impulse: location("impulse"), rotation: location("rotation"),
+    direction: location("direction"), blend: location("blend"), pixel: location("pixel"),
   };
   const grid = gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, grid);
@@ -164,8 +272,9 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const textures = [gl.createTexture(), gl.createTexture()];
+  const roots = Array.from({ length: 5 }, () => ({ x: 0, y: 0 }));
   let slot = 0;
-  const photos: { src: string; aspect: number }[] = [];
+  const photos: ({ src: string; aspect: number } | undefined)[] = [];
   let changedAt = -1;
   let targetWidth = canvas.width;
   let lastFrame = 0;
@@ -181,6 +290,7 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uniforms.pixel, 2 / canvas.width);
   }
 
   return {
@@ -188,29 +298,35 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
     setPhoto(
       photo: HTMLImageElement,
       time: number,
-      prepare: (photo: HTMLImageElement) => HTMLCanvasElement | HTMLImageElement,
+      prepare: (photo: HTMLImageElement) => ImageData | null,
     ) {
-      const src = photo.currentSrc;
+      const src = photo.currentSrc || photo.src;
       const previous = photos[slot];
-      if (previous?.src === src) return;
+      if (previous?.src === src) return true;
       const next = previous ? 1 - slot : slot;
-      if (photos[next]?.src !== src) {
+      let current = photos[next];
+      if (current?.src !== src) {
         const image = prepare(photo);
+        if (!image) return false;
         gl.activeTexture(gl.TEXTURE0 + next);
         gl.bindTexture(gl.TEXTURE_2D, textures[next]);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        photos[next] = undefined;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
         gl.generateMipmap(gl.TEXTURE_2D);
-        photos[next] = { src, aspect: image.width / image.height };
+        if (gl.getError() !== gl.NO_ERROR) return false;
+        current = { src, aspect: image.width / image.height };
+        photos[next] = current;
       }
       slot = next;
       gl.uniform1i(uniforms.photo, slot);
       gl.uniform1i(uniforms.previous, previous ? 1 - slot : slot);
-      gl.uniform1f(uniforms.aspect, photos[slot].aspect);
-      gl.uniform1f(uniforms.previousAspect, previous?.aspect ?? photos[slot].aspect);
+      gl.uniform1f(uniforms.aspect, current.aspect);
+      gl.uniform1f(uniforms.previousAspect, previous?.aspect ?? current.aspect);
       changedAt = previous ? time : -1;
+      return true;
     },
     draw(time: number, impulse: number, x: number, y: number, mobile: boolean, steady: boolean, drift: number) {
       if (!photos[slot] || gl.isContextLost()) return;
@@ -239,13 +355,34 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
       gl.uniform1f(uniforms.direction, mobile ? -1 : 1);
       gl.uniform1f(uniforms.time, time);
       gl.uniform1f(uniforms.impulse, impulse);
-      gl.uniform2f(uniforms.tilt, x, y);
+      const yaw = .385 + x + .084 * Math.sin(time * 1.04);
+      const pitch = y + .05 * Math.sin(time * 1.24);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      gl.uniform4f(uniforms.rotation, cy, sy, cp, sp);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.frontFace(mobile ? gl.CW : gl.CCW);
-      for (const face of [gl.FRONT, gl.BACK]) {
-        gl.cullFace(face);
-        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      gl.cullFace(gl.FRONT);
+      gl.drawElements(gl.TRIANGLES, shellCount, gl.UNSIGNED_SHORT, shellOffset);
+      gl.disable(gl.CULL_FACE);
+      gl.drawElements(gl.TRIANGLES, innerCount, gl.UNSIGNED_SHORT, 0);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.drawElements(gl.TRIANGLES, shellCount, gl.UNSIGNED_SHORT, shellOffset);
+      // Project attachment points just inside the skirt with the same camera as projectPoint.
+      const beat = (.5 + .5 * Math.cos(2.12 * (time - .56))) ** 3;
+      const axial = .115 + .18 * beat + .024 * impulse;
+      const radius = .354 * (1 - .24 * beat - .055 * impulse);
+      for (let i = 0; i < roots.length; i++) {
+        const angle = Math.PI / 2 + (i - 2) * .48;
+        const radial = radius * Math.sin(angle);
+        const vertical = radius * Math.cos(angle);
+        const z = axial * sy + radial * cy;
+        const scale = .5 / (1 - .135 * (z * cp - vertical * sp));
+        roots[i].x = .5 + (mobile ? -1 : 1) * (axial * cy - radial * sy) * scale;
+        roots[i].y = .5 - (vertical * cp + z * sp) * scale / .55;
       }
+      return roots;
     },
     dispose() {
       textures.forEach(texture => gl.deleteTexture(texture));

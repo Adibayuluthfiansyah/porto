@@ -92,14 +92,14 @@
 }
 .river-intro p {
   font:
-    500 clamp(18px, 1.32vw, 23px) var(--font-host-grotesk),
+    600 clamp(19px, 1.52vw, 26px) var(--font-host-grotesk),
     sans-serif;
   color: var(--recon-fg);
   margin: 0;
 }
 .river-intro i {
   font:
-    italic 1.04em var(--font-newsreader), Georgia,
+    italic .94em var(--font-newsreader), Georgia,
     serif;
   color: var(--recon-muted);
   margin-left: 0.9em;
@@ -169,7 +169,7 @@
   bottom: calc(3svh + 13px);
   right: calc(4vw + 50px);
   line-height: 44px;
-  color: var(--recon-muted);
+  color: var(--recon-body);
   font:
     13px var(--font-jetbrains-mono),
     monospace;
@@ -243,7 +243,7 @@
     --jump-inset: max(8px, env(safe-area-inset-bottom));
     --project-step: clamp(54px, 7.5svh, 66px);
     --project-list: calc(78px + var(--jump-inset) + 4 * var(--project-step));
-    min-height: max(100svh, 300px + 46.2vw + var(--project-list));
+    min-height: max(100svh, 324px + 46.2vw + var(--project-list));
   }
   .river-projects h1 {
     top: 156px;
@@ -610,7 +610,7 @@
     justify-content: start;
   }
   .flow-toggle {
-    bottom: calc(3.5svh + 29px);
+    bottom: calc(max(3.5svh, env(safe-area-inset-bottom)) + min(16vw, 11svh));
     right: 3vw;
   }
   .river-projects .flow-toggle {

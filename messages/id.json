@@ -54,6 +54,7 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Proyek tim · Bilik foto",
+        "summary": "Susun foto jadi strip siap cetak di browser.",
         "description": "Saya ikut membuat halaman pemotretan dan pemilihan bingkai di PoseStrip. Kamu bisa memotret atau mengunggah foto, lalu menyusun dan menyimpan strip foto dalam format PNG atau JPEG. Foto tetap di perangkatmu.",
         "imageAlts": ["Beranda PoseStrip dengan contoh strip foto", "Bilik foto dengan kamera dan pratinjau strip", "Galeri bingkai dengan contoh strip foto"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
@@ -62,6 +63,7 @@
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Perangkat lunak audio · Beta eksperimental",
+        "summary": "Coba efek gitar dan atur ampli di browser.",
         "description": "Saya membuat RiffKernel untuk mencoba efek gitar di browser. Kamu bisa menyetel ampli, menyimpan tone, dan berlatih dengan backing track. Kode Rust yang dikompilasi ke WebAssembly memproses audio di perangkatmu.",
         "imageAlts": ["Pedalboard dan kontrol ampli di RiffKernel Studio", "Banner proyek RiffKernel"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
@@ -70,6 +72,7 @@
         "id": "creed",
         "title": "CREED",
         "type": "Alat keamanan · CLI Rust",
+        "summary": "Cek kebocoran kredensial di repositori publik GitHub.",
         "description": "Saya ikut mengembangkan CREED, alat audit keamanan berbasis Rust yang bisa kamu jalankan di terminal. CREED mencari kredensial yang bocor di repositori publik GitHub dan melaporkan masalah konfigurasi situs web.",
         "imageAlts": ["Logo CREED"],
         "techStack": ["Rust", "Tokio"]
@@ -78,6 +81,7 @@
         "id": "project-2",
         "title": "Arsip Dinsos Kubu Raya",
         "type": "Magang · Frontend",
+        "summary": "Staf bisa mengunggah berkas dan memantau statusnya.",
         "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat antarmuka yang dipakai staf untuk mengunggah dokumen, memantau status berkas, dan mengelola akun pengguna.",
         "imageAlts": ["Dasbor arsip dokumen Dinsos Kubu Raya", "Halaman awal aplikasi Dinsos Kubu Raya"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
@@ -86,6 +90,7 @@
         "id": "project-3",
         "title": "Tagihan o7ong",
         "type": "Proyek pribadi · Full-stack",
+        "summary": "Buat tagihan, kirim ke klien, dan pantau pembayaran.",
         "description": "Saya membuat o7ong agar pekerja lepas dan UMKM bisa membuat tagihan, mengunduhnya sebagai PDF, dan mengirimkannya ke klien lewat email. Saya mengintegrasikan Midtrans untuk memproses pembayaran.",
         "imageAlts": ["Halaman awal o7ong", "Dasbor tagihan", "Formulir tagihan baru"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]

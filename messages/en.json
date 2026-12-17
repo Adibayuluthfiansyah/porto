@@ -54,6 +54,7 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Team project · Photo booth",
+        "summary": "Turn photos into printable strips in your browser.",
         "description": "I helped build the photo booth and frame picker in PoseStrip. You can take or upload photos, arrange them in a strip, and save it as a PNG or JPEG. Your photos stay on your device.",
         "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
@@ -62,6 +63,7 @@
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Audio software · Experimental beta",
+        "summary": "Try guitar effects and adjust your amp in the browser.",
         "description": "I built RiffKernel to experiment with guitar effects in the browser. You can adjust an amp, save a tone, and play along with a backing track. Rust code compiled to WebAssembly processes the audio on your device.",
         "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
@@ -70,6 +72,7 @@
         "id": "creed",
         "title": "CREED",
         "type": "Security tooling · Rust CLI",
+        "summary": "Check public GitHub repos for exposed credentials.",
         "description": "I contributed to CREED, a Rust command-line tool for security reviews. It checks public GitHub repositories for exposed credentials and reports configuration issues on websites.",
         "imageAlts": ["CREED logo"],
         "techStack": ["Rust", "Tokio"]
@@ -78,6 +81,7 @@
         "id": "project-2",
         "title": "Dinsos Kubu Raya archives",
         "type": "Internship · Frontend",
+        "summary": "Staff can upload documents and track their status.",
         "description": "During my internship at Kubu Raya Social Services, I built screens for staff to upload documents, check their status, and manage user accounts.",
         "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
@@ -86,6 +90,7 @@
         "id": "project-3",
         "title": "o7ong invoicing",
         "type": "Personal project · Full-stack",
+        "summary": "Send invoices by email and track payments.",
         "description": "I built o7ong so freelancers and small businesses can create invoices, download them as PDFs, and email them to clients. I integrated Midtrans to process payments.",
         "imageAlts": ["o7ong invoicing homepage", "Invoice dashboard", "New invoice form"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
