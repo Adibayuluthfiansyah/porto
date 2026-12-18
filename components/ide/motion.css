@@ -120,17 +120,25 @@
 }
 
 @media (scripting: enabled) {
-  .river-projects:not(:has(.preview-window)) figcaption {
+  .editions[data-resolving]:has(.project-fragment:target, .project-fragment :target, .project-anchor:target) figcaption {
     visibility: hidden;
   }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .river-map:has(.riverfield[data-crossing]):not(:has(.flow-toggle[data-paused="true"])) .preview-window {
+    transform-origin: 48% 50%;
+    animation: gather-bell 580ms var(--ease-out-ui);
+  }
+  @keyframes gather-bell {
+    from { transform: scale(.76,.48); opacity: .1; }
+    65% { transform: scale(.99,1.025); opacity: 1; }
+  }
   .river-map .riverfield,
-  .river-map .editionPrint {
+  .river-map .exposure {
     transition: opacity 580ms var(--ease-out-ui);
   }
   .riverfield:not([data-ready]),
-  .river-map:has(.riverfield:not([data-ready])) .editionPrint {
+  .river-map:has(.riverfield:not([data-ready])) .exposure {
     opacity: 0;
   }
   .river-map .outlet {
@@ -138,5 +146,20 @@
   }
   .river-map:has(.riverfield:not([data-ready])) .outlet:not(:focus-visible) {
     opacity: .68;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .letter address:has(button[data-copied="true"]) > svg path:nth-child(17) {
+    animation: copy-wave 680ms var(--ease-out-ui);
+  }
+  @keyframes copy-wave {
+    0%, 100% {
+      stroke-dasharray: .12 1;
+      stroke-width: 2;
+      stroke: var(--recon-amber);
+    }
+    from { stroke-dashoffset: .12; }
+    to { stroke-dashoffset: -1; }
   }
 }

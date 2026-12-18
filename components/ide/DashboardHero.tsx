@@ -23,6 +23,11 @@ export default function DashboardHero() {
           {id ? "Pengembang full-stack" : "Full-stack developer"}
           <i>Pontianak, Indonesia</i>
         </p>
+        <span className="river-specialty">
+          {id
+            ? "Saya membuat aplikasi web untuk instansi pemerintah dan UMKM."
+            : "I build web apps for public agencies and small businesses."}
+        </span>
       </div>
       <nav aria-label={id ? "Proyek" : "Projects"}>
         {PROJECTS.map(({ slug }, i) => (

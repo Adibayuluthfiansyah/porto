@@ -53,7 +53,7 @@ export default async function About({
               src="/hero.webp"
               width={432}
               height={578}
-              sizes="(max-width: 820px) clamp(76px, 20vw, 104px), min(17vw, 238px)"
+              sizes="(max-width: 820px) clamp(86px, 23vw, 118px), min(19vw, 268px)"
               alt={profile.mainEntity.name}
               loading="eager"
             />
@@ -67,6 +67,8 @@ export default async function About({
           <Link href="/projects#dinsos-kubu-raya">{t("projectLink")} ↗</Link>
           <p>{t("bio2")}</p>
           <Link href="/projects#security">{t("certificateLink")} ↗</Link>
+          <p>{t("bio3")}</p>
+          <Link href="/projects#project-info-riffkernel">{t("audioLink")} ↗</Link>
         </div>
 
         <section aria-labelledby="about-timeline">

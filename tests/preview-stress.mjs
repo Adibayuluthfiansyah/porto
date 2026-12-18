@@ -50,20 +50,20 @@ try {
   });
   const cdp = await page.context().newCDPSession(page);
   const stats = () => page.evaluate(() => window.previewStats);
-  const canvas = page.locator(".preview-window canvas");
+  const canvas = page.locator(".preview-window .bell-surface");
   const ready = () => expect(canvas).toHaveAttribute("data-ready", "true");
   await page.goto(new URL("/en/projects#creed", base).href);
   await ready();
   await expect(canvas).toHaveAttribute("data-mode", "webgl");
 
-  async function select(index) {
+  async function select(index, target = canvas) {
     await page.evaluate((i) => document.querySelectorAll(".outlet")[i].click(), index);
     await page.waitForFunction((i) => {
       const image = document.querySelector(".preview-window img");
       return document.querySelectorAll(".outlet")[i].getAttribute("aria-pressed") === "true"
         && image.complete && image.naturalWidth && image.currentSrc === image.src;
     }, index);
-    await ready();
+    await expect(target).toHaveAttribute("data-ready", "true");
   }
 
   await select(1);
@@ -71,14 +71,23 @@ try {
   await select(0);
   await page.waitForTimeout(600);
   expect((await stats()).uploads).toBe(2);
+  const still = page.locator(".bell-still");
   for (let i = 0; i < 5; i++) {
-    await canvas.evaluate((element) => {
-      const extension = element.getContext("webgl2").getExtension("WEBGL_lose_context");
-      extension.loseContext();
-      setTimeout(() => extension.restoreContext(), 400);
-    });
+    const extension = await canvas.evaluateHandle((element) =>
+      element.getContext("webgl2").getExtension("WEBGL_lose_context"),
+    );
+    await extension.evaluate((gl) => gl.loseContext());
     await expect(canvas).toHaveAttribute("data-failed", "true");
+    await expect(still).toBeVisible();
+    const before = await still.evaluate((el) => el.toDataURL());
+    await select((i + 1) % 5, still);
+    await expect.poll(() => still.evaluate((el, previous) =>
+      el.toDataURL() !== previous, before)).toBe(true);
+    await expect(page.locator(".preview-window img")).toHaveCSS("opacity", "0");
+    await extension.evaluate((gl) => gl.restoreContext());
+    await extension.dispose();
     await ready();
+    await expect(still).toBeHidden();
     expect(await canvas.evaluate((el) => el.getContext("webgl2").getError())).toBe(0);
   }
   const start = Date.now();

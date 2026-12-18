@@ -8,7 +8,7 @@
   align-items: start;
 }
 .folioBio figure {
-  width: min(100%, 17vw, 238px);
+  width: min(100%, 19vw, 268px);
   justify-self: end;
 }
 .folioBio figure div {
@@ -19,7 +19,9 @@
   content: "";
   position: absolute;
   inset: -12% -22% 0;
-  background: radial-gradient(ellipse 49% 48% at 53% 48%, #293637, #14292b80 55%, transparent);
+  background:
+    radial-gradient(ellipse 31% 36% at 66% 41%, #8ddfd11f, transparent),
+    radial-gradient(ellipse 47% 48% at 53% 48%, #293637, #14292b80 55%, transparent);
   pointer-events: none;
 }
 .folioBio figure img {
@@ -124,7 +126,8 @@
     width: 100%;
   }
   .folioBio figure div {
-    width: clamp(76px, 20vw, 104px);
+    width: clamp(86px, 23vw, 118px);
+    flex-shrink: 0;
   }
   .folioBio figcaption {
     margin: 0;

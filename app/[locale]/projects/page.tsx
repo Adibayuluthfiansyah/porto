@@ -12,6 +12,7 @@ interface RawProjectItem {
   title: string;
   type: string;
   summary: string;
+  takeaway: string;
   description: string;
   techStack: string[];
   imageAlts?: string[];
@@ -50,6 +51,7 @@ export default async function Project({
         title: item.title,
         type: isId ? listing.statusId : listing.statusEn,
         summary: item.summary,
+        takeaway: item.takeaway,
         description: item.description,
         techStack: item.techStack,
         images: listing.images,
