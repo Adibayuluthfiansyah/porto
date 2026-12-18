@@ -21,7 +21,7 @@ function preparePreview(image: HTMLImageElement): ImageData | null {
   const strips = path.endsWith("/posestrip-home-v1.webp");
   const frames = path.endsWith("/posestrip-frames-v1.webp");
   const booth = path.endsWith("/posestrip-booth-v1.webp");
-  const dark = path.includes("/riffkernel-");
+  const banner = path.endsWith("/riffkernel-banner-v1.webp");
   const studio = path.endsWith("/riffkernel-studio-v1.webp");
   const archive = path.endsWith("/dashboard-dinsos.webp");
   const invoices = path.endsWith("/inv-lp2.webp");
@@ -34,20 +34,21 @@ function preparePreview(image: HTMLImageElement): ImageData | null {
   canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
-  const zoom = invoices ? 1.53 : form ? 1.41 : archive || studio || landing ? 1.12 : 1;
-  const focusX = archive ? .45 : invoices ? .405 : .5;
-  const focusY = archive ? .45 : invoices ? .43 : form ? .49 : .5;
+  const zoom = invoices ? 1.26 : form ? 1.22 : studio ? 1.17 : archive || landing ? 1.12 : 1;
+  const focusX = archive ? .45 : invoices ? .45 : .5;
+  const focusY = archive ? .45 : invoices ? .41 : form ? .43 : studio ? .45 : .5;
   ctx.drawImage(image, width * (.5 - focusX * zoom), height * (.5 - focusY * zoom), width * zoom, height * zoom);
   if (creed) {
-    // Only the wordmark survives the mask. Match crop edges to pixel centres.
+    // Exclude the cover's corner marks and the stripe below the wordmark.
     const left = Math.ceil(.18 * width - .5);
     const right = Math.floor(.845 * width - .5) + 1;
     const top = Math.ceil(.34 * height - .5);
-    const mark = ctx.getImageData(left, top, right - left, height - 2 * top);
+    const bottom = Math.floor(.636 * height - .5) + 1;
+    const mark = ctx.getImageData(left, top, right - left, bottom - top);
     const pixels = mark.data;
     for (let i = 0; i < pixels.length; i += 4) {
       const peak = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
-      pixels[i + 3] *= Math.max(0, Math.min(1, (peak - 25) / 35));
+      pixels[i + 3] *= 1 - feather(peak, 60, 100);
     }
     if (!hasContent(mark)) return null;
     const result = new ImageData(width, height);
@@ -72,8 +73,8 @@ function preparePreview(image: HTMLImageElement): ImageData | null {
       const edge = feather(Math.max(Math.abs(u), Math.abs(v)), .9, 1);
       pixels[i + 3] *= contour * edge;
       if (!pixels[i + 3]) continue;
-      if (dark) {
-        const ink = studio ? 1 - feather(peak, 15, 45) : Math.max(0, Math.min(1, (peak - 25) / 35));
+      if (studio || banner) {
+        const ink = studio ? 1 - feather(peak, 15, 45) : 1 - feather(peak, 48, 85);
         pixels[i + 3] *= ink;
         if (studio) {
           const gain = 1 + .48 * feather(peak, 100, 238);
@@ -147,9 +148,17 @@ function hasContent({ data }: ImageData) {
   return false;
 }
 
+const stillRoots = (mobile: boolean) => Array.from({ length: 5 }, (_, i) => {
+  const offset = i - 2;
+  const x = .48 + offset * offset * .013;
+  return { x: mobile ? 1 - x : x, y: .5 + offset * .144 };
+});
+const desktopRoots = stillRoots(false);
+const phoneRoots = stillRoots(true);
+
 function paintStill(canvas: HTMLCanvasElement, photo: HTMLCanvasElement, mobile: boolean) {
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) return false;
   const { width, height } = canvas;
   ctx.clearRect(0, 0, width, height);
   ctx.save();
@@ -158,50 +167,127 @@ function paintStill(canvas: HTMLCanvasElement, photo: HTMLCanvasElement, mobile:
     ctx.translate(1000, 0);
     ctx.scale(-1, 1);
   }
-  const glow = ctx.createLinearGradient(505, 0, 945, 0);
-  glow.addColorStop(0, "#8ddfd1b0");
+  // The five groups meet the same attachment points as the navigation currents.
+  const glow = ctx.createLinearGradient(470, 0, mobile ? 870 : 945, 0);
+  glow.addColorStop(0, "#8ddfd183");
+  glow.addColorStop(.48, "#4cb8c35c");
   glow.addColorStop(1, "#22616900");
   ctx.strokeStyle = glow;
-  for (let i = -6; i <= 6; i++) {
+  for (let i = 0; i < 5; i++) {
+    const y = 550 * desktopRoots[i].y;
+    const bend = (i - 2) * 34;
+    for (let j = -4; j <= 4; j++) {
+      ctx.beginPath();
+      ctx.moveTo(425, y + j * 5);
+      ctx.bezierCurveTo(547, y + j * 7, 609, y + bend * .38 + j * 3, 710, y + j * 4);
+      ctx.quadraticCurveTo(806, y - bend * .44 + j * 6, 950, y + j * 5);
+      ctx.lineWidth = j === 0 ? 2 : .9;
+      ctx.stroke();
+    }
+  }
+  const rear = new Path2D("M465 34 Q679 30 621 102 Q727 125 670 186 Q743 224 693 274 Q742 331 662 369 Q718 446 612 449 Q645 509 473 514 Z");
+  const depth = ctx.createLinearGradient(489, 0, 704, 0);
+  depth.addColorStop(0, "#0713161f");
+  depth.addColorStop(.75, "#22616948");
+  depth.addColorStop(1, "#8ddfd156");
+  ctx.fillStyle = depth;
+  ctx.fill(rear);
+  ctx.strokeStyle = "#71dedc50";
+  ctx.stroke(rear);
+  ctx.save();
+  ctx.clip(rear);
+  ctx.strokeStyle = "#78ebf022";
+  for (let i = -16; i <= 16; i++) {
+    const v = Math.sin(i * Math.PI / 32);
     ctx.beginPath();
-    ctx.moveTo(485, 275 + i * 29);
-    ctx.bezierCurveTo(620, 273 + i * 28, 685, 335 - i * 18, 945, 275 + i * 20);
-    ctx.lineWidth = Math.abs(i) < 2 ? 7 : 2;
+    ctx.moveTo(480, 275 + v * 236);
+    ctx.bezierCurveTo(560, 290 + v * 198, 682, 240 + v * 288, 720, 282 + v * 170);
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.moveTo(585, 39);
-  ctx.bezierCurveTo(300, 32, 45, 72, 45, 290);
-  ctx.bezierCurveTo(45, 495, 300, 519, 585, 505);
-  ctx.bezierCurveTo(523, 507, 507, 467, 533, 418);
-  ctx.bezierCurveTo(487, 410, 478, 337, 516, 297);
-  ctx.bezierCurveTo(477, 266, 487, 191, 525, 168);
-  ctx.bezierCurveTo(493, 119, 518, 51, 585, 39);
-  ctx.closePath();
-  ctx.clip();
-  ctx.fillStyle = "#0c282e";
-  ctx.fillRect(0, 0, 1000, 550);
-  ctx.save();
-  if (mobile) {
-    ctx.translate(1000, 0);
-    ctx.scale(-1, 1);
+  ctx.restore();
+
+  const folds = ctx.createLinearGradient(457, 0, 810, 0);
+  folds.addColorStop(0, "#86edf064");
+  folds.addColorStop(.52, "#58d1d341");
+  folds.addColorStop(1, "#58d1d300");
+  ctx.fillStyle = ctx.strokeStyle = folds;
+  for (let i = -1; i <= 1; i++) {
+    const arm = new Path2D();
+    for (let n = 0; n <= 160; n++) {
+      const t = 1 - Math.abs(n - 80) / 80;
+      const wave = Math.sin(t * 13 + 2 * i);
+      const y = 275 + 53 * i * (1 - t) + wave * 25;
+      const side = n < 80 ? 1 : -1;
+      const curl = t * 34 + 2 * i + side;
+      const width = (1 - t) * (25 + 10 * Math.sin(curl) + 6 * Math.sin(curl * 1.7));
+      arm.lineTo(440 + (365 - 26 * i) * t + width * .25 * wave, y + side * width);
+    }
+    arm.closePath();
+    ctx.fill(arm);
+    ctx.lineWidth = 1.8;
+    ctx.stroke(arm);
+    ctx.save();
+    ctx.clip(arm);
+    for (let k = 0; k < 12; k++) {
+      ctx.translate(0, 2);
+      ctx.lineWidth = .8;
+      ctx.stroke(arm);
+    }
+    ctx.restore();
   }
-  const imageHeight = Math.min(300, 480 * photo.height / photo.width);
-  ctx.translate(mobile ? 713 : 287, 275);
-  ctx.rotate(mobile ? 0.045 : -0.045);
-  ctx.drawImage(photo, -240, -imageHeight / 2, 480, imageHeight);
+
+  const shell = new Path2D("M611 32 C304 6 82 83 82 275 C82 451 309 547 617 516 C559 496 562 459 536 439 Q462 374 529 343 C501 320 449 294 515 241 Q457 200 543 149 C505 110 580 97 611 32Z");
+  ctx.save();
+  ctx.clip(shell);
+  const tissue = ctx.createLinearGradient(0, 29, 0, 519);
+  tissue.addColorStop(0, "#6bd8d8d9");
+  tissue.addColorStop(.14, "#18515ac7");
+  tissue.addColorStop(.43, "#0c282ee8");
+  tissue.addColorStop(.64, "#0b2229ef");
+  tissue.addColorStop(.92, "#1d5a60d6");
+  tissue.addColorStop(1, "#7adbdce0");
+  ctx.fillStyle = tissue;
+  ctx.fill(shell);
+  for (let i = -38; i <= 38; i++) {
+    const v = Math.sin(i * Math.PI / 76);
+    const offset = 8 * Math.sin(i * 2.8);
+    ctx.beginPath();
+    ctx.moveTo(76, 275 + v * 43);
+    ctx.bezierCurveTo(131, 235 + v * 221 + offset, 315, 304 + v * 187, 650, 266 + v * 262 + offset);
+    ctx.strokeStyle = i % 5 === 0 ? "#73dce048" : "#86edf026";
+    ctx.lineWidth = i % 5 === 0 ? 2.3 : 1;
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(297, 275);
+  if (mobile) ctx.scale(-1, 1);
+  ctx.rotate(mobile ? .075 : -.075);
+  const imageHeight = Math.min(235, 375 * photo.height / photo.width);
+  ctx.drawImage(photo, -187.5, -imageHeight / 2, 375, imageHeight);
   ctx.restore();
-  const veil = ctx.createRadialGradient(535, 275, 0, 535, 275, 500);
-  veil.addColorStop(0, "#8ddfd1ab");
-  veil.addColorStop(.29, "#22616935");
-  veil.addColorStop(.74, "#08363d20");
-  veil.addColorStop(1, "#226169ce");
-  ctx.fillStyle = veil;
-  ctx.fillRect(0, 0, 1000, 550);
-  ctx.strokeStyle = "#8ddfd1";
-  ctx.lineWidth = 3;
-  ctx.stroke();
+
+  const rim = ctx.createLinearGradient(430, 0, 564, 0);
+  rim.addColorStop(0, "#8ddfd100");
+  rim.addColorStop(.55, "#8ddfd17f");
+  rim.addColorStop(1, "#8ddfd1c0");
+  ctx.strokeStyle = rim;
+  for (let i = -12; i <= 12; i++) {
+    const v = Math.sin(i * Math.PI / 24);
+    ctx.beginPath();
+    ctx.moveTo(430, 275 + v * 213);
+    ctx.quadraticCurveTo(487, 275 + v * 263, 614, 275 + v * 219);
+    ctx.lineWidth = i % 3 ? 1 : 2.5;
+    ctx.stroke();
+  }
+  ctx.lineJoin = "round";
+  for (let width = 60; width >= 4; width -= 4) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = width === 4 ? "#8ddfd1d1" : width <= 24 ? "#69e9ed14" : "#69e9ed06";
+    ctx.stroke(shell);
+  }
   ctx.restore();
+  ctx.restore();
+  return true;
 }
 
 export default function PelagicPreview({ src, alt, frame: frameRef }: {
@@ -210,11 +296,13 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
   frame: RefObject<BellFrame | null>;
 }) {
   const surface = useRef<HTMLCanvasElement>(null);
+  const fallback = useRef<HTMLCanvasElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const canvas = surface.current;
+    const still = fallback.current;
     const image = photo.current;
-    if (!canvas || !image) return;
+    if (!canvas || !image || !still) return;
     let bell: Bell | undefined;
     let source = "";
     const preview = document.createElement("canvas");
@@ -223,56 +311,45 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
     let steady = true;
     let mobile = innerWidth <= 910;
     let lastWidth = 0;
+    let targetWidth = 1000;
     const resize = () => {
       lastWidth = canvas.clientWidth;
       mobile = innerWidth <= 910;
       const width = Math.min(1440, Math.ceil(lastWidth * Math.min(mobile ? 1.6 : 2, devicePixelRatio)));
-      if (width && (bell || width !== canvas.width)) {
-        const height = Math.round(width * 0.55);
-        if (bell) bell.resize(width, height);
-        else {
-          canvas.width = width;
-          canvas.height = height;
-        }
+      if (width) {
+        targetWidth = width;
+        bell?.resize(width, Math.round(width * .55));
       }
       refresh();
     };
     function refresh() {
       if (!canvas || !image || !image.complete || !image.naturalWidth) return;
-      if (!bell && canvas.dataset.mode !== "still") return;
+      if (!canvas.dataset.mode) return;
       cancelAnimationFrame(retry);
       const src = image.currentSrc || image.src;
       if (!renderPreview(src)) {
         retry = requestAnimationFrame(() => {
-          if (image.complete && (image.currentSrc || image.src) === src && !renderPreview(src)) showPhoto();
+          if (!image.complete || (image.currentSrc || image.src) !== src) return;
+          if (renderPreview(src)) return;
+          if (bell && renderPreview(src, true)) return;
+          showPhoto();
         });
       }
     }
-    function renderPreview(src: string) {
+    function renderPreview(src: string, useStill = !bell) {
       try {
-        return drawPreview(src);
+        return useStill ? showStill(src) : drawPreview();
       } catch (error) {
         if (error instanceof DOMException) return false;
         throw error;
       }
     }
-    function drawPreview(src: string) {
-      if (!canvas || !image) return false;
-      if (bell) {
-        if (!bell.setPhoto(image, time, preparePreview)) return false;
-        bell.draw(time, pulse, tiltX, tiltY, mobile, steady, drift);
-      } else if (canvas.dataset.mode === "still") {
-        if (source !== src) {
-          const pixels = preparePreview(image);
-          const ctx = preview.getContext("2d");
-          if (!pixels || !ctx) return false;
-          preview.width = pixels.width;
-          preview.height = pixels.height;
-          ctx.putImageData(pixels, 0, 0);
-          source = src;
-        }
-        paintStill(canvas, preview, mobile);
-      } else return false;
+    function drawPreview() {
+      if (!canvas || !image || !still || !bell) return false;
+      if (!bell.setPhoto(image, time, preparePreview)) return false;
+      bell.draw(time, pulse, tiltX, tiltY, mobile, steady, drift);
+      delete still.dataset.ready;
+      delete canvas.dataset.photo;
       delete canvas.dataset.failed;
       if (!canvas.dataset.ready) {
         canvas.dataset.ready = "true";
@@ -281,23 +358,65 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
       return true;
     }
     const showPhoto = () => {
+      delete still.dataset.ready;
+      canvas.dataset.photo = "true";
       delete canvas.dataset.ready;
       canvas.dataset.failed = "true";
       canvas.dispatchEvent(new Event("preview-ready", { bubbles: true }));
     };
-    const init = () => {
-      const context = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false });
-      if (context) {
+    // A canvas that acquired WebGL cannot switch to a 2D context.
+    const showStill = (src: string) => {
+      if (!image.complete || !image.naturalWidth) return false;
+      const ctx = preview.getContext("2d");
+      if (!ctx) return false;
+      if (source !== src) {
+        let pixels: ImageData | null = null;
         try {
-          bell = createBell(canvas, context);
-        } catch {
-          showPhoto();
-          return;
+          pixels = preparePreview(image);
+        } catch (error) {
+          if (!(error instanceof DOMException)) throw error;
         }
-        canvas.dataset.mode = "webgl";
-      } else {
-        canvas.dataset.mode = "still";
+        if (pixels) {
+          preview.width = pixels.width;
+          preview.height = pixels.height;
+          ctx.putImageData(pixels, 0, 0);
+        } else {
+          // Embedded browsers can allow drawing but block pixel readback.
+          preview.width = Math.min(840, image.naturalWidth);
+          preview.height = Math.round(preview.width * image.naturalHeight / image.naturalWidth);
+          ctx.save();
+          ctx.scale(preview.width, preview.height);
+          ctx.drawImage(image, 0, 0, 1, 1);
+          ctx.globalCompositeOperation = "destination-in";
+          const mask = ctx.createRadialGradient(.5, .5, .28, .5, .5, .5);
+          mask.addColorStop(0, "#000");
+          mask.addColorStop(1, "transparent");
+          ctx.fillStyle = mask;
+          ctx.fillRect(0, 0, 1, 1);
+          ctx.restore();
+        }
+        source = src;
       }
+      if (still.width !== targetWidth) {
+        still.width = targetWidth;
+        still.height = Math.round(targetWidth * .55);
+      }
+      if (!paintStill(still, preview, mobile)) return false;
+      delete canvas.dataset.photo;
+      delete canvas.dataset.ready;
+      canvas.dataset.failed = "true";
+      still.dataset.ready = "true";
+      canvas.dispatchEvent(new Event("preview-ready", { bubbles: true }));
+      return true;
+    };
+    const init = () => {
+      try {
+        const context = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false });
+        if (context) bell = createBell(canvas, context);
+      } catch {
+        bell = undefined;
+      }
+      canvas.dataset.mode = bell ? "webgl" : "still";
       resize();
     };
     const onLost = (event: Event) => {
@@ -305,7 +424,8 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
       cancelAnimationFrame(retry);
       bell?.dispose();
       bell = undefined;
-      showPhoto();
+      canvas.dataset.mode = "still";
+      refresh();
     };
     frameRef.current = (clock, impulse, x, y, phone, paused, offset) => {
       drift = offset;
@@ -315,6 +435,7 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
       tiltY = y;
       steady = paused;
       if (!canvas.dataset.failed) return bell?.draw(clock, impulse, x, y, phone, paused, drift);
+      if (still.dataset.ready) return phone ? phoneRoots : desktopRoots;
     };
     let startup = requestAnimationFrame(() => {
       startup = requestAnimationFrame(init);
@@ -343,7 +464,8 @@ export default function PelagicPreview({ src, alt, frame: frameRef }: {
   return (
     <span className="preview-window">
       <Image ref={photo} src={src} alt={alt} width={1184} height={740} unoptimized loading="eager" decoding="sync" />
-      <canvas ref={surface} width={1000} height={550} aria-hidden="true" />
+      <canvas ref={surface} className="bell-surface" width={1000} height={550} aria-hidden="true" />
+      <canvas ref={fallback} className="bell-still" data-mode="still" width={1} height={1} aria-hidden="true" />
     </span>
   );
 }

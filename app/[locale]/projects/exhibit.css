@@ -20,7 +20,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse 50% 50% at 45% 50%, #17484988, transparent);
+  background: radial-gradient(ellipse 45% 50% at 45% 50%, #17484988, transparent);
   pointer-events: none;
 }
 .preview-window img,
@@ -35,8 +35,11 @@
   mask-image: radial-gradient(ellipse closest-side, black 44%, transparent);
   object-fit: contain;
 }
-.preview-window:has(canvas[data-failed]) img {
+.preview-window:has(canvas[data-photo]) img {
   opacity: 1;
+}
+.preview-window .bell-still:not([data-ready]) {
+  display: none;
 }
 .preview-window canvas[data-failed] {
   opacity: 0;
@@ -65,6 +68,8 @@
   color: var(--recon-fg);
   width: 96vw;
   max-width: none;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
 }
 .fullProof::backdrop {
   background: #01090bf5;
@@ -73,8 +78,22 @@
   display: grid;
   place-items: center;
 }
-.fullProof > button {
-  margin-left: auto;
+.proof-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-block-end: 8px;
+  padding-inline-start: 12px;
+  font: 13px/1.4 var(--font-jetbrains-mono), monospace;
+  color: var(--recon-body);
+}
+.proof-heading span {
+  margin-inline-end: auto;
+  text-wrap: pretty;
+}
+.proof-heading button {
+  flex: none;
 }
 .proof-controls {
   display: flex;
@@ -83,14 +102,22 @@
   gap: 1rem;
   font: 14px var(--font-jetbrains-mono);
   color: var(--recon-body);
+  padding-block-start: 8px;
 }
-.fullProof:has(.proof-controls) img {
-  height: calc(92svh - 96px);
+.proof-stage {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .fullProof img {
   width: 100%;
-  height: calc(92svh - 52px);
+  height: auto;
+  max-height: calc(96dvh - 68px);
   object-fit: contain;
+}
+.fullProof:has(.proof-controls) img {
+  max-height: calc(96dvh - 120px);
 }
 
 .editionPrint figcaption,
@@ -232,7 +259,7 @@
   .exposure:active .preview-expand {
     transform: scale(.92);
   }
-  .fullProof[open] img {
+  .fullProof[open] .proof-stage {
     animation: proof-image 200ms var(--ease-out-ui);
   }
   @keyframes proof-image {
@@ -280,5 +307,114 @@
   .editions #security {
     padding: clamp(40px, 7vw, 64px) 0;
     width: 90%;
+  }
+}
+
+.editionLead .case-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: #8ddfd1;
+  font: 13px/1.6 var(--font-jetbrains-mono), monospace;
+}
+.case-index span {
+  color: var(--recon-muted);
+}
+.case-actions,
+.case-actions button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.case-actions {
+  gap: 0 24px;
+  flex-wrap: wrap;
+}
+.case-actions button {
+  min-height: 44px;
+  color: var(--recon-body);
+}
+.case-actions button:is(:hover,:focus-visible) {
+  color: var(--recon-amber);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.strip-frame {
+  position: relative;
+  aspect-ratio: 8/5;
+  background: var(--recon-surface);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.strip-frame svg {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  background: #061115d9;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+}
+.strip-frame:is(:hover,:focus-visible) svg {
+  color: var(--recon-amber);
+}
+.editionLead .case-takeaway {
+  max-width: 38ch;
+  margin: 12px 0 0;
+  color: var(--recon-body);
+  font-size: clamp(17px, 1.35vw, 21px);
+}
+.case-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: clamp(40px, 5vw, 80px) auto 0;
+  max-width: 1184px;
+  border-top: 1px solid var(--recon-border);
+  padding-top: 24px;
+}
+.editions .case-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+@media (max-width: 640px) {
+  .case-footer { flex-direction: column-reverse; }
+  .editions .case-next { justify-content: space-between; }
+}
+.case-next span,
+.security-label {
+  color: var(--recon-muted);
+  font: 13px/1.55 var(--font-jetbrains-mono), monospace;
+}
+.case-next strong {
+  font: italic clamp(32px, 3.6vw, 54px)/1.12 var(--font-newsreader), Georgia, serif;
+  letter-spacing: -.04em;
+}
+.security-label {
+  display: block;
+  margin-bottom: 16px;
+}
+@media (max-width: 910px) {
+  .editions #security img {
+    grid-row: 2;
+    margin-inline: 0;
+  }
+}
+
+.proof-stage[data-zoomed] {
+  cursor: grab;
+}
+.proof-stage[data-zoomed]:active {
+  cursor: grabbing;
+}
+@media (max-width: 360px) {
+  .river-jumps {
+    gap: 14px;
+    font-size: 12px;
+  }
+  .proof-heading {
+    font-size: 12px;
   }
 }

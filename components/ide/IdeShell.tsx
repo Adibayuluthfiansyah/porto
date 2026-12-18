@@ -8,8 +8,13 @@ import { TMUX_WINDOWS } from "./BufferlineHeader";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import "./estuary.css";
 import "./motion.css";
-import TerminalShell from "./TerminalShell";
+import "./terminal.css";
+import dynamic from "next/dynamic";
 import { useVimKeys } from "./useVimKeys";
+
+const TerminalShell = dynamic(() => import("./TerminalShell"), {
+  loading: () => <p role="status" className="command-guide">$ …</p>,
+});
 
 export default function IdeShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("ide.header");
@@ -63,7 +68,7 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
     ) {
       dialogRef.current
         ?.querySelector<HTMLElement>(
-          window.matchMedia("(pointer: coarse)").matches ? "button" : "input",
+          window.matchMedia("(pointer: coarse)").matches ? "button" : "input, button",
         )
         ?.focus();
     }
@@ -181,34 +186,25 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
           />
           <div
             ref={dialogRef}
-            className="relative z-10 max-h-[calc(100dvh-5rem)] w-full max-w-2xl overflow-y-auto border border-recon-border bg-recon-bg shadow-2xl"
+            className="command-pane"
           >
-            <div className="tui-pane-header">
-              <span>
-                <span className="tui-pane-index">:</span>{" "}
-                {isId ? "Navigasi & terminal" : "Navigation & terminal"}
-              </span>
-              <button
-                type="button"
-                onClick={dismiss}
-                className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center px-2 text-recon-muted transition-colors hover:text-recon-fg"
-              >
-                [Esc]
+            <div className="command-heading">
+              <h2>Terminal</h2>
+              <span>~{path}</span>
+              <button type="button" onClick={dismiss} aria-label={isId ? "Tutup terminal" : "Close terminal"}>
+                <span className="hidden sm:inline">Esc</span> ×
               </button>
             </div>
-            <nav
-              aria-label={t("menuLabel")}
-              className="flex flex-wrap gap-x-4 border-b border-recon-border px-4 font-mono text-xs"
-            >
+            <nav aria-label={t("menuLabel")}>
               {TMUX_WINDOWS.map((win) => (
                 <Link
                   key={win.href}
                   href={win.href}
                   onClick={dismiss}
-                  className="terminal-link"
+                  aria-current={path === win.href ? "page" : undefined}
                 >
                   <span aria-hidden="true" className="text-recon-muted">
-                    {win.key}:
+                    {win.key}
                   </span>
                   {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
                 </Link>

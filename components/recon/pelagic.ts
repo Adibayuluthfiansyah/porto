@@ -12,14 +12,26 @@ const vertexShader = `#version 300 es
 precision highp float;
 uniform float direction;
 uniform float pixel;
+uniform float glide;
 uniform float time, impulse;
 uniform vec4 rotation;
 
-out vec2 polar, surface;
+uniform float blend, previousAspect, aspect;
+out vec2 polar, uv, previousUV;
+out float surfaceX;
 out vec3 local;
 out vec4 thread;
 flat out int tissueType;
 out vec4 illumination;
+
+vec2 projectUV(vec2 q, float ratio) {
+  q /= vec2(.48, min(.30, .48/ratio));
+  q.y += .105 * (q.x*q.x - .25);
+  q.y *= 1. + .16*q.x*q.x - .074*q.x*direction;
+  q.x *= 1. + .095*q.y*q.y;
+  q *= 1. + .048*dot(q,q);
+  return q*.5+.5;
+}
 
 vec3 rotatePoint(vec3 p) {
   p.xz = mat2(rotation.x,rotation.y,-rotation.y,rotation.x)*p.xz;
@@ -65,7 +77,8 @@ void appendage(int id) {
   }
   projectPoint(p);
   polar = vec2(t,v);
-  surface = vec2(0.);
+  uv = previousUV = vec2(0.);
+  surfaceX = 0.;
   thread = vec4(0.);
   illumination = vec4(0.);
   tissueType = thin ? 2 : 1;
@@ -76,10 +89,8 @@ void main() {
     return;
   }
   tissueType = 0;
-  vec2 uv = vec2(float(gl_VertexID % ${columns + 1}) / ${columns}.0,
-                 1. - float(gl_VertexID / ${columns + 1}) / ${rows}.0);
-  float u = uv.x;
-  float a = (1. - uv.y) * 6.2831853;
+  float u = float(gl_VertexID % ${columns + 1}) / ${columns}.0;
+  float a = float(gl_VertexID / ${columns + 1}) * (6.2831853 / ${rows}.0);
   float phase = time * .86;
   float stroke = time - .24 * u;
   float beat = .5 + .5 * cos(2.12 * (stroke - .32));
@@ -87,24 +98,29 @@ void main() {
   float launch = 1. - smoothstep(.0, .98, stroke);
   float thrust = smoothstep(.05, .58, stroke) * (1. - smoothstep(.58, 1.68, stroke));
   float skirt = smoothstep(.61, 1., u);
-  float lobe = 10.*a + .38*sin(phase + 3.*a);
-  float fold = .78*cos(lobe) - .22*cos(2.*lobe);
+  float lobe = 10.*a + .44*sin(phase + 3.*a);
+  float crest = cos(lobe);
+  float fold = .78*crest - .44*crest*crest + .22;
   float angle = u * 1.57;
   float profile = angle + .19*sin(3.14159*u);
   float radius = .466*sin(profile) - .035*smoothstep(.87,1.,u);
-  radius *= 1. + .018*sin(3.*a + u*4. + phase) + .068*skirt*fold;
+  radius *= 1. + .018*sin(3.*a + u*4. + phase) + (.067 + .014*beat)*skirt*fold;
   float x = -.91 + 1.135 * (1. - cos(angle)) + skirt*.072*fold;
   vec3 p = vec3(x, radius*cos(a), radius*sin(a));
   float contraction = pulse * (.24 + .04 * launch) + .055 * impulse;
   p.yz *= 1. - contraction * smoothstep(.38, 1., u);
   p.x += smoothstep(.28, 1., u) * (.18 * pulse + .024 * impulse);
-  p.x += .056 * launch * (1. - skirt) - .019 * thrust;
+  p.x += .056 * launch * (1. - skirt) - .019 * thrust
+      - glide * (1. - .68*skirt);
   p.y -= .021 * launch * (1. - .6 * skirt);
   p.y += .014 * sin(3.6*x + phase*.65) + .036*x;
-  surface = vec2(x - .36*radius*sin(a), radius*cos(a));
+  surfaceX = x - .36*radius*sin(a);
+  vec2 q = vec2((surfaceX + .425)*direction, radius*cos(a));
+  uv = projectUV(q, aspect);
+  previousUV = blend < 1. ? projectUV(q, previousAspect) : uv;
   float strand = lobe/6.2831853 + .16*sin(u*5. + phase + a*3.);
-  thread = vec4(strand, .32*sin(14.*u+a*9.), .5+.5*cos(strand*6.283 + u*5.),
-                .5+.5*cos(lobe));
+  thread = vec4(strand, .32*sin(14.*u+a*9.), .5+.5*cos(strand*6.283 + u*5. - .46*beat),
+                .5+.5*crest);
   polar = vec2(u,a);
   projectPoint(p);
   vec2 center = local.xy - vec2(.08,0.);
@@ -120,27 +136,24 @@ const fragmentShader = `#version 300 es
 precision highp float;
 out vec4 color;
 uniform sampler2D photo, previous;
-uniform float blend, previousAspect;
-uniform float time, direction, impulse, aspect;
-in vec2 polar, surface;
+uniform float blend, direction, impulse;
+in vec2 polar, uv, previousUV;
+in float surfaceX;
 in vec3 local;
 in vec4 thread;
 flat in int tissueType;
 in vec4 illumination;
-vec2 projectUV(vec2 q, float ratio) {
-  q /= vec2(.48, min(.30, .48/ratio));
-  q.y += .105 * (q.x*q.x - .25);
-  q.y *= 1. + .16*q.x*q.x - .074*q.x*direction;
-  q.x *= 1. + .095*q.y*q.y;
-  q *= 1. + .048*dot(q,q);
-  return clamp(q*.5+.5,0.,1.);
-}
 float filament(float a, float width) {
   return 1. - smoothstep(0.,width + fwidth(a),abs(fract(a)-.5));
 }
 void main() {
   float u = polar.x;
   float a = polar.y;
+  if (tissueType == 2) {
+    float nearSide = smoothstep(-.12,.3,local.z);
+    color = vec4(.55,.875,.82,(.12+.16*nearSide)*(1.-smoothstep(.18,.96,u))*(1.-smoothstep(.0,1.,abs(a))));
+    return;
+  }
   vec3 n = normalize(cross(dFdx(local),dFdy(local)));
   n *= direction;
   if (tissueType != 0) {
@@ -150,9 +163,7 @@ void main() {
     float filamentLight = filament(3.*a + .38*sin(22.*u),.055);
     float nearSide = smoothstep(-.12,.3,local.z);
     vec3 tissue = vec3(.025,.125,.16) + vec3(.37,.73,.69)*(.23 + .48*light + .34*frill + .21*nearSide);
-    color = tissueType == 2
-      ? vec4(.55,.875,.82,(.12+.16*nearSide)*(1.-smoothstep(.18,.96,u))*(1.-smoothstep(.0,1.,abs(a))))
-      : vec4(tissue,fade*(.17 + .33*light + .18*frill + .13*filamentLight + .11*nearSide));
+    color = vec4(tissue,fade*(.17 + .33*light + .18*frill + .13*filamentLight + .11*nearSide));
     return;
   }
   float edge = (1. - abs(n.z)) * (1. - abs(n.z));
@@ -172,7 +183,10 @@ void main() {
   float silk = filament(strand*7. + thread.y,.043);
   float shimmer = thread.z;
   float arc = illumination.x;
-  float canal = filament(3.*strand + .48*arc,.045);
+  float channel = 3.*strand + .48*arc;
+  float split = .42*smoothstep(.48,.84,u);
+  float vein = fract(channel) - .5;
+  float canal = 1. - smoothstep(0.,.045 + fwidth(channel),min(abs(vein),abs(vein-split)));
   float scallop = 1.-smoothstep(.0,.023,abs(u-.82-.124*thread.w));
   float hub = illumination.z;
   float halo = illumination.y;
@@ -185,15 +199,14 @@ void main() {
   vec3 tissue = vec3(.025,.125,.16) + vec3(.06,.24,.26)*shimmer;
   tissue *= .46 + .87*diffuse;
   tissue += vec3(.37,.73,.69)*(edge + .26*ribs + .16*silk + .52*pearl
-      + .22*canal*halo + .23*scallop + .64*shine + .46*hub);
+      + .25*canal*halo + .23*scallop + .64*shine + .46*hub);
+  tissue += vec3(.16,.42,.41)*halo*(.18 + .24*shimmer + .26*impulse)*edge;
   tissue += vec3(.58,.75,.38)*impulse*rim*.6;
   float alpha = clamp(.20 + .54*edge + .21*rim + .21*ribs + .11*silk + .2*hub + pearl,0.,1.);
-  vec2 q = vec2((surface.x + .425)*direction, surface.y);
-  vec2 st = projectUV(q,aspect);
-  vec4 sampleColor = texture(photo,st,-.55);
+  vec4 sampleColor = texture(photo,uv,-.55);
   if (blend < 1.) {
-    float front = 2.8*blend - 1.4 + surface.x + .06*shimmer;
-    vec4 old = texture(previous,projectUV(q,previousAspect),-.55);
+    float front = 2.8*blend - 1.4 + surfaceX + .06*shimmer;
+    vec4 old = texture(previous,previousUV,-.55);
     sampleColor = mix(old,sampleColor,smoothstep(-.34,.34,front));
     if (local.z > .045) tissue += vec3(.08,.22,.19) * (1.-smoothstep(.0,.38,abs(front)));
   }
@@ -260,7 +273,7 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
   const uniforms = {
     photo: location("photo"), previous: location("previous"),
     aspect: location("aspect"), previousAspect: location("previousAspect"),
-    time: location("time"), impulse: location("impulse"), rotation: location("rotation"),
+    time: location("time"), impulse: location("impulse"), rotation: location("rotation"), glide: location("glide"),
     direction: location("direction"), blend: location("blend"), pixel: location("pixel"),
   };
   const grid = gl.createBuffer();
@@ -332,7 +345,7 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
       if (!photos[slot] || gl.isContextLost()) return;
       canvas.style.translate = steady ? "" : `0 ${drift.toFixed(2)}px`;
       if (steady) changedAt = -1;
-      const blend = Math.min(1, (time - changedAt) / .48);
+      const blend = Math.min(1, (time - changedAt) / .56);
       const now = performance.now();
       const interval = now - lastFrame;
       lastFrame = now;
@@ -354,6 +367,7 @@ export function createBell(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext
       gl.uniform1f(uniforms.blend, blend);
       gl.uniform1f(uniforms.direction, mobile ? -1 : 1);
       gl.uniform1f(uniforms.time, time);
+      gl.uniform1f(uniforms.glide, .022 * Math.cos(2.12 * (time - .94)));
       gl.uniform1f(uniforms.impulse, impulse);
       const yaw = .385 + x + .084 * Math.sin(time * 1.04);
       const pitch = y + .05 * Math.sin(time * 1.24);

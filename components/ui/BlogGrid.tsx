@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import "@/app/[locale]/blog/notes.css";
 
@@ -13,7 +13,6 @@ interface BlogPost {
 
 export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
   const t = useTranslations("blog");
-  const isId = useLocale() === "id";
 
   return (
     <div
@@ -49,13 +48,9 @@ export default function BlogGrid({ posts }: { posts: BlogPost[] }) {
             })}
           </svg>
           <div>
-            <p>
-              {isId
-                ? "Belum ada catatan yang terbit."
-                : "I haven’t published any notes yet."}
-            </p>
+            <p>{t("empty")}</p>
             <Link href="/projects">
-              {isId ? "Lihat proyek saya" : "Browse my projects"} ↗
+              {t("projectsLink")} ↗
             </Link>
           </div>
         </>

@@ -13,10 +13,12 @@
     "label": "About",
     "role": "Full-stack developer in Pontianak, Indonesia",
     "workHeading": "Web development",
-    "bio1": "I build web apps for public offices and small businesses. At Kubu Raya Social Services, I worked on the screens staff use to file documents, check their status, and manage access.",
+    "bio1": "I build web apps for public agencies and small businesses. During my internship at Kubu Raya Social Services, I built the screens staff use to file documents, track their status and manage access.",
     "projectLink": "See the document dashboard",
     "securityHeading": "Web security",
     "bio2": "I also study web security. BMKG gave me a certificate of appreciation for reporting a vulnerability to its incident response team.",
+    "bio3": "I built RiffKernel to experiment with guitar effects in the browser. On this site, I use WebGL to make a jellyfish pulse as you browse my projects.",
+    "audioLink": "Explore RiffKernel",
     "certificateLink": "Read the certificate from BMKG",
     "resumeLink": "Open résumé",
     "techStack1Title": "Core Stack",
@@ -54,8 +56,9 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Team project · Photo booth",
+        "takeaway": "Your photos stay on your device, from the first shot to the finished strip.",
         "summary": "Turn photos into printable strips in your browser.",
-        "description": "I helped build the photo booth and frame picker in PoseStrip. You can take or upload photos, arrange them in a strip, and save it as a PNG or JPEG. Your photos stay on your device.",
+        "description": "I helped build the camera screen and frame picker. You can take photos or choose them from your device, arrange them in a strip, then save it as a PNG or JPEG.",
         "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -63,8 +66,9 @@
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Audio software · Experimental beta",
+        "takeaway": "Play along with a backing track without installing audio software.",
         "summary": "Try guitar effects and adjust your amp in the browser.",
-        "description": "I built RiffKernel to experiment with guitar effects in the browser. You can adjust an amp, save a tone, and play along with a backing track. Rust code compiled to WebAssembly processes the audio on your device.",
+        "description": "I built RiffKernel so you can adjust the amp and save your tone in the browser. Rust code compiled to WebAssembly processes the audio on your device.",
         "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
       },
@@ -72,8 +76,9 @@
         "id": "creed",
         "title": "CREED",
         "type": "Security tooling · Rust CLI",
+        "takeaway": "Even after you delete an API key from your code, it can still appear in the commit history.",
         "summary": "Check public GitHub repos for exposed credentials.",
-        "description": "I contributed to CREED, a Rust command-line tool for security reviews. It checks public GitHub repositories for exposed credentials and reports configuration issues on websites.",
+        "description": "I contributed to CREED, a command-line tool written in Rust. It flags exposed credentials in public GitHub repositories and reports configuration issues on websites.",
         "imageAlts": ["CREED logo"],
         "techStack": ["Rust", "Tokio"]
       },
@@ -81,8 +86,9 @@
         "id": "project-2",
         "title": "Dinsos Kubu Raya archives",
         "type": "Internship · Frontend",
+        "takeaway": "The dashboard brings incoming and outgoing mail into one view.",
         "summary": "Staff can upload documents and track their status.",
-        "description": "During my internship at Kubu Raya Social Services, I built screens for staff to upload documents, check their status, and manage user accounts.",
+        "description": "As a frontend intern at Kubu Raya Social Services, I built the screens staff use to upload documents, check their status and manage user accounts.",
         "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -90,8 +96,9 @@
         "id": "project-3",
         "title": "o7ong invoicing",
         "type": "Personal project · Full-stack",
+        "takeaway": "Follow an invoice from the first draft to the final payment.",
         "summary": "Send invoices by email and track payments.",
-        "description": "I built o7ong so freelancers and small businesses can create invoices, download them as PDFs, and email them to clients. I integrated Midtrans to process payments.",
+        "description": "I built o7ong for freelancers and small businesses. They can download an invoice as a PDF or email it directly to a client. I integrated Midtrans to process payments.",
         "imageAlts": ["o7ong invoicing homepage", "Invoice dashboard", "New invoice form"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
       }
@@ -99,8 +106,8 @@
   },
   "contact": {
     "label": "Contact",
-    "heading": "Get in touch",
-    "description": "I’m open to full-stack and backend roles. Have a web project in mind? Tell me who it’s for and what they need to do.",
+    "heading": "Let’s talk",
+    "description": "Need a website or a web app? Email me a few lines about who it’s for and what they need to do. I’m also open to full-stack and backend roles.",
     "emailAction": "Email",
     "profiles": "Elsewhere",
     "emailLabel": "Email",
@@ -110,7 +117,8 @@
   },
   "blog": {
     "heading": "Field Notes",
-    "empty": "No notes are public yet.",
+    "empty": "I’ll write here about web development and security. I haven’t published my first note yet.",
+    "projectsLink": "Browse my projects",
     "readMore": "Read note"
   },
   "ide": {

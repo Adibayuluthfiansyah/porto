@@ -163,6 +163,24 @@ try {
   await expect(page.locator(".terminal-output")).toContainText(
     "Adibayu Luthfiansyah Setyawan",
   );
+  await input.fill("ls | grep rust");
+  await input.press("Enter");
+  await expect(page.locator(".command-result")).toHaveCount(2);
+  await input.fill("open pose");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("ls | grep rust");
+  await input.press("ArrowDown");
+  await expect(input).toHaveValue("open pose");
+  await input.press("Tab");
+  await expect(input).toHaveValue("open posestrip");
+  await input.fill("inspect dinsos");
+  await input.press("Enter");
+  await expect(page.locator(".terminal-output").last().locator("a")).toHaveAttribute(
+    "href", "https://github.com/DinsosKubuRaya/DinsosFrontend",
+  );
+  await input.fill("contact");
+  await input.press("Enter");
+  await expect(page.locator('.terminal-output a[href^="mailto:"]')).toHaveCount(1);
   await input.press("Escape");
   await expect(page.locator('div[role="dialog"]')).toHaveCount(0);
   await expect(page.locator(".river-tools>button")).toBeFocused();
@@ -193,7 +211,12 @@ try {
   await expect(page.locator(".exposure canvas[data-ready]")).toBeVisible();
   await page.tap(".exposure");
   await expect(page.locator("dialog[open]")).toBeVisible();
+  const stage = page.locator(".proof-stage");
+  await stage.locator("img").evaluate(img => img.decode());
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await expect(stage).toHaveAttribute("data-zoomed", "true");
   await page.keyboard.press("ArrowRight");
+  await expect(stage).not.toHaveAttribute("data-zoomed", "true");
   await expect(page.locator(".proof-controls span")).toHaveText("2 / 3");
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -204,6 +227,12 @@ try {
   await page.reload();
   await expect(page.locator(".editionLead h2")).toHaveText("PoseStrip");
   await expect(page.locator(".editionLead h2")).toBeInViewport();
+  await page.locator(".case-next").click();
+  await expect(page).toHaveURL(/#project-info-dinsos-kubu-raya$/);
+  await page.locator(".editionDemo button").nth(2).click();
+  await expect(page.locator(".editionDemo button").nth(2)).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(page.locator(".editionLead h2")).toHaveText("PoseStrip");
   await page.locator(".river-tools [role=group] button").last().click();
   await expect(page).toHaveURL(/id\/projects#project-info-posestrip$/);
   await expect(page.locator(".editionLead h2")).toHaveText("PoseStrip");
@@ -212,7 +241,8 @@ try {
   const emailLines = await page.locator("address a").evaluate(el => {
     const range = document.createRange();
     range.selectNodeContents(el);
-    return new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+    const fragments = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+    return new Set(fragments.map(rect => Math.round(rect.top))).size;
   });
   expect(emailLines).toBe(1);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -242,7 +272,7 @@ try {
     await page.reload();
     await expect(page.locator(".riverfield")).toHaveCSS("opacity", path === "/en" ? "1" : "0.94");
     if (path.includes("#")) {
-      await expect(page.locator(".editionPrint")).toHaveCSS("opacity", "1");
+      await expect(page.locator(".exposure")).toHaveCSS("opacity", "1");
       await expect(page.locator(".outlet[aria-pressed=true]")).toHaveText("PoseStrip");
       expect(await page.evaluate(() => window.previewFlashes)).toEqual([]);
     }

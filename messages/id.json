@@ -11,12 +11,14 @@
   },
   "about": {
     "label": "Tentang",
-    "role": "Full-stack developer di Pontianak, Indonesia",
+    "role": "Pengembang full-stack di Pontianak, Indonesia",
     "workHeading": "Pengembangan web",
-    "bio1": "Saya membuat aplikasi web untuk instansi pemerintah dan UMKM. Di Dinas Sosial Kubu Raya, saya mengerjakan antarmuka yang dipakai staf untuk mengarsipkan dokumen, memantau status berkas, dan mengatur hak akses.",
+    "bio1": "Saya membuat aplikasi web untuk instansi pemerintah dan UMKM. Saat magang di Dinas Sosial Kubu Raya, saya membuat antarmuka yang dipakai staf untuk mengarsipkan dokumen, memantau status berkas, dan mengatur hak akses.",
     "projectLink": "Lihat proyek Dinsos",
     "securityHeading": "Keamanan web",
-    "bio2": "Saya juga mempelajari keamanan web. Saya pernah melaporkan celah keamanan kepada CSIRT BMKG dan menerima sertifikat apresiasi dari mereka.",
+    "bio2": "Saya juga mempelajari keamanan web. Saya menerima sertifikat apresiasi dari BMKG setelah melaporkan celah keamanan kepada tim tanggap insiden siber mereka.",
+    "bio3": "Saya membuat RiffKernel untuk bereksperimen dengan efek gitar di browser. Di situs ini, saya memakai WebGL untuk membuat ubur-ubur yang berdenyut saat kamu memilih proyek.",
+    "audioLink": "Lihat RiffKernel",
     "certificateLink": "Lihat sertifikat BMKG",
     "resumeLink": "Buka CV",
     "techStack1Title": "Teknologi utama",
@@ -54,8 +56,9 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Proyek tim · Bilik foto",
+        "takeaway": "Foto tetap di perangkatmu sejak kamu memotret hingga strip siap dicetak.",
         "summary": "Susun foto jadi strip siap cetak di browser.",
-        "description": "Saya ikut membuat halaman pemotretan dan pemilihan bingkai di PoseStrip. Kamu bisa memotret atau mengunggah foto, lalu menyusun dan menyimpan strip foto dalam format PNG atau JPEG. Foto tetap di perangkatmu.",
+        "description": "Saya ikut membuat tampilan kamera dan fitur pemilihan bingkai. Kamu bisa memotret atau memilih foto dari galeri, menyusunnya menjadi strip, lalu menyimpannya sebagai PNG atau JPEG.",
         "imageAlts": ["Beranda PoseStrip dengan contoh strip foto", "Bilik foto dengan kamera dan pratinjau strip", "Galeri bingkai dengan contoh strip foto"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -63,8 +66,9 @@
         "id": "riffkernel",
         "title": "RiffKernel",
         "type": "Perangkat lunak audio · Beta eksperimental",
+        "takeaway": "Main gitar dengan musik pengiring tanpa memasang aplikasi audio.",
         "summary": "Coba efek gitar dan atur ampli di browser.",
-        "description": "Saya membuat RiffKernel untuk mencoba efek gitar di browser. Kamu bisa menyetel ampli, menyimpan tone, dan berlatih dengan backing track. Kode Rust yang dikompilasi ke WebAssembly memproses audio di perangkatmu.",
+        "description": "Saya membuat RiffKernel agar kamu bisa menyetel ampli dan menyimpan pengaturan suara di browser. Kode Rust yang dikompilasi ke WebAssembly memproses audio langsung di perangkatmu.",
         "imageAlts": ["Pedalboard dan kontrol ampli di RiffKernel Studio", "Banner proyek RiffKernel"],
         "techStack": ["Rust", "WebAssembly", "Web Audio API"]
       },
@@ -72,8 +76,9 @@
         "id": "creed",
         "title": "CREED",
         "type": "Alat keamanan · CLI Rust",
+        "takeaway": "Kunci API bisa tertinggal di riwayat commit meski sudah dihapus dari kode.",
         "summary": "Cek kebocoran kredensial di repositori publik GitHub.",
-        "description": "Saya ikut mengembangkan CREED, alat audit keamanan berbasis Rust yang bisa kamu jalankan di terminal. CREED mencari kredensial yang bocor di repositori publik GitHub dan melaporkan masalah konfigurasi situs web.",
+        "description": "Saya ikut mengembangkan CREED, alat audit berbasis Rust yang berjalan di terminal. CREED menandai kredensial yang terekspos di repositori publik GitHub dan melaporkan masalah konfigurasi situs web.",
         "imageAlts": ["Logo CREED"],
         "techStack": ["Rust", "Tokio"]
       },
@@ -81,8 +86,9 @@
         "id": "project-2",
         "title": "Arsip Dinsos Kubu Raya",
         "type": "Magang · Frontend",
+        "takeaway": "Staf bisa melihat surat masuk dan surat keluar di satu dasbor.",
         "summary": "Staf bisa mengunggah berkas dan memantau statusnya.",
-        "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat antarmuka yang dipakai staf untuk mengunggah dokumen, memantau status berkas, dan mengelola akun pengguna.",
+        "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat halaman untuk mengunggah dokumen, memeriksa status berkas, dan mengelola akun pengguna.",
         "imageAlts": ["Dasbor arsip dokumen Dinsos Kubu Raya", "Halaman awal aplikasi Dinsos Kubu Raya"],
         "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
       },
@@ -90,8 +96,9 @@
         "id": "project-3",
         "title": "Tagihan o7ong",
         "type": "Proyek pribadi · Full-stack",
+        "takeaway": "Pantau tagihan dari draf hingga lunas.",
         "summary": "Buat tagihan, kirim ke klien, dan pantau pembayaran.",
-        "description": "Saya membuat o7ong agar pekerja lepas dan UMKM bisa membuat tagihan, mengunduhnya sebagai PDF, dan mengirimkannya ke klien lewat email. Saya mengintegrasikan Midtrans untuk memproses pembayaran.",
+        "description": "Saya membuat o7ong untuk pekerja lepas dan UMKM. Mereka bisa mengunduh tagihan sebagai PDF atau mengirimkannya langsung ke klien lewat email. Saya mengintegrasikan Midtrans untuk memproses pembayaran.",
         "imageAlts": ["Halaman awal o7ong", "Dasbor tagihan", "Formulir tagihan baru"],
         "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
       }
@@ -99,8 +106,8 @@
   },
   "contact": {
     "label": "Kontak",
-    "heading": "Hubungi saya",
-    "description": "Saya terbuka untuk posisi full-stack dan backend. Punya proyek web? Ceritakan siapa yang akan memakainya dan apa yang ingin mereka lakukan.",
+    "heading": "Mari bicara",
+    "description": "Butuh situs atau aplikasi web? Ceritakan rencana proyek dan kebutuhan penggunanya lewat email. Saya juga terbuka untuk posisi full-stack dan backend.",
     "emailAction": "Kirim email ke",
     "profiles": "Tautan lain",
     "emailLabel": "Email",
@@ -110,7 +117,8 @@
   },
   "blog": {
     "heading": "Catatan",
-    "empty": "Belum ada catatan yang dipublikasikan.",
+    "empty": "Di sini saya akan menulis tentang pengembangan web dan keamanan. Catatan pertama saya belum terbit.",
+    "projectsLink": "Lihat proyek saya",
     "readMore": "Baca catatan"
   },
   "ide": {

@@ -36,7 +36,8 @@
   align-self: start;
   color: var(--recon-body);
   line-height: 1.55;
-  max-width: 30ch;
+  max-width: 38ch;
+  text-wrap: pretty;
 }
 .notes-flow {
   grid-area: 1 / 1 / 3 / 2;

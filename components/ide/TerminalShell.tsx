@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { TMUX_WINDOWS } from "./BufferlineHeader";
 import { PROJECTS } from "@/lib/projects";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
+
+type Resource = { href: string; text: string };
 
 interface OutputLine {
   id: number;
   command?: string;
-  lines: string[];
+  lines: (string | Resource | { command: string; description: string })[];
   tone?: "default" | "accent" | "error";
 }
 
@@ -41,27 +44,32 @@ const ROUTES: Record<
     process.env.NODE_ENV === "development" ? "/recon-gallery" : "/projects",
 };
 
+const email = "adibayu@adibayuluthfiansyah.dev";
+const projectName = (slug: string) => slug.split("-")[0];
 const COMMAND_LIST = [
-  "help",
-  "inspect adibayu",
-  "whoami",
-  "neofetch",
-  "ls",
-  "ls | grep rust",
-  "cd about",
-  "cd projects",
-  "cd blog",
-  "cd resume",
-  "cd contact",
-  "cat about.md",
-  "certs",
-  "cat contact",
-  "lang en",
-  "lang id",
-  "clear",
+  "help", "inspect adibayu", "whoami", "neofetch", "ls", "ls projects",
+  "ls | grep rust", "cat about.md", "cat contact", "certs",
+  "lang en", "lang id", "clear", "history", "pwd",
+  "stack", "experience", "education", "projects --list", "download cv", "theme", "ocean",
+  ...PROJECTS.map(({slug}) => "inspect " + projectName(slug)),
+  ...Object.keys(ROUTES).map(route => "cd " + route),
+  ...PROJECTS.map(({slug}) => "open " + projectName(slug)),
 ];
 
-const QUICK_CHIPS = ["inspect adibayu", "ls", "certs", "cd projects"];
+const shortcuts = ["help", "inspect adibayu", "ls projects", "certs"];
+
+function correction(query: string) {
+  if (query.length < 3) return;
+  return [...COMMAND_LIST, ...Object.keys(ROUTES)].find(word => {
+    if (Math.abs(word.length - query.length) > 1) return false;
+    let i = 0;
+    while (i < word.length && word[i] === query[i]) i++;
+    if (word.length !== query.length)
+      return word.slice(i + Number(word.length > query.length)) === query.slice(i + Number(query.length > word.length));
+    return word.slice(i + 1) === query.slice(i + 1) ||
+      (word[i] === query[i + 1] && word[i + 1] === query[i] && word.slice(i + 2) === query.slice(i + 2));
+  });
+}
 
 export default function TerminalShell({
   compact = false,
@@ -81,16 +89,14 @@ export default function TerminalShell({
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [output, setOutput] = useState<OutputLine[]>([
-    {
-      id: 0,
-      lines: [
-        isId
-          ? "Ketik 'help' atau 'inspect adibayu' untuk mulai."
-          : "Type 'help' or 'inspect adibayu' to start.",
-      ],
-    },
-  ]);
+  const [output, setOutput] = useState<OutputLine[]>([]);
+  const [copied, setCopied] = useState<number>();
+  const draft = useRef("");
+  const query = input.trimStart().toLowerCase();
+  const matches = query ? COMMAND_LIST.filter(item => item.startsWith(query) && item !== query) : [];
+  const suggestions = query ? matches.slice(0, 4) : shortcuts;
+
+  const ghost = matches[0] && input === query ? matches[0].slice(input.length) : "";
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -103,26 +109,25 @@ export default function TerminalShell({
   }, [autoFocus]);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    const log = scrollRef.current;
+    const latest = log?.lastElementChild;
+    if (log && latest) log.scrollTop = log.scrollHeight - Math.max(log.clientHeight, latest.clientHeight + 24);
   }, [output]);
 
   const pushOutput = (
     command: string,
-    lines: string[],
+    lines: OutputLine["lines"],
     tone: OutputLine["tone"] = "default",
   ) => {
-    setOutput((prev) => [
-      ...prev.slice(-14),
-      { id: nextId.current++, command, lines, tone },
-    ]);
+    const entry = { id: nextId.current++, command, lines, tone };
+    setOutput((prev) => [...prev.slice(-14), entry]);
   };
 
   const runCommand = (raw: string) => {
     const trimmed = raw.trim();
     if (!trimmed) return;
 
+    draft.current = "";
     setHistory((prev) => [trimmed, ...prev.slice(0, 19)]);
     setHistoryIndex(-1);
     setInput("");
@@ -137,32 +142,77 @@ export default function TerminalShell({
     }
 
     if (cmd === "help" || cmd === "?") {
-      pushOutput(
-        trimmed,
-        isId
-          ? [
-              "inspect adibayu -> ringkasan profil, stack & bukti keamanan",
-              "whoami          -> identitas & lokasi",
-              "ls              -> daftar halaman",
-              "ls | grep rust  -> cari proyek Rust",
-              "cd <target>     -> pindah halaman (home, about, projects, resume, contact, blog)",
-              "certs           -> buka sertifikat CSIRT BMKG",
-              "cat contact     -> email & profil",
-              "lang <en|id>    -> ganti bahasa",
-              "clear           -> bersihkan terminal",
-            ]
-          : [
-              "inspect adibayu -> profile summary, stack & security evidence",
-              "whoami          -> identity & location",
-              "ls              -> list pages",
-              "ls | grep rust  -> find Rust projects",
-              "cd <target>     -> navigate (home, about, projects, resume, contact, blog)",
-              "certs           -> open BMKG CSIRT evidence",
-              "cat contact     -> email & verified profiles",
-              "lang <en|id>    -> switch language",
-              "clear           -> clear output",
-            ],
-      );
+      const commands = [
+        ["ls", "Daftar halaman", "List pages"],
+        ["ls projects", "Daftar proyek", "List projects"],
+        ["open creed", "Buka proyek", "Open a project"],
+        ["ls | grep rust", "Cari proyek Rust", "Find Rust projects"],
+        ["inspect adibayu", "Profil dan teknologi", "Profile and tools"],
+        ["inspect riffkernel", "Detail proyek", "Project details"],
+        ["stack", "Teknologi", "Languages and tools"],
+        ["experience", "Pengalaman", "Experience"],
+        ["education", "Pendidikan", "Education"],
+        ["download cv", "Unduh CV (PDF)", "Download CV (PDF)"],
+        ["theme", "Palet warna", "Colour palette"],
+        ["cd about", "Buka profil", "Open About"],
+        ["cat contact", "Email dan akun sosial", "Email and social links"],
+        ["certs", "Sertifikat BMKG", "BMKG certificate"],
+        [isId ? "lang en" : "lang id", "Ganti ke bahasa Inggris", "Switch to Indonesian"],
+        ["pwd", "Halaman saat ini", "Current page"],
+        ["history", "Riwayat perintah", "Command history"],
+        ["clear", "Bersihkan layar", "Clear the screen"],
+      ];
+      pushOutput(trimmed, commands.map(([command, id, en]) => ({
+        command, description: isId ? id : en,
+      })));
+      return;
+    }
+    if (cmd === "history" || cmd === "pwd") {
+      pushOutput(trimmed, cmd === "pwd" ? ["~" + pathname] : history.length
+        ? history.slice().reverse().map((line, i) => `${i + 1}  ${line}`)
+        : [isId ? "Belum ada perintah." : "No commands yet."]);
+      return;
+    }
+
+    if (cmd === "inspect" && arg && arg !== "adibayu") {
+      const project = PROJECTS.find(({slug}) => slug === arg || projectName(slug) === arg);
+      if (!project) {
+        pushOutput(trimmed, [isId ? "Proyek tidak ditemukan." : "Project not found.",
+          {command: "ls projects", description: isId ? "Daftar proyek" : "List projects"}], "error");
+        return;
+      }
+      pushOutput(trimmed, [
+        isId ? project.statusId : project.statusEn,
+        {command: "open " + projectName(project.slug), description: isId ? "Lihat proyek" : "View project"},
+        {href: project.url, text: project.url.replace("https://", "")},
+      ]);
+      return;
+    }
+    if (cmd === "stack") {
+      pushOutput(trimmed, ["TypeScript · Go · Rust", "Next.js · PostgreSQL · Docker"]);
+      return;
+    }
+    if (cmd === "experience") {
+      pushOutput(trimmed, [
+        isId ? "Magang frontend · Nov 2025 – Jan 2026" : "Frontend internship · Nov 2025 – Jan 2026",
+        "Dinas Sosial Kabupaten Kubu Raya",
+        {command: "open dinsos", description: isId ? "Lihat arsip digital" : "View the digital archive"},
+      ]);
+      return;
+    }
+    if (cmd === "education") {
+      pushOutput(trimmed, ["Universitas Muhammadiyah Pontianak",
+        isId ? "S1 Teknik Informatika · 2022–2026" : "B.Sc. in Informatics Engineering · 2022–2026"]);
+      return;
+    }
+    if (cmd === "download" && arg === "cv") {
+      pushOutput(trimmed, [{href: "/CV.pdf", text: isId ? "Unduh CV (PDF)" : "Download CV (PDF)"}]);
+      return;
+    }
+    if (cmd === "theme" || cmd === "ocean") {
+      pushOutput(trimmed, cmd === "theme"
+        ? ["#061115  #8DDFD1  #F1EFE3  #E1EE98", {command: "ocean", description: isId ? "Ikuti arus" : "Follow the current"}]
+        : ["     .-~~~-.     °", "    (_______)  ·", "     ) ) ( (", "    ( (   ) )"], "accent");
       return;
     }
 
@@ -204,11 +254,14 @@ export default function TerminalShell({
     }
 
     const filter = trimmed.match(/^ls\s*\|\s*grep\s+(.+)$/i);
-    if (filter) {
-      const rows = PROJECTS.map(
-        (project) =>
-          project.slug + "   " + (isId ? project.statusId : project.statusEn),
-      ).filter((row) => row.toLowerCase().includes(filter[1].toLowerCase()));
+    if (filter || (cmd === "projects" && arg === "--list") || (cmd === "ls" && /^projects\/?$/.test(arg))) {
+      const rows = PROJECTS.filter(project =>
+        !filter || [project.slug, project.statusId, project.statusEn].some(value =>
+          value.toLowerCase().includes(filter[1].toLowerCase())),
+      ).map(project => ({
+        command: "open " + projectName(project.slug),
+        description: isId ? project.statusId : project.statusEn,
+      }));
       pushOutput(
         trimmed,
         rows.length ? rows : [isId ? "Tidak ada hasil" : "No matches"],
@@ -217,24 +270,9 @@ export default function TerminalShell({
     }
 
     if (cmd === "ls" || cmd === "dir") {
-      pushOutput(
-        trimmed,
-        isId
-          ? [
-              "drwxr-xr-x  projects/   (CREED, RiffKernel, PoseStrip, Dinsos, Invoicing)",
-              "-rw-r--r--  about.md    (profil teknis & pengalaman)",
-              "-rw-r--r--  resume.md   (CV & unduh PDF)",
-              "-rw-r--r--  contact     (email dan profil)",
-              "drwxr-xr-x  blog/       (catatan riset)",
-            ]
-          : [
-              "drwxr-xr-x  projects/   (CREED, RiffKernel, PoseStrip, Dinsos, Invoicing)",
-              "-rw-r--r--  about.md    (profile and experience)",
-              "-rw-r--r--  resume.md   (CV & PDF download)",
-              "-rw-r--r--  contact     (email and profiles)",
-              "drwxr-xr-x  blog/       (research notes)",
-            ],
-      );
+      pushOutput(trimmed, TMUX_WINDOWS.map(win =>
+        `${win.key}  ${win.href.padEnd(11)} ${isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}`,
+      ));
       return;
     }
 
@@ -244,7 +282,7 @@ export default function TerminalShell({
       return;
     }
 
-    if (cmd === "cat") {
+    if (cmd === "cat" || (cmd === "contact" && !arg)) {
       if (arg === "about" || arg === "about.md") {
         pushOutput(trimmed, [
           isId
@@ -253,12 +291,12 @@ export default function TerminalShell({
         ]);
         return;
       }
-      if (arg === "contact" || arg === ".contacts" || arg === "contacts") {
+      if (cmd === "contact" || arg === "contact" || arg === ".contacts" || arg === "contacts") {
         pushOutput(trimmed, [
-          "email     : adibayu@adibayuluthfiansyah.dev",
-          "github    : github.com/Adibayuluthfiansyah",
-          "linkedin  : linkedin.com/in/adibayuluthfiansyah",
-          "instagram : @adibayuluthfiansyah",
+          {href: "mailto:" + email, text: email},
+          {href: "https://github.com/Adibayuluthfiansyah", text: "GitHub"},
+          {href: "https://www.linkedin.com/in/adibayuluthfiansyah/", text: "LinkedIn"},
+          {href: "https://instagram.com/adibayuluthfiansyah", text: "Instagram"},
         ]);
         return;
       }
@@ -291,23 +329,37 @@ export default function TerminalShell({
       return;
     }
 
+    const page = TMUX_WINDOWS.find(win => win.key === trimmed);
+    if (page) {
+      navigate(page.href, { mode: "terminal" });
+      onNavigate?.();
+      return;
+    }
+
     if (cmd === "cd" || cmd === "open" || cmd === "go") {
-      const target = Object.hasOwn(ROUTES, arg) ? ROUTES[arg] : undefined;
+      const project = PROJECTS.find(({ slug }) => slug === arg || projectName(slug) === arg);
+      if (project) {
+        if (pathname === "/projects") {
+          const hash = `#${project.slug}`;
+          if (window.location.hash !== hash) {
+            const oldURL = window.location.href;
+            window.history.pushState(null, "", hash);
+            window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: window.location.href }));
+          }
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } else {
+          navigate(`/projects#${project.slug}`, { mode: "terminal" });
+        }
+        onNavigate?.();
+        return;
+      }
+      const route = arg === "/" ? "home" : arg.replace(/^\//, "");
+      const target = Object.hasOwn(ROUTES, route) ? ROUTES[route] : undefined;
       if (target) {
         navigate(target, { mode: "terminal" });
         onNavigate?.();
         return;
       }
-      pushOutput(
-        trimmed,
-        [
-          isId
-            ? `cd: rute '${arg}' tidak ditemukan.`
-            : `cd: no such route '${arg}'.`,
-        ],
-        "error",
-      );
-      return;
     }
 
     if (Object.hasOwn(ROUTES, cmd)) {
@@ -316,12 +368,13 @@ export default function TerminalShell({
       return;
     }
 
+    const suggestion = correction(trimmed.toLowerCase());
     pushOutput(
       trimmed,
-      [
+      suggestion ? [isId ? `Maksud Anda “${suggestion}”?` : `Did you mean “${suggestion}”?`] : [
         isId
-          ? `sh: perintah tidak ditemukan: ${cmd}. Ketik 'help'.`
-          : `sh: command not found: ${cmd}. Type 'help'.`,
+          ? `Perintah “${trimmed}” tidak dikenali. Ketik help untuk melihat daftar perintah.`
+          : `Unknown command “${trimmed}”. Type help to see available commands.`,
       ],
       "error",
     );
@@ -329,6 +382,11 @@ export default function TerminalShell({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
+    if (e.ctrlKey && e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      setOutput([]);
+      return;
+    }
     if (e.key === "Enter") {
       e.preventDefault();
       runCommand(input);
@@ -337,6 +395,7 @@ export default function TerminalShell({
     if (e.key === "ArrowUp") {
       e.preventDefault();
       if (!history.length) return;
+      if (historyIndex < 0) draft.current = input;
       const next = Math.min(historyIndex + 1, history.length - 1);
       setHistoryIndex(next);
       setInput(history[next]);
@@ -344,9 +403,10 @@ export default function TerminalShell({
     }
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (historyIndex <= 0) {
+      if (historyIndex < 0) return;
+      if (historyIndex === 0) {
         setHistoryIndex(-1);
-        setInput("");
+        setInput(draft.current);
         return;
       }
       const next = historyIndex - 1;
@@ -355,9 +415,7 @@ export default function TerminalShell({
       return;
     }
     if (e.key === "Tab" && !e.shiftKey) {
-      const q = input.trim().toLowerCase();
-      if (!q) return;
-      const match = COMMAND_LIST.find((c) => c.startsWith(q) && c !== q);
+      const match = matches[0];
       if (match) {
         e.preventDefault();
         setInput(match);
@@ -367,6 +425,12 @@ export default function TerminalShell({
 
   return (
     <div className="flex flex-col bg-recon-bg font-mono text-xs text-recon-fg sm:text-[13px]">
+      {!output.length && (
+        <p className="command-guide">
+          {isId ? "Pilih halaman atau ketik perintah." : "Choose a page or type a command."}
+          <span className="hidden sm:inline">{isId ? "Tab melengkapi · ↑ ↓ riwayat" : "Tab to complete · ↑ ↓ history"}</span>
+        </p>
+      )}
       {output.length > 0 && (
         <div
           ref={scrollRef}
@@ -387,12 +451,34 @@ export default function TerminalShell({
             >
               {entry.command && (
                 <p className="text-recon-fg">
-                  <span className="text-recon-amber">adibayu@estuary</span>
-                  <span className="text-recon-muted">:~$ </span>
+                  <span className="text-recon-amber">$ </span>
                   <span>{entry.command}</span>
+                  {entry.lines.some(line => typeof line !== "string" && "href" in line && line.href.startsWith("mailto:")) && (
+                    <button type="button" className="command-copy" onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(email);
+                        setCopied(entry.id);
+                      } catch { setCopied(-entry.id); }
+                    }}>
+                      {copied === entry.id ? (isId ? "Disalin" : "Copied") : copied === -entry.id
+                        ? (isId ? "Salin manual" : "Select to copy") : (isId ? "Salin email" : "Copy email")}
+                    </button>
+                  )}
                 </p>
               )}
-              {entry.lines.map((line, i) => (
+              {entry.lines.map((line, i) => typeof line !== "string" && "href" in line ? (
+                <a key={line.href} className="command-link" href={line.href}
+                  download={line.href === "/CV.pdf" || undefined}
+                  target={line.href.startsWith("https:") ? "_blank" : undefined} rel="noopener noreferrer">
+                  {line.text} {line.href.startsWith("https:") && "↗"}
+                </a>
+              ) : typeof line !== "string" ? (
+                <button type="button" className="command-result" key={line.command}
+                  onClick={() => runCommand(line.command)}>
+                  <span>{line.command}</span>
+                  <span>{line.description}</span>
+                </button>
+              ) : (
                 <p
                   key={i}
                   className={`whitespace-pre-wrap break-words pl-2 ${
@@ -411,43 +497,40 @@ export default function TerminalShell({
         </div>
       )}
 
-      <div className="flex items-center gap-2 border-t border-recon-border bg-recon-surface px-4 py-2.5">
+      <div className="command-entry">
         <label htmlFor="recon-shell-input" className="sr-only">
           {isId ? "Perintah terminal" : "Terminal command"}
         </label>
-        <span aria-hidden="true" className="shrink-0 select-none">
-          <span className="hidden text-recon-amber sm:inline">
-            adibayu@estuary
-          </span>
-          <span className="text-recon-muted">:~$</span>
-        </span>
-        <input
-          id="recon-shell-input"
-          ref={inputRef}
-          type="text"
-          maxLength={256}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          spellCheck={false}
-          autoCapitalize="none"
-          autoComplete="off"
-          placeholder={isId ? "Coba help atau ls" : "Try help or ls"}
-          className="min-h-10 w-full bg-transparent text-base text-recon-fg placeholder:text-recon-muted/70 sm:min-h-8 sm:text-[13px]"
-        />
+        <span aria-hidden="true">$</span>
+        <div className="command-field">
+          {ghost && <span aria-hidden="true"><b>{input}</b>{ghost}</span>}
+          <input
+            id="recon-shell-input"
+            ref={inputRef}
+            type="text"
+            maxLength={256}
+            value={input}
+            onChange={(e) => { setInput(e.target.value); setHistoryIndex(-1); }}
+            autoCorrect="off"
+            enterKeyHint="go"
+            onKeyDown={handleKeyDown}
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            placeholder="open posestrip"
+            className="min-h-10 w-full bg-transparent text-base text-recon-fg placeholder:text-recon-muted/70 sm:min-h-8 sm:text-[13px]"
+          />
+        </div>
+        <button type="button" aria-label={isId ? "Jalankan perintah" : "Run command"}
+          disabled={!input.trim()} onClick={() => runCommand(input)}>↵</button>
       </div>
-
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-recon-border/80 px-4 py-2.5">
-        {QUICK_CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            onClick={() => runCommand(chip)}
-            className="inline-flex min-h-9 cursor-pointer items-center border border-recon-border bg-recon-surface px-2.5 py-1 text-xs text-recon-body transition-colors hover:border-recon-amber hover:text-recon-amber sm:min-h-8 sm:text-[11px]"
-          >
-            {chip}
+      <div className="command-suggestions">
+        {suggestions.map(command => (
+          <button key={command} type="button" onClick={() => runCommand(command)}>
+            {command}
           </button>
         ))}
+        {!suggestions.length && <button type="button" onClick={() => runCommand("help")}>help</button>}
       </div>
     </div>
   );

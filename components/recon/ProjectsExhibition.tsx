@@ -5,8 +5,9 @@ import { useVimKeys } from "@/components/ide/useVimKeys";
 import PelagicPreview, { type BellFrame } from "./PelagicPreview";
 import CreedExhibit from "./CreedExhibit";
 import Currents from "@/components/ide/Currents";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, X, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
+import { Link } from "@/i18n/routing";
 
 export interface ExhibitionProject {
   id: string;
@@ -14,6 +15,7 @@ export interface ExhibitionProject {
   title: string;
   type: string;
   summary: string;
+  takeaway: string;
   description: string;
   techStack: string[];
   images: readonly string[];
@@ -207,10 +209,12 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
 function PoseStripDemo({
   images,
   alts,
+  onExpand,
   isId,
 }: {
   images: readonly string[];
   alts: string[];
+  onExpand: (index: number) => void;
   isId: boolean;
 }) {
   const [printKey, setPrintKey] = useState(0);
@@ -223,16 +227,20 @@ function PoseStripDemo({
         <button
           type="button"
           onClick={() => setPrintKey((k) => k + 1)}
-          className="min-h-9 cursor-pointer border border-recon-border px-3 text-recon-fg hover:border-recon-amber hover:text-recon-amber"
+          className="min-h-9 cursor-pointer border border-recon-border px-3 text-recon-fg hover:border-recon-amber hover:text-recon-amber motion-reduce:hidden"
         >
-          {isId ? "Cetak ulang strip" : "Reprint strip"}
+          {isId ? "Putar ulang" : "Replay preview"}
         </button>
       </div>
       <div key={printKey} className="recon-strip-print grid grid-cols-3 gap-2">
         {images.slice(0, 3).map((src, i) => (
-          <div
+          <button
+            type="button"
             key={src}
-            className="relative aspect-[4/3] overflow-hidden bg-recon-surface"
+            aria-haspopup="dialog"
+            aria-label={(isId ? "Perbesar gambar " : "Enlarge image ") + (alts[i] ?? i + 1)}
+            className="strip-frame"
+            onClick={() => onExpand(i)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -241,11 +249,27 @@ function PoseStripDemo({
               loading="lazy"
               className="h-full w-full object-cover"
             />
-          </div>
+            <Expand size={16} aria-hidden="true" />
+          </button>
         ))}
       </div>
     </div>
   );
+}
+
+function ArchiveDemo({ isId }: { isId: boolean }) {
+  const steps = isId
+    ? [
+        { label: "01. Pilih berkas", detail: "Staf memilih agenda-rapat.pdf dari perangkat." },
+        { label: "02. Unggah", detail: "Berkas masuk ke daftar dokumen terbaru di dasbor." },
+        { label: "03. Cek status", detail: "Staf membuka agenda-rapat.pdf untuk memastikan berkas sudah tersimpan." },
+      ]
+    : [
+        { label: "01. Choose file", detail: "A staff member selects meeting-agenda.pdf on their device." },
+        { label: "02. Upload", detail: "The file appears in the list of recent documents on the dashboard." },
+        { label: "03. Check status", detail: "The staff member opens meeting-agenda.pdf to confirm the archive saved it." },
+      ];
+  return <WorkflowDemo title={isId ? "Simulasi pengarsipan" : "Sample filing workflow"} steps={steps} />;
 }
 
 function InvoicingWorkflowDemo({ isId }: { isId: boolean }) {
@@ -286,19 +310,26 @@ function InvoicingWorkflowDemo({ isId }: { isId: boolean }) {
           detail: "The invoice is marked as paid.",
         },
       ];
+  return <WorkflowDemo title={isId ? "Contoh tagihan" : "Sample invoice"} steps={steps} />;
+}
+
+function WorkflowDemo({ title, steps }: {
+  title: string;
+  steps: { label: string; detail: string }[];
+}) {
   const [stepIdx, setStepIdx] = useState(0);
 
   return (
     <div className="space-y-3 border-t border-recon-border pt-4 font-mono text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-recon-amber">
-          {isId ? "Contoh tagihan" : "Sample invoice"}
+          {title}
         </span>
         <span className="text-recon-muted tabular-nums">
           {stepIdx + 1}/{steps.length}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className={steps.length === 3 ? "grid gap-2 sm:grid-cols-3" : "grid grid-cols-2 gap-2 sm:grid-cols-4"}>
         {steps.map((s, idx) => (
           <button
             key={s.label}
@@ -315,9 +346,117 @@ function InvoicingWorkflowDemo({ isId }: { isId: boolean }) {
           </button>
         ))}
       </div>
-      <p className="text-recon-body">{steps[stepIdx].detail}</p>
+      <p className="text-recon-body" aria-live="polite">{steps[stepIdx].detail}</p>
     </div>
   );
+}
+
+const fit = { scale: 1, x: 0, y: 0 };
+
+function touchPosition(touches: React.TouchList) {
+  const a = touches[0], b = touches[1] ?? a;
+  return {
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+    distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+  };
+}
+
+function useGalleryZoom() {
+  const photo = useRef<HTMLImageElement>(null);
+  const view = useRef(fit);
+  const [zoomed, setZoomed] = useState(false);
+  const gesture = useRef<{
+    origin: ReturnType<typeof touchPosition>;
+    start: typeof fit;
+    swipe: boolean;
+  } | null>(null);
+  const lastTap = useRef({ time: -Infinity, x: 0, y: 0 });
+
+  function apply({ scale, x, y }: typeof fit) {
+    const img = photo.current;
+    if (!img || !img.naturalWidth) return;
+    const w = img.clientWidth, h = img.clientHeight;
+    const ratio = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+    const limitX = Math.max(0, (img.naturalWidth * ratio * scale - w) / 2);
+    const limitY = Math.max(0, (img.naturalHeight * ratio * scale - h) / 2);
+    x = Math.max(-limitX, Math.min(limitX, x));
+    y = Math.max(-limitY, Math.min(limitY, y));
+    if ((scale > 1) !== (view.current.scale > 1)) setZoomed(scale > 1);
+    view.current = { scale, x, y };
+    img.style.transform = scale === 1 ? "" : `translate3d(${x}px,${y}px,0) scale(${scale})`;
+  }
+
+  function reset() {
+    gesture.current = null;
+    lastTap.current.time = -Infinity;
+    view.current = fit;
+    if (photo.current) photo.current.style.transform = "";
+    setZoomed(false);
+  }
+
+  function toggle(x?: number, y?: number) {
+    const box = photo.current?.parentElement?.getBoundingClientRect();
+    if (!box || view.current.scale > 1) return reset();
+    const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    apply({ scale: 2.5, x: (cx - (x ?? cx)) * 1.5, y: (cy - (y ?? cy)) * 1.5 });
+  }
+
+  function begin(touches: React.TouchList, swipe: boolean) {
+    gesture.current = {
+      origin: touchPosition(touches), start: view.current,
+      swipe: swipe && touches.length === 1 && view.current.scale === 1,
+    };
+  }
+
+  function move(touches: React.TouchList) {
+    const box = photo.current?.parentElement?.getBoundingClientRect();
+    const g = gesture.current;
+    if (!box || !g || g.swipe || !touches.length) return;
+    const { origin, start } = g;
+    const point = touchPosition(touches);
+    const scale = origin.distance
+      ? Math.min(5, Math.max(1, start.scale * point.distance / origin.distance))
+      : start.scale;
+    const factor = scale / start.scale;
+    const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+    apply({
+      scale,
+      x: point.x - cx - (origin.x - cx - start.x) * factor,
+      y: point.y - cy - (origin.y - cy - start.y) * factor,
+    });
+  }
+
+  function end(event: React.TouchEvent, step: (direction: number) => void) {
+    const g = gesture.current;
+    if (!g) return;
+    if (event.touches.length) return begin(event.touches, false);
+    gesture.current = null;
+    const { clientX: x, clientY: y } = event.changedTouches[0];
+    const dx = x - g.origin.x, dy = y - g.origin.y;
+    if (g.swipe && Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) {
+      step(dx < 0 ? 1 : -1);
+    } else if (Math.hypot(dx, dy) < 10 && (g.swipe || g.start.scale > 1)) {
+      const time = performance.now();
+      const tap = lastTap.current;
+      if (time - tap.time < 320 && Math.hypot(x - tap.x, y - tap.y) < 32) {
+        tap.time = -Infinity;
+        toggle(x, y);
+      } else lastTap.current = { time, x, y };
+    }
+  }
+
+  useEffect(() => {
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, []);
+
+  function pan(dx: number, dy: number) {
+    const { scale, x, y } = view.current;
+    if (scale > 1) apply({ scale, x: x + dx, y: y + dy });
+  }
+
+  return [photo, { zoomed, toggle, reset, begin, move, end, pan, cancel: () => { gesture.current = null; } }] as const;
 }
 
 export default function ProjectsExhibition({
@@ -330,7 +469,7 @@ export default function ProjectsExhibition({
   isId: boolean;
 }) {
   const [{ activeIndex, imgIndex }, setSelection] = useState({ activeIndex: -1, imgIndex: 0 });
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const [photo, zoom] = useGalleryZoom();
   const bellFrame = useRef<BellFrame | null>(null);
   const viewer = useRef<HTMLDialogElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -385,9 +524,15 @@ export default function ProjectsExhibition({
 
   const active = projects[activeIndex] ?? projects[0];
   if (!active) return null;
-
+  const next = projects[(Math.max(0, activeIndex) + 1) % projects.length];
   const count = active.images.length;
+  const openGallery = (index: number) => {
+    if (index !== imgIndex) setSelection({ activeIndex, imgIndex: index });
+    viewer.current?.showModal();
+  };
   const stepImage = (direction: number) => {
+    if (count < 2) return;
+    zoom.reset();
     setSelection(current => ({
       ...current,
       imgIndex: (current.imgIndex + direction + count) % count,
@@ -401,7 +546,13 @@ export default function ProjectsExhibition({
     "project-3": "o7ong",
   };
   return (
-    <div className="editions">
+    <div className="editions" data-resolving={activeIndex < 0 || undefined}>
+      {/* Let CSS distinguish deep links before hydration without scrolling the list. */}
+      {projects.slice(1).map(({ id, slug }) => (
+        <span key={slug} hidden className="project-fragment" id={slug}>
+          {id !== slug && <span id={id} />}
+        </span>
+      ))}
       <div className="river-map river-projects">
         <Currents index={activeIndex} bellFrame={bellFrame} />
         <h1>{isId ? "Proyek" : "Projects"}</h1>
@@ -429,7 +580,7 @@ export default function ProjectsExhibition({
             aria-label={
               (isId ? "Perbesar gambar " : "Enlarge image of ") + active.title
             }
-            onClick={() => viewer.current?.showModal()}
+            onClick={() => openGallery(imgIndex)}
           >
             {activeIndex >= 0 && <PelagicPreview frame={bellFrame} src={activeImageSrc} alt={activeImageAlt} />}
             <Expand className="preview-expand" aria-hidden="true" size={20} />
@@ -439,7 +590,17 @@ export default function ProjectsExhibition({
             aria-modal="true"
             aria-label={active.title}
             className="fullProof"
+            onClose={zoom.reset}
             onKeyDown={event => {
+              if (zoom.zoomed && event.key.startsWith("Arrow") && (event.shiftKey || count === 1)) {
+                event.preventDefault();
+                event.stopPropagation();
+                zoom.pan(
+                  event.key === "ArrowLeft" ? 48 : event.key === "ArrowRight" ? -48 : 0,
+                  event.key === "ArrowUp" ? 48 : event.key === "ArrowDown" ? -48 : 0,
+                );
+                return;
+              }
               if (count < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
               event.preventDefault();
               event.stopPropagation();
@@ -450,34 +611,50 @@ export default function ProjectsExhibition({
                 event.currentTarget.close();
             }}
           >
-            <button
-              type="button"
-              aria-label={isId ? "Tutup gambar" : "Close image"}
-              onClick={() => viewer.current?.close()}
+            <div className="proof-heading">
+              <span>{activeImageAlt}</span>
+              <button
+                type="button"
+                aria-label={zoom.zoomed
+                  ? isId ? "Ukuran awal" : "Fit image"
+                  : isId ? "Perbesar" : "Zoom in"}
+                onClick={() => zoom.toggle()}
+              >
+                {zoom.zoomed ? <ZoomOut size={20} /> : <ZoomIn size={20} />}
+              </button>
+              <button
+                type="button"
+                aria-label={isId ? "Tutup gambar" : "Close image"}
+                onClick={() => viewer.current?.close()}
+              >
+                <X />
+              </button>
+            </div>
+            <div
+              className="proof-stage"
+              data-zoomed={zoom.zoomed || undefined}
+              onPointerDown={event => {
+                if (zoom.zoomed && event.pointerType === "mouse") event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={event => {
+                if (event.pointerType === "mouse" && event.buttons === 1) zoom.pan(event.movementX, event.movementY);
+              }}
+              onTouchStart={event => zoom.begin(event.touches, true)}
+              onTouchMove={event => zoom.move(event.touches)}
+              onTouchEnd={event => zoom.end(event, stepImage)}
+              onTouchCancel={zoom.cancel}
             >
-              <X />
-            </button>
-            <Image
-              key={activeImageSrc}
-              onTouchStart={({ touches }) => {
-                swipeStart.current = touches.length === 1
-                  ? { x: touches[0].clientX, y: touches[0].clientY } : null;
-              }}
-              onTouchCancel={() => { swipeStart.current = null; }}
-              onTouchEnd={({ changedTouches }) => {
-                const start = swipeStart.current;
-                swipeStart.current = null;
-                if (!start || count < 2) return;
-                const dx = changedTouches[0].clientX - start.x;
-                const dy = changedTouches[0].clientY - start.y;
-                if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) stepImage(dx < 0 ? 1 : -1);
-              }}
-              src={activeImageSrc}
-              alt={activeImageAlt}
-              width={1600}
-              height={980}
-              unoptimized
-            />
+              <Image
+                key={activeImageSrc}
+                ref={photo}
+                src={activeImageSrc}
+                alt={activeImageAlt}
+                width={1600}
+                height={980}
+                draggable={false}
+                unoptimized
+              />
+            </div>
             {count > 1 && (
               <div className="proof-controls">
                 <button type="button" aria-label={isId ? "Gambar sebelumnya" : "Previous image"} onClick={() => stepImage(-1)}>
@@ -494,7 +671,7 @@ export default function ProjectsExhibition({
             <span className="project-summary" aria-live="polite" aria-atomic="true">
               <span key={active.slug}>{active.summary}</span>
             </span>
-            <span>{active.type}</span>
+            <span>{active.type.replaceAll(" · ", "\u00a0· ")}</span>
             {active.images.length > 1 && (
               <div>
                 {active.images.map((src, i) => (
@@ -516,7 +693,7 @@ export default function ProjectsExhibition({
           <a href={`#project-info-${active.slug}`}>
             {isId ? "Detail proyek" : "Project details"} ↓
           </a>
-          <a href="#security">BMKG ↘</a>
+          <a href="#security">{isId ? "Apresiasi" : "Recognition"} ↘</a>
         </div>
       </div>
 
@@ -526,19 +703,31 @@ export default function ProjectsExhibition({
         ))}
         <div className="editionLead">
           <div>
+            <p className="case-index">
+              {String(Math.max(0, activeIndex) + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+              <span>{active.type.replaceAll(" · ", "\u00a0· ")}</span>
+            </p>
             <h2
               aria-live="polite"
               className={active.title.length > 16 ? "longTitle" : ""}
             >
               {active.title}
             </h2>
+            <p className="case-takeaway">{active.takeaway}</p>
           </div>
           <div>
             <p>{active.description}</p>
-            <p>{active.techStack.join(" · ")}</p>
-            <a href={active.url} target="_blank" rel="noopener noreferrer">
-              {active.actionLabel} ↗
-            </a>
+            <p>{active.techStack.join("\u00a0· ")}</p>
+            <div className="case-actions">
+              <a href={active.url} target="_blank" rel="noopener noreferrer">
+                {active.actionLabel} ↗
+              </a>
+              <button type="button" aria-haspopup="dialog" onClick={() => openGallery(imgIndex)}>
+                <Expand size={15} aria-hidden="true" />
+                {isId ? "Lihat gambar" : count === 1 ? "View image" : "View images"}
+                {count > 1 && ` (${count})`}
+              </button>
+            </div>
           </div>
         </div>
         <div className="editionDemo">
@@ -548,10 +737,21 @@ export default function ProjectsExhibition({
             <PoseStripDemo
               images={active.images}
               alts={active.imageAlts}
+              onExpand={openGallery}
               isId={isId}
             />
           )}
+          {active.id === "project-2" && <ArchiveDemo isId={isId} />}
           {active.id === "project-3" && <InvoicingWorkflowDemo isId={isId} />}
+        </div>
+        <div className="case-footer">
+          <Link href="/contact" prefetch={false}>
+            {isId ? "Diskusikan proyek Anda" : "Discuss your project"} ↗
+          </Link>
+          <a className="case-next" href={`#project-info-${next.slug}`}>
+            <span>{isId ? "Proyek berikutnya" : "Next project"}</span>
+            <strong>{labels[next.id] ?? next.title} →</strong>
+          </a>
         </div>
       </article>
 
@@ -571,6 +771,7 @@ export default function ProjectsExhibition({
             />
           )}
           <div>
+            <span className="security-label">{isId ? "Penghargaan · Keamanan web" : "Recognition · Web security"}</span>
             <h2 id="security-evidence-heading">{cert.title}</h2>
             <p>{cert.description}</p>
             {cert.url && (

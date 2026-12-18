@@ -6,7 +6,9 @@ import { Pause, Play } from "lucide-react";
 import { useVimKeys } from "./useVimKeys";
 
 type Point = [number, number];
-type Stream = { points: Point[]; fibers: Point[][]; offsets: Float32Array; sway: Float32Array };
+type Stream = { points: Point[]; fibers: Float64Array[]; offsets: Float32Array; sway: Float32Array };
+// Retain only the five centre lines for a direct Home ↔ Projects navigation.
+let outgoing: { projects: boolean; at: number; width: number; paths: Point[][] } | undefined;
 
 const pauseKey = "currents:paused";
 let sessionPaused: boolean | undefined;
@@ -106,6 +108,11 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
   const titles = buttons.map(button => button.querySelector("strong")!);
   let introComplete = false;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let crossing = outgoing && outgoing.projects !== projects && outgoing.width === innerWidth
+    && performance.now() - outgoing.at < 800 && !reduced.matches && !readPause()
+    && !location.hash.startsWith("#project-info-") && location.hash !== "#security"
+    ? outgoing.paths : undefined;
+  outgoing = undefined;
   let lines: Stream[] = [],
     nodes: Point[] = [],
     w = 0,
@@ -197,7 +204,13 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
         mouth = rect.top - mapBox.top + rect.height * (phone ? 0.58 : 0.27 + i * 0.095);
         bend = Math.min((ex - sx) * 0.117, 30);
       }
-      const sections = Array.from({ length: 97 }, (_, n) => {
+      const count = projects || phone ? 19 : 25;
+      const layers = Array.from({ length: count }, (_, j) =>
+        ((j + .36 * sin(j * 13 + i)) * 2) / count - 1,
+      );
+      const fibers = layers.map(() => new Float64Array(97 * 2));
+      const points: Point[] = [];
+      for (let n = 0; n < 97; n++) {
         const u = n / 96;
         const t = landscape ? u ** 3 : u;
         const s = t * t * (3 - 2 * t);
@@ -207,10 +220,15 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
           const spine = w * 0.055 + (sx - w * 0.055) * (1 - u) ** 12;
           const x = spine + (ex - spine) * turn ** 2;
           const y = mouth + (ey - mouth) * s;
-          return (l: number): Point => [
-            x + wave * w * (0.012 * (2 - i) + 0.018 * l),
-            y + wave * l * (8 + turn * 26),
-          ];
+          const center = x + wave * w * .012 * (2 - i);
+          const spreadX = wave * w * .018;
+          const spreadY = wave * (8 + turn * 26);
+          points.push([center, y]);
+          for (let j = 0; j < count; j++) {
+            fibers[j][2 * n] = center + spreadX * layers[j];
+            fibers[j][2 * n + 1] = y + spreadY * layers[j];
+          }
+          continue;
         }
         const a = wave * bend;
         const drift = (i - 2) * 0.061;
@@ -227,19 +245,21 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
         const spread = (1 - s) * (projects ? .023 : .046) * h;
         const twist = .4 + .19 * cos(u * 13 + i * 1.4);
         const ripple = wave * (phone || projects ? .28 : 1);
-        return (l: number): Point => [
-          x + width * (turn + l * .51),
-          y + spread * ((i - 2) * .44 + l) +
-            a * l * (twist + .16 * cos(u * 22 + l * 3)) +
-            ripple * (sin(u * 39 + i + l) * 1.5 + sin(u * 51 - l) * 1.6),
-        ];
-      });
-      const count = projects || phone ? 19 : 25;
-      const sample = (layer: number) => sections.map(section => section(layer));
-      const fibers = Array.from({ length: count }, (_, j) =>
-        sample(((j + 0.36 * sin(j * 13 + i)) * 2) / count - 1),
-      );
-      return { points: sample(0), fibers, offsets: new Float32Array(97), sway: new Float32Array(97) };
+        const centerX = x + width * turn;
+        const centerY = y + spread * (i - 2) * .44;
+        for (let j = 0; j <= count; j++) {
+          const l = layers[j] ?? 0;
+          const px = centerX + width * l * .51;
+          const py = centerY + spread * l + a * l * (twist + .16 * cos(u * 22 + l * 3)) +
+            ripple * (sin(u * 39 + i + l) * 1.5 + sin(u * 51 - l) * 1.6);
+          if (j === count) points.push([px, py]);
+          else {
+            fibers[j][2 * n] = px;
+            fibers[j][2 * n + 1] = py;
+          }
+        }
+      }
+      return { points, fibers, offsets: new Float32Array(97), sway: new Float32Array(97) };
     });
     cancelAnimationFrame(raf);
     last = performance.now();
@@ -250,7 +270,11 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
   );
   const wakeOffsets = new Float32Array(97);
   const rootWeight = Float32Array.from({ length: 97 }, (_, n) => (1 - n / 96) ** 3);
+  // The phase changes per strand, but the distance along the bell stays fixed.
+  const rootSin = Float32Array.from(rootWeight, (weight, n) => weight * sin(n * .22));
+  const rootCos = Float32Array.from(rootWeight, (weight, n) => weight * cos(n * .22));
   const ripple = new Float32Array(97);
+  const disturbance = new Float32Array(97);
   const strandX = new Float32Array(97);
   const strandY = new Float32Array(97);
   const shades = ["#398ba4", "#5ab1bb", "#8ddfd1", "#caffe6"];
@@ -265,6 +289,7 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
     last = t;
     if (!canvas.dataset.ready) {
       if (frame && !frame.querySelector("canvas[data-ready],canvas[data-failed]")) return;
+      if (crossing && !steady) canvas.dataset.crossing = "true";
       canvas.dataset.ready = "true";
     }
     if (steady && projects && clock === 0) clock = 1.6;
@@ -277,13 +302,14 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
       if (cost < 20) stride = 1;
       if (projects || w <= 910) stride = 2;
     }
-    const progress = (clock - selectedAt) / .36;
+    const progress = (clock - selectedAt) / .31;
     const pulse = steady ? 0 : Math.exp(-(((progress - 1) / .49) ** 2));
-    const drift = projects && !steady ? 3 * sin(clock * .86) : 0;
+    const swim = clock + .115 * sin(clock * .69) + .065 * sin(clock * 1.18);
+    const drift = projects && !steady ? 3 * sin(swim * .86) : 0;
     if (projects) {
       for (let n = 0; n < wakeOffsets.length; n++) {
         const u = n / 96;
-        const beat = .5 + .5 * cos(2.12 * (clock - .56 - u * 1.38));
+        const beat = .5 + .5 * cos(2.12 * (swim - .56 - u * 1.38));
         wakeOffsets[n] = (beat ** 3 * bellWidth * .014 + pulse * 2.4) * (1 - u);
       }
     }
@@ -291,13 +317,14 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
     if (bellFrame?.current) {
       tiltX += (aimX - tiltX) * alpha;
       tiltY += (aimY - tiltY) * alpha;
-      roots = bellFrame.current(clock, pulse, steady ? 0 : tiltX, steady ? 0 : tiltY, w <= 910, steady, drift);
+      roots = bellFrame.current(swim, pulse, steady ? 0 : tiltX, steady ? 0 : tiltY, w <= 910, steady, drift);
     }
     traceAt += (projected - traceAt) * alpha;
     skew += ((moving ? 1 : 0) - skew) * alpha;
     ctx.clearRect(0, 0, w, h);
     const amplitude = Math.min(w * 0.018, h * 0.021) * (projects ? 0.58 : 1);
-    const swell = Math.min(w * .043, h * .048) * (.91 + .16 * sin(clock * .31) + .09 * cos(clock * .73));
+    const swell = Math.min(w * .043, h * .048) * (.91 + .16 * sin(clock * .31) + .09 * cos(clock * .73)
+      + .28 * Math.max(0, cos(clock * .225 - 2.4)) ** 6);
     const tideTime = clock + .64 * sin(clock * .41) + .42 * sin(clock * .27);
     if (haze) {
       ctx.save();
@@ -308,7 +335,14 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
       ctx.fillRect(-w * .42, -h * .36, w * .84, h * .72);
       ctx.restore();
     }
+    if (crossing && (steady || clock >= .64)) {
+      crossing = undefined;
+      delete canvas.dataset.crossing;
+    }
     lines.forEach(({ points, fibers, offsets, sway }, i) => {
+      const from = crossing?.[i];
+      const travelLeft = from ? 1 - Math.max(0, (clock - i * .025) / .54) : 0;
+      const carry = travelLeft * travelLeft * (3 - 2 * travelLeft);
       const root = roots?.[i];
       const dx = root ? bellLeft + root.x * bellWidth - points[0][0] : 0;
       const dy = root ? bellTop + root.y * bellWidth * .55 + drift - points[0][1] : 0;
@@ -347,13 +381,19 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
           ripple[n] = windowing[n] * swell * (.055 + .12 * trough + .07 * wake)
             * sin(n * .32 - clock * 2.35 + i + .72 * sin(n * .17 - clock * .82));
         }
-        const pull = steady || skew === 0 || power[i] === 0
+        const pull = steady || skew < .002 || power[i] < .002
           ? 0
           : skew * power[i] * Math.exp(-(((n - traceAt) / 11) ** 2));
+        disturbance[n] = windowing[n] * pull * amplitude;
         const surge = arrival < 1.35
           ? Math.exp(-(((n / 96 - arrival) / .22) ** 2)) : 0;
-        offsets[n] = windowing[n] * (rise - amplitude * (.68 * pull + .85 * surge))
+        offsets[n] = windowing[n] * (rise - amplitude * ((projects ? .68 : 1.08) * pull + .85 * surge))
           + dy * rootWeight[n];
+        if (from) {
+          const weight = carry * Math.min(1, (96 - n) / 23) * (projects ? Math.min(1,n/16) : 1);
+          sway[n] += weight * (from[n][0] - points[n][0] - sway[n]);
+          offsets[n] += weight * (from[n][1] - points[n][1] - offsets[n]);
+        }
       }
       if (root) {
         const length = w <= 910 ? 18 : 44;
@@ -379,31 +419,34 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
         const lift = projects ? 0.88 + 0.21 * sin(clock * 0.57 + j * 0.63 + i) : 1;
         const depth = projects ? 0 : sin(l * 8.7 + i * .83);
         const distant = !projects && depth < -.68;
-        const twist = projects ? 0 : sin(l * 13 + clock * .59 + i);
+        const twist = projects ? 0 : sin(l * 13 + clock * (distant ? .36 : .65) + i);
         const gleam = 0.5 + 0.5 * sin(l * 19 - phase * 1.32 + i * 0.3);
         ctx.globalAlpha = Math.min(1,
           (.32 + .68 * ease) * (0.28 + 0.44 * gleam + 0.22 * power[i]) * (0.5 + 0.5 * sin(l * PI)) * (1 + .23 * depth) * (distant ? .52 : 1));
         ctx.strokeStyle =
           shades[j % 11 === 0 ? 3 : j % 4 === 0 ? 2 : j % 3 === 0 ? 1 : 0];
         ctx.lineWidth = distant ? 1.32 : (j % 9 === 0 ? 1.08 : 0.72) * (1 + .15 * depth);
+        const spread = projects ? (l - .5) * Math.min(13, bellWidth * .019) : 0;
+        const axial = spread && spread * sin(phase + l * 3);
+        const radial = spread && spread * cos(phase + l * 3);
         const undertow = projects ? 0 : swell * (.36 * sin(clock * .52 + i * .74 + l * 3) + .46 * depth);
         ctx.beginPath();
         for (let n = 0; n < 97; n += stride) {
-          const p = fiber[n];
           if (projects) {
             const displacement = offsets[n] * lift + dy * rootWeight[n] * (1 - lift)
-              + rootWeight[n] * (l - .5) * Math.min(13, bellWidth * .019) * sin(phase + n * .22 + l * 3);
-            strandX[n] = p[0] + sway[n];
-            strandY[n] = p[1] + displacement;
+              + rootCos[n] * axial + rootSin[n] * radial;
+            strandX[n] = fiber[2 * n] + sway[n];
+            strandY[n] = fiber[2 * n + 1] + displacement;
             ctx.lineTo(strandX[n], strandY[n]);
             continue;
           }
           // A sample farther along the stream is still responding to an earlier phase.
-          const next = Math.min(96, n + 7);
+          const next = Math.min(96, n + (distant ? 10 : 6));
           const lag = (.5 - .5 * depth) * windowing[n];
-          strandX[n] = p[0] + sway[n] + (sway[next] - sway[n]) * lag;
-          strandY[n] = p[1] + offsets[n] + (offsets[next] - offsets[n]) * lag
-            + (l - .5) * sway[n] * .64 + twist * ripple[n] + undertow * rootWeight[n];
+          strandX[n] = fiber[2 * n] + sway[n] + (sway[next] - sway[n]) * lag;
+          strandY[n] = fiber[2 * n + 1] + offsets[n] + (offsets[next] - offsets[n]) * lag
+            + (l - .5) * sway[n] * .64 + twist * ripple[n] + undertow * rootWeight[n]
+            + disturbance[n] * (.48 * twist - .38 * depth);
           ctx.lineTo(strandX[n], strandY[n]);
         }
         ctx.stroke();
@@ -453,13 +496,17 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
         ctx.fillStyle = "#e1ee98";
         ctx.fill();
       }
-      if (!steady && skew > 0.01) {
+      if (!steady && skew > 0.01 && i === active) {
         const n = Math.round(traceAt);
         ctx.beginPath();
-        ctx.arc(points[n][0] + sway[n], points[n][1] + offsets[n], 5 * skew, 0, 2 * PI);
-        ctx.fillStyle = "#071316";
+        const x = points[n][0] + sway[n], y = points[n][1] + offsets[n];
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, 32);
+        halo.addColorStop(0, "#8ddfd18c");
+        halo.addColorStop(1, "#8ddfd100");
+        ctx.globalAlpha = skew;
+        ctx.arc(x, y, 32, 0, 2 * PI);
+        ctx.fillStyle = halo;
         ctx.fill();
-        ctx.stroke();
       }
     });
     if (steady || clock > 1.5) introComplete = true;
@@ -516,6 +563,13 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
   canvas.style.cursor = "default";
 
   const listeners = new AbortController();
+  if (!projects) {
+    const options = { signal: listeners.signal, passive: true };
+    canvas.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch" && !still()) point(e);
+    }, options);
+    canvas.addEventListener("pointercancel", clearPointer, options);
+  }
   frame?.addEventListener("preview-ready", wake, { signal: listeners.signal });
   frame?.addEventListener("pointermove", (e) => {
     if (still() || e.pointerType === "touch") return;
@@ -573,6 +627,13 @@ function mount(canvas: HTMLCanvasElement, projects: boolean, bellFrame?: FrameRe
       else select(index);
     },
     destroy() {
+      if (!still() && visible && lines.length && scrollY < innerHeight / 3) {
+        outgoing = {
+          projects, at: performance.now(), width: innerWidth,
+          paths: lines.map(({points, sway, offsets}) =>
+            points.map(([x, y], n): Point => [x + sway[n], y + offsets[n]])),
+        };
+      }
       listeners.abort();
       canvas.onpointerleave = canvas.onpointermove = canvas.onclick = null;
 
