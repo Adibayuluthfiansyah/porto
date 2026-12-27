@@ -1,0 +1,29 @@
+---
+title: "Meja yang bergeser sendiri"
+topic: "WebGL / Navigasi"
+description: "Saat Beranda dibuka untuk kedua kalinya, sudut monitor berubah. Petunjuknya ada di detik pertama rekaman."
+---
+
+Buka Beranda, tunggu sampai kamera menjauh dari keyboard, lalu pindah ke halaman lain. Klik logo untuk kembali. Dulu, selama sesaat monitor terlihat miring. Lalu seluruh meja di bawahnya ikut bergeser.
+
+Kalau layar diambil gambarnya setelah adegan selesai, semuanya terlihat rapi. Petunjuknya justru muncul di detik pertama.
+
+## Di antara dua gambar
+
+Beranda punya gambar meja dua dimensi untuk browser yang kesulitan menampilkan adegan 3D. Posisi keyboard di kedua tampilan itu sedikit berbeda. Dalam satu rekaman, gambar dua dimensi sudah terlihat 100 milidetik setelah pengunjung kembali. Saat adegan 3D muncul, monitor mendadak tegak.
+
+<DeskFrames />
+
+Kode Beranda masih mengingat bahwa animasi pembuka sudah pernah diputar. Penanda itu bertahan saat pengunjung pindah halaman. Begitu pengunjung kembali, kamera melewati adegan tombol D. Gambar meja dua dimensi mengisi jeda selama browser menyiapkan tampilan 3D.
+
+Ada penyebab kedua. Saat pengunjung kembali dari bagian bawah CV, Beranda sempat membaca posisi gulir halaman sebelumnya. Angka pertama yang tercatat 1.179 piksel. Satu frame kemudian, angkanya sudah nol.
+
+## Dua cara kembali ke Beranda
+
+Klik logo di CV untuk membuka Beranda dari awal. Saat animasi aktif, tombol merah tetap terlihat sampai kamera siap bergerak. Gambar pertama dan awal animasi kini memperlihatkan objek yang sama.
+
+Tombol Kembali di browser punya tugas lain. Kalau Anda meninggalkan CREED saat membandingkan dua revisi, versi yang terakhir dilihat seharusnya tetap terbuka saat Anda kembali. Karena itu, halaman menyimpan posisi bab dan keadaan baris 02 bersama-sama di entri riwayat browser.
+
+Ada cara sederhana untuk mengujinya. Buka revisi lama, kunjungi CV, lalu tekan Kembali. Sebelum menyentuh apa pun, lihat isi baris kedua.
+
+[Coba kembali ke revisi lama di CREED](/id#creed)

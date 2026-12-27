@@ -25,24 +25,14 @@ export default function NotFound() {
 
   return (
     <IdeShell>
-      <section className="workspace-page">
-        <div className="terminal-window tui-pane max-w-xl">
-          <div className="tui-pane-header">
-            <span className="font-semibold text-error">404 · ENOENT</span>
-          </div>
-          <div className="flex flex-col gap-4 p-5 sm:p-8">
-            <h1 className="workspace-heading">{t("title")}</h1>
-            <p className="max-w-prose font-sans text-base leading-relaxed text-on-surface-variant">
-              {t("description")}
-            </p>
-            <Link
-              href="/"
-              className="terminal-action mt-2 w-fit"
-            >
-              <span>&lt;-</span>
-              <span>{t("backHome")}</span>
-            </Link>
-          </div>
+      <section className="interruption lost">
+        <span className="slug">MORN1NGST4R</span>
+        <h1 aria-label={t("label")}><span className="press">4</span><i><span className="sr-only">0</span></i><span className="press">4</span></h1>
+        <h2>{t("title")}</h2>
+        <p>{t("description")}</p>
+        <div className="lost-links">
+          <Link className="action" href="/"><span aria-hidden="true">←</span>{t("backHome")}</Link>
+          <Link className="action" href="/projects">{t("work")}<span aria-hidden="true">→</span></Link>
         </div>
       </section>
     </IdeShell>

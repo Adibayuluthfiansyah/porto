@@ -1,0 +1,25 @@
+---
+title: "Dari derau jadi bunyi senar"
+topic: "Web Audio / Senar"
+description: "Senar gitar di Beranda berawal dari beberapa angka acak. Panjang putarannya menentukan tinggi nada."
+---
+
+Anda bisa memetik senar di Beranda tanpa menyambungkan gitar ke komputer. Coba senar paling tebal dulu. Dengarkan bunyi kasar di awal petikan, lalu nada rendah yang perlahan terdengar lebih jelas.
+
+## Seberapa pendek satu putaran?
+
+Setiap petikan berawal dari deretan pendek sampel suara acak. Browser membacanya berulang kali. Di setiap putaran, satu sampel bercampur dengan sampel di sebelahnya dan sedikit energi hilang. Lama-kelamaan suara kasarnya mereda dan nadanya terdengar.
+
+Panjang putaran menentukan tinggi nada. Pada laju 48.000 sampel per detik, senar E rendah perlu sekitar 582 sampel untuk satu putaran. Senar E tinggi hanya perlu sekitar 146 sampel. Keduanya berawal dari derau, tetapi putaran kedua berlangsung kira-kira empat kali lebih cepat.
+
+<StringLoops />
+
+Di Beranda, coba aktifkan Drive saat senar masih berbunyi. Efek ini menekuk puncak gelombang suara lebih tajam. Perbedaannya masih bisa terdengar saat nada mulai meredup.
+
+## Yang masih perlu saya dengar
+
+Petikan di Beranda memakai Web Audio. RiffKernel sendiri adalah ampli yang saya buat untuk latihan di browser. Saya menulis pengolah audionya dalam Rust lalu mengompilasinya ke WebAssembly. Saat saya kembali berlatih, setelan ampli terakhir masih tersimpan di browser.
+
+Senar sintetis memudahkan saya memperdengarkan efek gitar kepada siapa pun yang punya pengeras suara. Ada satu hal yang masih ingin saya rasakan sendiri. Bagaimana respons ampli saat saya memetik pelan, menekan senar lebih keras dengan pik, atau meredamnya dengan telapak tangan? Versi beta ini masih perlu saya uji dengan gitar dan antarmuka audio fisik.
+
+[Coba petik senar di Beranda](/id#riffkernel)

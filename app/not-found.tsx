@@ -10,14 +10,14 @@ export default function GlobalNotFound() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#15170E",
+          background: "#070707",
           color: "#EBE7E2",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
-        <main style={{ padding: "2rem", textAlign: "center" }}>
-          <p style={{ color: "#F472C1", font: "700 0.8125rem ui-monospace, monospace" }}>
-            EXIT 404 · ENOENT
+        <main style={{ padding: "2rem", textAlign: "center", background: "url(/afterimage/saturn.svg) center top/64px auto no-repeat", paddingTop:"90px" }}>
+          <p style={{ color: "#ff6753", font: "700 0.8125rem ui-monospace, monospace" }}>
+            MORN1NGST4R / 404
           </p>
           <h1 style={{ fontSize: "2rem", margin: "0.75rem 0", letterSpacing: "-0.03em" }}>
             Page not found.
@@ -26,7 +26,7 @@ export default function GlobalNotFound() {
             href="/"
             style={{
               color: "#0C0D08",
-              background: "#D9399C",
+              background: "#ff6753",
               padding: "0.625rem 1.25rem",
               display: "inline-block",
               marginTop: "0.75rem",

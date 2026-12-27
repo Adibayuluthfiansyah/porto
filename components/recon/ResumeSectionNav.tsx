@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import { Download } from "lucide-react";
+import { trackSections } from "@/components/afterimage/sections";
 
 export default function ResumeSectionNav({
   isId,
@@ -7,6 +11,13 @@ export default function ResumeSectionNav({
   isId: boolean;
   downloadLabel: string;
 }) {
+  const nav = useRef<HTMLElement>(null);
+  const [current, setCurrent] = useState("");
+  useEffect(() => {
+    const article = nav.current!.closest("article")!;
+    const sections = Array.from(article.querySelectorAll<HTMLElement>(".cv-record section[id]"));
+    return trackSections(article, sections, setCurrent);
+  }, []);
   const links = [
     { href: "#cv-profile", label: isId ? "Profil" : "Profile" },
     { href: "#cv-experience", label: isId ? "Pengalaman" : "Experience" },
@@ -15,8 +26,9 @@ export default function ResumeSectionNav({
   ];
 
   return (
-    <nav aria-label={isId ? "Navigasi bagian CV" : "Resume sections"}>
-      {links.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
+    <nav ref={nav} aria-label={isId ? "Navigasi bagian CV" : "Resume sections"}>
+      {links.map(item => <a key={item.href} href={item.href}
+        aria-current={item.href === "#" + current ? "location" : undefined}>{item.label}</a>)}
       <a href="/CV.pdf" download="Adibayu_Luthfiansyah_Resume.pdf">
         <Download aria-hidden="true" size={18} />{downloadLabel}
       </a>

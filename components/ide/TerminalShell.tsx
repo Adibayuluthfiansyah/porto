@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/routing";
-import { TMUX_WINDOWS } from "./BufferlineHeader";
+import { shortcuts as TMUX_WINDOWS } from "@/components/afterimage/navigation";
+import Fastfetch from "./Fastfetch";
 import { PROJECTS } from "@/lib/projects";
+import { techStack } from "@/lib/tech-stack";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
 
 type Resource = { href: string; text: string };
@@ -45,8 +47,11 @@ const ROUTES: Record<
 };
 
 const email = "adibayu@adibayuluthfiansyah.dev";
+const stackLines = (isId: boolean) =>
+  techStack(isId).map(({ field, value }) => `${field.padEnd(9)}: ${value}`);
 const projectName = (slug: string) => slug.split("-")[0];
 const COMMAND_LIST = [
+  "fastfetch", "tree", ...PROJECTS.map(({slug}) => "cat projects/" + slug + ".md"),
   "help", "inspect adibayu", "whoami", "neofetch", "ls", "ls projects",
   "ls | grep rust", "cat about.md", "cat contact", "certs",
   "lang en", "lang id", "clear", "history", "pwd",
@@ -56,7 +61,28 @@ const COMMAND_LIST = [
   ...PROJECTS.map(({slug}) => "open " + projectName(slug)),
 ];
 
-const shortcuts = ["help", "inspect adibayu", "ls projects", "certs"];
+function showProjectSection(hash: string) {
+  if (window.location.hash !== hash) {
+    const oldURL = window.location.href;
+    window.history.pushState(window.history.state, "", hash);
+    window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: window.location.href }));
+  }
+  if (hash === "#security") document.getElementById("security")?.scrollIntoView();
+  else window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function starters(path: string, section: string) {
+  const project = PROJECTS.find(({ slug }) => slug === section || projectName(slug) === section);
+  if (project) {
+    const name = projectName(project.slug);
+    return ["help", "ls projects", "inspect " + name, path === "/projects" ? "tree" : "open " + name];
+  }
+  if (path === "/resume") return ["help", "experience", "education", "download cv"];
+  if (path === "/about" || section === "profil") return ["help", "stack", "cat about.md", "experience"];
+  if (path === "/contact" || section === "kontak") return ["help", "cat contact", "whoami", "download cv"];
+  if (path.startsWith("/blog")) return ["help", "ls", "tree", "cat about.md"];
+  return ["help", "tree", "inspect creed", "cat contact"];
+}
 
 function correction(query: string) {
   if (query.length < 3) return;
@@ -74,10 +100,12 @@ function correction(query: string) {
 export default function TerminalShell({
   compact = false,
   autoFocus = false,
+  section = "",
   onNavigate,
 }: {
   compact?: boolean;
   autoFocus?: boolean;
+  section?: string;
   onNavigate?: () => void;
 }) {
   const locale = useLocale();
@@ -93,6 +121,7 @@ export default function TerminalShell({
   const [copied, setCopied] = useState<number>();
   const draft = useRef("");
   const query = input.trimStart().toLowerCase();
+  const shortcuts = starters(pathname, section);
   const matches = query ? COMMAND_LIST.filter(item => item.startsWith(query) && item !== query) : [];
   const suggestions = query ? matches.slice(0, 4) : shortcuts;
 
@@ -103,7 +132,7 @@ export default function TerminalShell({
   const nextId = useRef(1);
 
   useEffect(() => {
-    if (autoFocus && window.matchMedia("(pointer: fine)").matches) {
+    if (autoFocus && !window.matchMedia("(pointer: coarse)").matches) {
       inputRef.current?.focus();
     }
   }, [autoFocus]);
@@ -143,7 +172,9 @@ export default function TerminalShell({
 
     if (cmd === "help" || cmd === "?") {
       const commands = [
-        ["ls", "Daftar halaman", "List pages"],
+        ["fastfetch", "Ruang kerja", "Workspace"],
+        ["tree", "Jelajahi berkas", "Browse files"],
+        ["ls", "Halaman dan pintasan", "Pages and shortcuts"],
         ["ls projects", "Daftar proyek", "List projects"],
         ["open creed", "Buka proyek", "Open a project"],
         ["ls | grep rust", "Cari proyek Rust", "Find Rust projects"],
@@ -174,8 +205,23 @@ export default function TerminalShell({
       return;
     }
 
-    if (cmd === "inspect" && arg && arg !== "adibayu") {
-      const project = PROJECTS.find(({slug}) => slug === arg || projectName(slug) === arg);
+    if (cmd === "tree") {
+      pushOutput(trimmed, [
+        {command:"cat about.md",description:"~/about.md"},
+        {command:"cat contact",description:"~/contact"},
+        "projects/",
+        ...PROJECTS.map(({slug},i)=>({command:"cat projects/"+slug+".md",description:(i===PROJECTS.length-1?"└─ ":"├─ ")+slug+".md"})),
+        {command:"download cv",description:"CV.pdf"},
+      ]);
+      return;
+    }
+    if (cmd === "fastfetch") {
+      pushOutput(trimmed, []);
+      return;
+    }
+    if (cmd === "inspect" && arg && arg !== "adibayu" || cmd === "cat" && arg.startsWith("projects/")) {
+      const key = cmd==="cat" ? arg.slice(9).replace(/\.md$/, "") : arg;
+      const project = PROJECTS.find(({slug}) => slug === key || projectName(slug) === key);
       if (!project) {
         pushOutput(trimmed, [isId ? "Proyek tidak ditemukan." : "Project not found.",
           {command: "ls projects", description: isId ? "Daftar proyek" : "List projects"}], "error");
@@ -189,7 +235,7 @@ export default function TerminalShell({
       return;
     }
     if (cmd === "stack") {
-      pushOutput(trimmed, ["TypeScript · Go · Rust", "Next.js · PostgreSQL · Docker"]);
+      pushOutput(trimmed, stackLines(isId));
       return;
     }
     if (cmd === "experience") {
@@ -211,7 +257,7 @@ export default function TerminalShell({
     }
     if (cmd === "theme" || cmd === "ocean") {
       pushOutput(trimmed, cmd === "theme"
-        ? ["#061115  #8DDFD1  #F1EFE3  #E1EE98", {command: "ocean", description: isId ? "Ikuti arus" : "Follow the current"}]
+        ? ["AFTERIMAGE   #070707  #F0EEE3  #FF6753", {command: "ocean", description: isId ? "Ikuti arus" : "Follow the current"}]
         : ["     .-~~~-.     °", "    (_______)  ·", "     ) ) ( (", "    ( (   ) )"], "accent");
       return;
     }
@@ -229,10 +275,10 @@ export default function TerminalShell({
           isId
             ? "lokasi   : Pontianak, Indonesia"
             : "location : Pontianak, Indonesia",
-          "stack    : TypeScript, Go, Rust, Next.js, PostgreSQL, Docker",
+          ...stackLines(isId),
           isId
-            ? "keamanan : Riset keamanan web, CLI CREED, Apresiasi CSIRT BMKG"
-            : "security : Web security research, CREED CLI, BMKG CSIRT acknowledgment",
+            ? "keamanan : Riset keamanan web, CLI CREED, sertifikat apresiasi BMKG"
+            : "security : Web security research, CREED CLI, BMKG certificate of appreciation",
         ],
         "accent",
       );
@@ -264,20 +310,24 @@ export default function TerminalShell({
       }));
       pushOutput(
         trimmed,
-        rows.length ? rows : [isId ? "Tidak ada hasil" : "No matches"],
+        rows.length ? rows : [
+          isId ? "Tidak ada proyek yang cocok." : "No matching projects.",
+          { command: "ls projects", description: isId ? "Lihat semua proyek" : "Show all projects" },
+        ],
       );
       return;
     }
 
     if (cmd === "ls" || cmd === "dir") {
       pushOutput(trimmed, TMUX_WINDOWS.map(win =>
-        `${win.key}  ${win.href.padEnd(11)} ${isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}`,
+        `${win.key}  ${win.href.padEnd(11)} ${isId ? win.id : win.en}`,
       ));
       return;
     }
 
     if (cmd === "certs" || cmd === "security") {
-      navigate("/projects#security", { mode: "terminal", artifact: "BMKG" });
+      if (pathname === "/projects") showProjectSection("#security");
+      else navigate("/projects#security", { mode: "terminal", artifact: "BMKG" });
       onNavigate?.();
       return;
     }
@@ -286,8 +336,8 @@ export default function TerminalShell({
       if (arg === "about" || arg === "about.md") {
         pushOutput(trimmed, [
           isId
-            ? "Saya tinggal di Pontianak. Saya membuat aplikasi web dan alat baris perintah dengan Rust, serta mempelajari keamanan web."
-            : "I live in Pontianak. I build web apps and Rust command-line tools, and I study web security.",
+            ? "Saya tinggal di Pontianak. Saya mengembangkan aplikasi web dengan Go dan TypeScript. Saat ini saya juga belajar Rust dan keamanan web."
+            : "I live in Pontianak. I build web apps with Go and TypeScript. I’m also learning Rust and studying web security.",
         ]);
         return;
       }
@@ -303,9 +353,10 @@ export default function TerminalShell({
       pushOutput(
         trimmed,
         [
-          isId
-            ? `cat: ${arg || "(kosong)"}: file tidak ditemukan. Coba 'cat about.md' atau 'cat contact'.`
-            : `cat: ${arg || "(empty)"}: no such file. Try 'cat about.md' or 'cat contact'.`,
+          arg
+            ? (isId ? `Berkas “${arg}” tidak ditemukan.` : `File “${arg}” not found.`)
+            : (isId ? "Pilih berkas untuk dibaca." : "Choose a file to read."),
+          { command: "tree", description: isId ? "Jelajahi berkas" : "Browse files" },
         ],
         "error",
       );
@@ -340,13 +391,7 @@ export default function TerminalShell({
       const project = PROJECTS.find(({ slug }) => slug === arg || projectName(slug) === arg);
       if (project) {
         if (pathname === "/projects") {
-          const hash = `#${project.slug}`;
-          if (window.location.hash !== hash) {
-            const oldURL = window.location.href;
-            window.history.pushState(null, "", hash);
-            window.dispatchEvent(new HashChangeEvent("hashchange", { oldURL, newURL: window.location.href }));
-          }
-          window.scrollTo({ top: 0, behavior: "instant" });
+          showProjectSection(`#${project.slug}`);
         } else {
           navigate(`/projects#${project.slug}`, { mode: "terminal" });
         }
@@ -371,10 +416,11 @@ export default function TerminalShell({
     const suggestion = correction(trimmed.toLowerCase());
     pushOutput(
       trimmed,
-      suggestion ? [isId ? `Maksud Anda “${suggestion}”?` : `Did you mean “${suggestion}”?`] : [
-        isId
-          ? `Perintah “${trimmed}” tidak dikenali. Ketik help untuk melihat daftar perintah.`
-          : `Unknown command “${trimmed}”. Type help to see available commands.`,
+      [
+        isId ? "Perintah tidak dikenali." : "Unknown command.",
+        suggestion
+          ? { command: suggestion, description: isId ? "Maksud Anda ini?" : "Did you mean this?" }
+          : { command: "help", description: isId ? "Lihat daftar perintah" : "Show available commands" },
       ],
       "error",
     );
@@ -424,11 +470,14 @@ export default function TerminalShell({
   };
 
   return (
-    <div className="flex flex-col bg-recon-bg font-mono text-xs text-recon-fg sm:text-[13px]">
+    <div className="command-body flex flex-col bg-recon-bg font-mono text-xs text-recon-fg sm:text-[13px]">
+      {!output.length && <Fastfetch isId={isId} />}
       {!output.length && (
         <p className="command-guide">
-          {isId ? "Pilih halaman atau ketik perintah." : "Choose a page or type a command."}
-          <span className="hidden sm:inline">{isId ? "Tab melengkapi · ↑ ↓ riwayat" : "Tab to complete · ↑ ↓ history"}</span>
+          {isId ? "Ketik help atau pilih perintah." : "Type help or pick a command."}
+          <span className="hidden sm:inline">
+            {isId ? "Pintasan" : "Shortcuts"} <kbd>ls</kbd> · {isId ? "Lengkapi" : "Complete"} <kbd>Tab</kbd> · {isId ? "Riwayat" : "History"} <kbd>↑ ↓</kbd>
+          </span>
         </p>
       )}
       {output.length > 0 && (
@@ -453,6 +502,9 @@ export default function TerminalShell({
                 <p className="text-recon-fg">
                   <span className="text-recon-amber">$ </span>
                   <span>{entry.command}</span>
+                  {["help", "?"].includes(entry.command.toLowerCase()) && (
+                    <span className="command-count">{entry.lines.length} {isId ? "perintah" : "commands"} ↓</span>
+                  )}
                   {entry.lines.some(line => typeof line !== "string" && "href" in line && line.href.startsWith("mailto:")) && (
                     <button type="button" className="command-copy" onClick={async () => {
                       try {
@@ -466,6 +518,7 @@ export default function TerminalShell({
                   )}
                 </p>
               )}
+              {entry.command?.toLowerCase()==="fastfetch" && <Fastfetch isId={isId} />}
               {entry.lines.map((line, i) => typeof line !== "string" && "href" in line ? (
                 <a key={line.href} className="command-link" href={line.href}
                   download={line.href === "/CV.pdf" || undefined}
@@ -473,8 +526,11 @@ export default function TerminalShell({
                   {line.text} {line.href.startsWith("https:") && "↗"}
                 </a>
               ) : typeof line !== "string" ? (
-                <button type="button" className="command-result" key={line.command}
-                  onClick={() => runCommand(line.command)}>
+                <button type="button" className={"command-result"+(entry.command?.toLowerCase()==="tree"?" file-row":"")} key={line.command}
+                  onClick={() => {
+                    runCommand(line.command);
+                    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus({ preventScroll: true });
+                  }}>
                   <span>{line.command}</span>
                   <span>{line.description}</span>
                 </button>
@@ -501,7 +557,7 @@ export default function TerminalShell({
         <label htmlFor="recon-shell-input" className="sr-only">
           {isId ? "Perintah terminal" : "Terminal command"}
         </label>
-        <span aria-hidden="true">$</span>
+        <span aria-hidden="true"><b>morn1ngst4r </b>~ ❯</span>
         <div className="command-field">
           {ghost && <span aria-hidden="true"><b>{input}</b>{ghost}</span>}
           <input
@@ -517,7 +573,7 @@ export default function TerminalShell({
             spellCheck={false}
             autoCapitalize="none"
             autoComplete="off"
-            placeholder="open posestrip"
+            placeholder={shortcuts[1]}
             className="min-h-10 w-full bg-transparent text-base text-recon-fg placeholder:text-recon-muted/70 sm:min-h-8 sm:text-[13px]"
           />
         </div>

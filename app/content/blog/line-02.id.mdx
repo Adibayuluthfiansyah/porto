@@ -1,0 +1,27 @@
+---
+title: "Baris kosong di layar editor"
+topic: "Neovim / Rust"
+description: "Kenapa tombol D merah menyisakan satu baris kosong di monitor? Jawabannya ada di dua versi berkas yang sama."
+---
+
+Perhatikan nomor baris di monitor saat tombol merah ditekan. Baris 03 tetap di tempatnya. Kursor berkedip di ruang kosong tepat di atasnya.
+
+## Apa yang tersisa setelah menekan D?
+
+Saya memakai Neovim. Di mode normal, `Shift+D` menghapus teks dari posisi kursor sampai akhir baris. Di adegan pembuka, kursor berada di karakter pertama baris 02. Setelah teksnya terhapus, baris itu kosong.
+
+Kalau saya memakai `dd`, kurung kurawal penutup fungsi `main` akan naik ke baris 02. Saya sengaja menyisakan baris kosong supaya perubahan di kedua versi mudah dibandingkan.
+
+<RustLines />
+
+## Terminal yang mendadak sepi
+
+Berkas Rust di monitor bernama `demo.rs`. Baris 02 berisi `println!("key=****");`. Empat tanda bintang itu hanya data contoh. Kalau baris itu ikut dikompilasi, program mencetak `key=****` setiap kali dijalankan.
+
+Setelah baris itu saya hapus, saya kompilasi ulang dengan `rustc demo.rs`. Saat saya menjalankan `./demo`, prompt langsung kembali. Fungsi `main` yang kosong tetap sah di Rust.
+
+Di adegan ini, Cargo menjalankan program audit lokal untuk simulasi CREED. Laporannya menunjuk ke `demo.rs:2` pada commit contoh `9f2a1c0`. Di sana, baris yang mencetak kunci masih utuh. Menyimpan perubahan di editor hanya memperbarui salinan yang sedang saya kerjakan.
+
+Saya ikut mengembangkan CREED, alat terminal berbasis Rust untuk memeriksa paparan kredensial. Coba buka revisi lama di Beranda, lalu perhatikan celah antara baris 01 dan 03.
+
+[Bandingkan kedua versi di CREED](/id#creed)

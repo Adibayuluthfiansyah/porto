@@ -1,4 +1,114 @@
 {
+  "afterimage": {
+    "exhibition": {
+      "creed": "A Rust CLI for finding credentials left in Git history.",
+      "riffkernel": "A browser amp that remembers my guitar settings between sessions.",
+      "posestrip": "A photo booth that pairs new shots with photos from your gallery.",
+      "project-2": "One place for staff to file and track incoming and outgoing letters.",
+      "project-3": "An invoicing dashboard for freelancers and small businesses."
+    },
+    "contact": "Contact",
+    "start": "Continue to CREED",
+    "question": "What did Shift+D erase?",
+    "role": "Full-stack developer",
+    "projects": "Details",
+    "back": "Back to top",
+    "creed": {
+      "title": "CREED",
+      "meta": "Web security · Rust, Tokio",
+      "lead": "Line 02 is blank. Where did the API key go?",
+      "link": "CREED source",
+      "body": "I helped build CREED, a command-line tool that spots exposed credentials in public GitHub repositories."
+    },
+    "riffkernel": {
+      "title": "RiffKernel",
+      "meta": "Audio · Rust, WebAssembly",
+      "lead": "Play the riff, then switch on Drive.",
+      "link": "RiffKernel code",
+      "body": "My Rust amp runs in the browser and saves my settings."
+    },
+    "posestrip": {
+      "title": "PoseStrip",
+      "meta": "Team project · Next.js",
+      "lead": "An old photo and a new shot on one strip.",
+      "link": "Try PoseStrip",
+      "image": "Frames",
+      "body": "My part of PoseStrip was the camera and frame picker. Combine photos and save the strip as a PNG or JPEG."
+    },
+    "dinsos": {
+      "title": "Kubu Raya Social Services",
+      "meta": "Internship · Frontend",
+      "link": "Frontend code",
+      "image": "Sign-in",
+      "body": "During my internship I built the screens staff use to file letters, check their status and review activity logs."
+    },
+    "o7ong": {
+      "title": "o7ong Invoicing",
+      "meta": "Full-stack · Midtrans",
+      "link": "o7ong source",
+      "image": "Form",
+      "body": "The PDF is ready. When is the invoice paid? I designed the database and dashboard to track payment confirmations from Midtrans, an Indonesian payment gateway."
+    },
+    "beta": "I still need to test the beta with a guitar and audio interface.",
+    "guitar": "Guitar strings",
+    "pluck": "Pluck a string.",
+    "syntheticAudio": "Simulated sound. No mic.",
+    "bio": "Saturn greets me in <editor>Neovim</editor>. When I put down the keyboard and pick up my guitar, I use an amp I built in the browser.",
+    "security": "BMKG gave me a <letter>certificate of appreciation</letter> for reporting a vulnerability to its incident response team.",
+    "email": "Tell me what you’re building and who it’s for.",
+    "reach": "Get in touch",
+    "controls": {
+      "on": "Motion on",
+      "off": "Motion off",
+      "motion": "Motion",
+      "open": "Open earlier revision",
+      "close": "Show latest revision",
+      "empty": "Local demo · line 02 is blank",
+      "play": "Play riff",
+      "stop": "Stop",
+      "driveOn": "Turn Drive off",
+      "driveOff": "Turn Drive on",
+      "error": "Audio is unavailable in this browser.",
+      "print": "Print sample",
+      "undoPrint": "Retract strip",
+      "photo": "Local photo · no camera",
+      "printing": "Printing strip…",
+      "scanning": "Scanning letter…",
+      "attaching": "Attaching PDF…",
+      "printed": "Strip ready · 3 frames",
+      "file": "File letter",
+      "undoFile": "Undo filing",
+      "inbox": "Simulation · incoming letter",
+      "saved": "ARS-0042 · filed",
+      "printInvoice": "Print invoice",
+      "retractInvoice": "Retract invoice",
+      "preview": "Sample draft",
+      "receipt": "Printed · no payment",
+      "sampleTotal": "Sample total   IDR 2,400,000",
+      "bill": "Attach PDF",
+      "undoBill": "Remove PDF",
+      "draft": "Simulation · nothing sent",
+      "sent": "PDF attached · unpaid",
+      "previous": "previous revision",
+      "current": "current version",
+      "simulation": "CREED    /    LOCAL SIMULATION",
+      "history": "HISTORY",
+      "letter": "KUBU RAYA   /   SAMPLE LETTER",
+      "meeting": "Meeting invitation",
+      "synthetic": "Sample document · no personal data",
+      "incoming": "Incoming letter",
+      "archive": "Digital archive",
+      "filed": "FILED",
+      "invoice": "o7ong     /     SAMPLE INVOICE",
+      "web": "Web project",
+      "design": "Design and development",
+      "attachment": "INV-DEMO-0042    /    PDF"
+    },
+    "copy": "Copy email",
+    "copied": "Address copied",
+    "copyError": "Select the address to copy it.",
+    "pluckKeys": "Tab selects a string. Enter plays it."
+  },
   "hero": {
     "title": "FULL-STACK DEVELOPER",
     "firstName": "Adibayu",
@@ -12,14 +122,16 @@
   "about": {
     "label": "About",
     "role": "Full-stack developer in Pontianak, Indonesia",
+    "intro": "I’m a full-stack developer in Pontianak. I build web apps for filing letters and tracking invoices. For guitar practice, I built an amp in my browser.",
+    "workspace": "The Saturn on my contact page is the first thing I see when I open Neovim. I call that setup Event Horizon. I use Omarchy and Hyprland on Linux, with tmux to switch between my editor and the Fish shell.",
     "workHeading": "Web development",
-    "bio1": "I build web apps for public agencies and small businesses. During my internship at Kubu Raya Social Services, I built the screens staff use to file documents, track their status and manage access.",
-    "projectLink": "See the document dashboard",
+    "bio1": "What happens after you hit upload? At Kubu Raya Social Services, I built a dashboard where staff can find a letter they just uploaded and check its status. With o7ong, sending an invoice is also just the first step. I designed the database and connected the dashboard to Midtrans, an Indonesian payment gateway, so users can see which invoices have been paid.",
+    "projectLink": "Document workflow",
     "securityHeading": "Web security",
-    "bio2": "I also study web security. BMKG gave me a certificate of appreciation for reporting a vulnerability to its incident response team.",
-    "bio3": "I built RiffKernel to experiment with guitar effects in the browser. On this site, I use WebGL to make a jellyfish pulse as you browse my projects.",
-    "audioLink": "Explore RiffKernel",
-    "certificateLink": "Read the certificate from BMKG",
+    "bio2": "While studying web security, I reported a vulnerability to the incident response team at BMKG, Indonesia’s meteorology, climatology and geophysics agency. The team acknowledged my report with a certificate of appreciation.",
+    "bio3": "I wanted to pick up my guitar and keep practising without dialling in my amp again. RiffKernel saves those settings in the browser. I wrote the effects in Rust and compiled them to WebAssembly. When I change the code, I can hear the difference.",
+    "audioLink": "View RiffKernel",
+    "certificateLink": "BMKG certificate of appreciation",
     "resumeLink": "Open résumé",
     "techStack1Title": "Core Stack",
     "techStack2Title": "Tools"
@@ -56,11 +168,19 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Team project · Photo booth",
-        "takeaway": "Your photos stay on your device, from the first shot to the finished strip.",
+        "takeaway": "The photos stay on your device as you assemble the strip.",
         "summary": "Turn photos into printable strips in your browser.",
-        "description": "I helped build the camera screen and frame picker. You can take photos or choose them from your device, arrange them in a strip, then save it as a PNG or JPEG.",
-        "imageAlts": ["PoseStrip homepage showing sample photo strips", "Photo booth with camera and strip preview", "Photo frame gallery with sample photo strips"],
-        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
+        "description": "My part of PoseStrip was the camera screen and frame picker. Once you’ve chosen a frame and arranged the shots, you can save the result as a PNG or JPEG.",
+        "imageAlts": [
+          "PoseStrip homepage showing sample photo strips",
+          "Photo booth with camera and strip preview",
+          "Photo frame gallery with sample photo strips"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Tailwind CSS"
+        ]
       },
       {
         "id": "riffkernel",
@@ -68,9 +188,16 @@
         "type": "Audio software · Experimental beta",
         "takeaway": "Play along with a backing track without installing audio software.",
         "summary": "Try guitar effects and adjust your amp in the browser.",
-        "description": "I built RiffKernel so you can adjust the amp and save your tone in the browser. Rust code compiled to WebAssembly processes the audio on your device.",
-        "imageAlts": ["RiffKernel Studio pedalboard and amplifier controls", "RiffKernel project banner"],
-        "techStack": ["Rust", "WebAssembly", "Web Audio API"]
+        "description": "I wrote the audio engine in Rust and compiled it to WebAssembly so the browser can process the sound locally. This beta still needs testing with a physical guitar and audio interface.",
+        "imageAlts": [
+          "RiffKernel Studio pedalboard and amplifier controls",
+          "RiffKernel project banner"
+        ],
+        "techStack": [
+          "Rust",
+          "WebAssembly",
+          "Web Audio API"
+        ]
       },
       {
         "id": "creed",
@@ -78,19 +205,31 @@
         "type": "Security tooling · Rust CLI",
         "takeaway": "Even after you delete an API key from your code, it can still appear in the commit history.",
         "summary": "Check public GitHub repos for exposed credentials.",
-        "description": "I contributed to CREED, a command-line tool written in Rust. It flags exposed credentials in public GitHub repositories and reports configuration issues on websites.",
-        "imageAlts": ["CREED logo"],
-        "techStack": ["Rust", "Tokio"]
+        "description": "I contributed to CREED, a command-line tool written in Rust. It checks public GitHub repositories for exposed credentials and flags configuration issues on websites.",
+        "imageAlts": [
+          "CREED logo"
+        ],
+        "techStack": [
+          "Rust",
+          "Tokio"
+        ]
       },
       {
         "id": "project-2",
         "title": "Dinsos Kubu Raya archives",
         "type": "Internship · Frontend",
         "takeaway": "The dashboard brings incoming and outgoing mail into one view.",
-        "summary": "Staff can upload documents and track their status.",
-        "description": "As a frontend intern at Kubu Raya Social Services, I built the screens staff use to upload documents, check their status and manage user accounts.",
-        "imageAlts": ["Dinsos Kubu Raya document dashboard", "Dinsos Kubu Raya application landing page"],
-        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
+        "summary": "Kubu Raya Social Services staff can upload letters and track their status.",
+        "description": "As a frontend intern at Kubu Raya Social Services, I built the upload, tracking and staff account screens. I also added activity logs and restricted access to internal pages.",
+        "imageAlts": [
+          "Dinsos Kubu Raya document dashboard",
+          "Dinsos Kubu Raya application landing page"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Tailwind CSS"
+        ]
       },
       {
         "id": "project-3",
@@ -98,16 +237,27 @@
         "type": "Personal project · Full-stack",
         "takeaway": "Follow an invoice from the first draft to the final payment.",
         "summary": "Send invoices by email and track payments.",
-        "description": "I built o7ong for freelancers and small businesses. They can download an invoice as a PDF or email it directly to a client. I integrated Midtrans to process payments.",
-        "imageAlts": ["o7ong invoicing homepage", "Invoice dashboard", "New invoice form"],
-        "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
+        "description": "I designed the database schema and invoicing dashboard for o7ong and integrated Midtrans payments. Freelancers and small businesses can email invoices, download PDFs and track payments.",
+        "imageAlts": [
+          "o7ong invoicing homepage",
+          "Invoice dashboard",
+          "New invoice form"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Prisma",
+          "PostgreSQL",
+          "Midtrans",
+          "Tailwind CSS"
+        ]
       }
     ]
   },
   "contact": {
     "label": "Contact",
-    "heading": "Let’s talk",
-    "description": "Need a website or a web app? Email me a few lines about who it’s for and what they need to do. I’m also open to full-stack and backend roles.",
+    "heading": "Email me",
+    "description": "I’m open to full-stack and backend roles and freelance web projects. Tell me about the role you’re hiring for or the problem you want to solve.",
     "emailAction": "Email",
     "profiles": "Elsewhere",
     "emailLabel": "Email",
@@ -117,9 +267,19 @@
   },
   "blog": {
     "heading": "Field Notes",
-    "empty": "I’ll write here about web development and security. I haven’t published my first note yet.",
-    "projectsLink": "Browse my projects",
-    "readMore": "Read note"
+    "archive": "Adibayu’s private archive",
+    "intro": "I write about the systems I build, the mistakes I find along the way, and the technical decisions behind them.",
+    "empty": "No articles published yet.",
+    "projectsLink": "Explore my work",
+    "turn": "Why the D key?",
+    "close": "View sketch",
+    "sketch": "Opening sketch",
+    "key": "The trace on line 02",
+    "delete": "In Neovim’s normal mode, <keys>Shift+D</keys> deletes text from the cursor to the end of the line.",
+    "revision": "I recompiled demo.rs. The terminal went quiet, but the line that printed the key was still in commit 9f2a1c0.",
+    "trace": "Trace line 02 in CREED",
+    "readMore": "Read note",
+    "sketchIntro": "I deleted the println! on line 02. How can CREED still find the key?"
   },
   "ide": {
     "explorer": {
@@ -147,7 +307,7 @@
       "languageLabel": "Language",
       "switchToEnglish": "EN · Switch to English",
       "switchToIndonesian": "ID · Switch to Indonesian",
-      "avatarAlt": "Portrait of Adibayu Luthfiansyah"
+      "avatarAlt": "Portrait of Adibayu Luthfiansyah Setyawan"
     },
     "tree": {
       "title": "FILE-TREE",
@@ -180,7 +340,11 @@
       "telemetry": "Full-stack background, EN/ID"
     },
     "menu": {
-      "about": { "key": "a", "label": "About Me", "desc": "My background, full-stack work, and what I’m learning about security" },
+      "about": {
+        "key": "a",
+        "label": "About Me",
+        "desc": "My background, full-stack work, and what I’m learning about security"
+      },
       "projects": {
         "key": "p",
         "label": "Featured Projects",
@@ -196,9 +360,21 @@
         "label": "Core Tech and Skills",
         "desc": "Full-stack tools and what I’m learning about security"
       },
-      "contact": { "key": "c", "label": "Get in Touch", "desc": "Email and Instagram" },
-      "resume": { "key": "r", "label": "Curriculum Vitae", "desc": "Resume page and PDF download" },
-      "writing": { "key": "b", "label": "Technical Writing", "desc": "Notes on software and security" }
+      "contact": {
+        "key": "c",
+        "label": "Get in Touch",
+        "desc": "Email and Instagram"
+      },
+      "resume": {
+        "key": "r",
+        "label": "Curriculum Vitae",
+        "desc": "Resume page and PDF download"
+      },
+      "writing": {
+        "key": "b",
+        "label": "Technical Writing",
+        "desc": "Notes on software and security"
+      }
     },
     "hints": {
       "select": "'<Enter>' select",
@@ -213,13 +389,14 @@
   },
   "notFound": {
     "label": "Error 404",
-    "title": "File not found.",
-    "description": "Check the address or return home.",
-    "backHome": "Back to home"
+    "title": "Page not found",
+    "description": "Check the address or pick another page.",
+    "backHome": "Home",
+    "work": "Explore my work"
   },
   "metadata": {
-    "homeTitle": "Adibayu Luthfiansyah | Full-Stack Developer",
-    "homeDescription": "Portfolio of a full-stack developer in Pontianak, covering web apps and security tools.",
+    "homeTitle": "Adibayu Luthfiansyah Setyawan · MORN1NGST4R | Full-Stack Developer",
+    "homeDescription": "Adibayu Luthfiansyah Setyawan is a full-stack developer in Pontianak. See his work in backend development, web security, document archives, invoicing and guitar audio.",
     "homeOgDescription": "Projects by Adibayu Luthfiansyah, including CREED, RiffKernel, PoseStrip, o7ong, and a document archive for Kubu Raya Social Services.",
     "scrollingText": "FULL-STACK DEVELOPER • LEARNING CYBERSECURITY • ",
     "ariaHero": "Adibayu and selected projects",
@@ -231,7 +408,7 @@
     "pages": {
       "about": {
         "title": "About Me",
-        "description": "Adibayu Luthfiansyah is a full-stack developer in Pontianak. His work includes an internal document dashboard for Kubu Raya Social Services and a vulnerability report acknowledged by BMKG."
+        "description": "Meet Adibayu, a full-stack developer in Pontianak. His work spans document archives at Kubu Raya Social Services and browser-based guitar audio."
       },
       "contact": {
         "title": "Contact",
@@ -246,8 +423,8 @@
         "description": "Adibayu Luthfiansyah’s résumé covers his frontend internship, projects, and education. He’s a full-stack developer based in Pontianak."
       },
       "blog": {
-        "title": "Blog",
-        "description": "Adibayu’s notes on web development and security.",
+        "title": "Field Notes",
+        "description": "Adibayu’s notes on the D key in Neovim, synthesizing a guitar string in the browser and animating the opening of AFTERIMAGE.",
         "postFallbackDescription": "A note by Adibayu Luthfiansyah."
       }
     }

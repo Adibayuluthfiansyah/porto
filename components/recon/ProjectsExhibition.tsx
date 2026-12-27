@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useVimKeys } from "@/components/ide/useVimKeys";
-import PelagicPreview, { type BellFrame } from "./PelagicPreview";
+import Showroom from "../afterimage/Showroom";
 import CreedExhibit from "./CreedExhibit";
-import Currents from "@/components/ide/Currents";
+
 import { ChevronLeft, ChevronRight, Expand, X, ZoomIn, ZoomOut } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
@@ -17,6 +17,7 @@ export interface ExhibitionProject {
   summary: string;
   takeaway: string;
   description: string;
+  proof: { title: string; detail: string; note?: { href: string; label: string } };
   techStack: string[];
   images: readonly string[];
   imageAlts: string[];
@@ -44,8 +45,10 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
     analyser: AnalyserNode;
   } | null>(null);
   const rafRef = useRef(0);
+  const redraw = useRef<(() => void) | null>(null);
   const [playing, setPlaying] = useState(false);
   const [processed, setProcessed] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
 
   const makeDistortionCurve = (amount: number) => {
     const samples = 256;
@@ -61,6 +64,9 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
 
   const stopAudio = () => {
     cancelAnimationFrame(rafRef.current);
+    redraw.current = null;
+    const canvas = canvasRef.current;
+    canvas?.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
     if (audioRef.current) {
       try {
         audioRef.current.osc.stop();
@@ -82,8 +88,14 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    let ctx: AudioContext;
+    try {
+      ctx = new AudioCtx();
+    } catch {
+      setUnavailable(true);
+      return;
+    }
+    setUnavailable(false);
     const osc = ctx.createOscillator();
     osc.type = "sawtooth";
     osc.frequency.value = 110;
@@ -100,42 +112,58 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
     gain.gain.value = 0.08;
 
     const analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
+    const period = ctx.sampleRate / osc.frequency.value;
+    analyser.fftSize = 2 ** Math.ceil(Math.log2(period * 3));
 
     osc.connect(shaper);
     shaper.connect(filter);
-    filter.connect(gain);
-    gain.connect(analyser);
-    analyser.connect(ctx.destination);
+    filter.connect(analyser);
+    analyser.connect(gain);
+    gain.connect(ctx.destination);
     osc.start();
 
     audioRef.current = { ctx, osc, gain, filter, shaper, analyser };
     setPlaying(true);
 
-    const data = new Uint8Array(analyser.frequencyBinCount);
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const data = new Uint8Array(analyser.fftSize);
     const draw = () => {
       const canvas = canvasRef.current;
       const c = canvas?.getContext("2d");
-      if (!canvas || !c || !audioRef.current) return;
-      if (!still) rafRef.current = requestAnimationFrame(draw);
+      if (!canvas || !c || audioRef.current?.ctx !== ctx) return;
       analyser.getByteTimeDomainData(data);
       const w = canvas.width;
       const h = canvas.height;
-      c.fillStyle = "#061115";
-      c.fillRect(0, 0, w, h);
-      c.strokeStyle = shaper.curve ? "#e1ee98" : "#87dfcc";
-      c.lineWidth = 1.75;
+      c.clearRect(0, 0, w, h);
+      c.strokeStyle = shaper.curve ? "#ff6753" : "#f0eee3";
+      c.lineWidth = 3;
       c.beginPath();
-      const slice = w / data.length;
-      for (let i = 0; i < data.length; i++) {
-        const y = (data[i] / 128) * (h / 2);
+      let start = 0;
+      while (start < period && !(data[start] <= 128 && data[start + 1] > 128)) start++;
+      const samples = Math.floor(2 * period);
+      for (let i = 0; i < samples; i++) {
+        const y = h / 2 - ((data[start + i] - 128) / 128) * h * 0.45;
         if (i === 0) c.moveTo(0, y);
-        else c.lineTo(i * slice, y);
+        else c.lineTo(i * w / (samples - 1), y);
       }
       c.stroke();
     };
-    rafRef.current = requestAnimationFrame(draw);
+    redraw.current = () => {
+      cancelAnimationFrame(rafRef.current);
+      const ready = ctx.currentTime + analyser.fftSize / ctx.sampleRate;
+      const capture = () => {
+        if (ctx.state !== "running") return;
+        if (ctx.currentTime < ready) rafRef.current = requestAnimationFrame(capture);
+        else draw();
+      };
+      rafRef.current = requestAnimationFrame(capture);
+    };
+    ctx.resume().then(() => {
+      if (audioRef.current?.ctx === ctx) redraw.current?.();
+    }).catch(() => {
+      if (audioRef.current?.ctx !== ctx) return;
+      stopAudio();
+      setUnavailable(true);
+    });
   };
 
   useEffect(() => {
@@ -144,6 +172,7 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
         ? makeDistortionCurve(36)
         : null;
       audioRef.current.filter.frequency.value = processed ? 1850 : 650;
+      redraw.current?.();
     }
   }, [processed]);
 
@@ -151,7 +180,8 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting && audioRef.current) stopAudio();
     });
-    if (canvasRef.current) observer.observe(canvasRef.current);
+    const controls = canvasRef.current?.parentElement;
+    if (controls) observer.observe(controls);
     const hide = () => {
       if (document.hidden) stopAudio();
     };
@@ -164,12 +194,12 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
   }, []);
 
   return (
-    <div className="border-t border-recon-border pt-4">
+    <div className="tone-demo">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
         <span className="text-recon-amber">
-          {isId ? "Uji suara sintetis" : "Synthesized test tone"}
+          {isId ? "Nada sintetis" : "Test tone"} · A2
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={toggleAudio}
@@ -180,8 +210,8 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
                 ? "Hentikan"
                 : "Stop tone"
               : isId
-                ? "Putar uji DSP"
-                : "Play DSP test"}
+                ? "Putar nada"
+                : "Play tone"}
           </button>
           <button
             type="button"
@@ -189,19 +219,24 @@ function RiffKernelWaveformDemo({ isId }: { isId: boolean }) {
             aria-pressed={processed}
             className="min-h-9 cursor-pointer border border-recon-border px-3 text-recon-fg hover:border-recon-amber"
           >
-            {processed ? "Overdrive + Cab" : "Dry Signal"}
+            Overdrive {processed ? (isId ? "aktif" : "on") : (isId ? "mati" : "off")}
           </button>
         </div>
       </div>
       <canvas
         ref={canvasRef}
-        width={560}
-        height={64}
+        width={1024}
+        height={200}
         aria-label={
           isId ? "Gelombang audio RiffKernel" : "RiffKernel audio waveform"
         }
-        className="mt-3 h-16 w-full border-y border-recon-border bg-recon-bg"
       />
+      {unavailable && <p role="status">{isId ? "Audio tidak tersedia di browser ini." : "Audio is unavailable in this browser."}</p>}
+      <p className="signal-chain">
+        <span>110 Hz</span><span aria-hidden="true">→</span>
+        <span>{processed ? "Overdrive" : "Bypass"}</span><span aria-hidden="true">→</span>
+        <span>Low-pass {processed ? 1850 : 650} Hz</span>
+      </p>
     </div>
   );
 }
@@ -222,7 +257,7 @@ function PoseStripDemo({
     <div className="space-y-3 border-t border-recon-border pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
         <span className="text-recon-amber">
-          {isId ? "Pratinjau strip foto" : "Photo strip preview"}
+          {isId ? "Pilih gambar untuk memperbesar" : "Select an image to enlarge it"}
         </span>
         <button
           type="button"
@@ -232,23 +267,24 @@ function PoseStripDemo({
           {isId ? "Putar ulang" : "Replay preview"}
         </button>
       </div>
-      <div key={printKey} className="recon-strip-print grid grid-cols-3 gap-2">
+      <div key={printKey} className="recon-strip-print">
         {images.slice(0, 3).map((src, i) => (
           <button
             type="button"
             key={src}
             aria-haspopup="dialog"
-            aria-label={(isId ? "Perbesar gambar " : "Enlarge image ") + (alts[i] ?? i + 1)}
             className="strip-frame"
             onClick={() => onExpand(i)}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={src}
-              alt={alts[i] ?? `PoseStrip ${i + 1}`}
+              alt=""
+              unoptimized
+              width={1280}
+              height={800}
               loading="lazy"
-              className="h-full w-full object-cover"
             />
+            <span>0{i + 1} / {alts[i]}</span>
             <Expand size={16} aria-hidden="true" />
           </button>
         ))}
@@ -257,97 +293,127 @@ function PoseStripDemo({
   );
 }
 
-function ArchiveDemo({ isId }: { isId: boolean }) {
-  const steps = isId
-    ? [
-        { label: "01. Pilih berkas", detail: "Staf memilih agenda-rapat.pdf dari perangkat." },
-        { label: "02. Unggah", detail: "Berkas masuk ke daftar dokumen terbaru di dasbor." },
-        { label: "03. Cek status", detail: "Staf membuka agenda-rapat.pdf untuk memastikan berkas sudah tersimpan." },
-      ]
-    : [
-        { label: "01. Choose file", detail: "A staff member selects meeting-agenda.pdf on their device." },
-        { label: "02. Upload", detail: "The file appears in the list of recent documents on the dashboard." },
-        { label: "03. Check status", detail: "The staff member opens meeting-agenda.pdf to confirm the archive saved it." },
-      ];
-  return <WorkflowDemo title={isId ? "Simulasi pengarsipan" : "Sample filing workflow"} steps={steps} />;
-}
-
-function InvoicingWorkflowDemo({ isId }: { isId: boolean }) {
-  const steps = isId
-    ? [
-        {
-          label: "01. Draf",
-          detail: "INV-DEMO-0042 · Klien Fiktif · Rp 2.400.000",
-        },
-        {
-          label: "02. Ekspor PDF",
-          detail: "Unduh faktur PDF untuk klien.",
-        },
-        {
-          label: "03. Verifikasi Midtrans",
-          detail: "Periksa status pembayaran di Midtrans.",
-        },
-        {
-          label: "04. Lunas (Demo)",
-          detail: "Tagihan ditandai lunas.",
-        },
-      ]
-    : [
-        {
-          label: "01. Draft",
-          detail: "INV-DEMO-0042 · Fictional Client · IDR 2,400,000",
-        },
-        {
-          label: "02. PDF Export",
-          detail: "Export a PDF for the client.",
-        },
-        {
-          label: "03. Payment status",
-          detail: "Check the payment status in Midtrans.",
-        },
-        {
-          label: "04. Settled (Demo)",
-          detail: "The invoice is marked as paid.",
-        },
-      ];
-  return <WorkflowDemo title={isId ? "Contoh tagihan" : "Sample invoice"} steps={steps} />;
-}
-
-function WorkflowDemo({ title, steps }: {
-  title: string;
-  steps: { label: string; detail: string }[];
-}) {
-  const [stepIdx, setStepIdx] = useState(0);
+function ArchiveSheet({ isId, step }: { isId: boolean; step: number }) {
+  const file = isId ? "agenda-rapat.pdf" : "meeting-agenda.pdf";
+  const heading = isId
+    ? ["Berkas lokal", "Dokumen terbaru", "Status surat", "Log aktivitas", "Arsip surat masuk"]
+    : ["Local file", "Recent documents", "Letter status", "Activity log", "Incoming mail archive"];
+  const status = isId
+    ? ["Dipilih", "Diunggah", "Tersimpan", "Tercatat", "Dibuka"]
+    : ["Selected", "Uploaded", "Filed", "Logged", "Opened"];
 
   return (
-    <div className="space-y-3 border-t border-recon-border pt-4 font-mono text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-recon-amber">
-          {title}
-        </span>
-        <span className="text-recon-muted tabular-nums">
-          {stepIdx + 1}/{steps.length}
-        </span>
+    <div className="workflow-sheet archive-sheet" data-step={step + 1}>
+      <div className="sheet-meta">
+        <span>{isId ? "Surat masuk" : "Incoming mail"}</span>
+        <span>{step === 0 ? "PDF" : "ARS-0042"}</span>
       </div>
-      <div className={steps.length === 3 ? "grid gap-2 sm:grid-cols-3" : "grid grid-cols-2 gap-2 sm:grid-cols-4"}>
-        {steps.map((s, idx) => (
-          <button
-            key={s.label}
-            type="button"
-            onClick={() => setStepIdx(idx)}
-            aria-pressed={idx === stepIdx}
-            className={`min-h-10 cursor-pointer border-b-2 px-2 py-2 text-left transition-colors ${
-              idx === stepIdx
-                ? "border-recon-amber bg-recon-surface text-recon-fg"
-                : "border-recon-border text-recon-muted hover:text-recon-fg"
-            }`}
-          >
-            {s.label}
-          </button>
-        ))}
+      <p className="sheet-title">{heading[step]}</p>
+      {step === 3 ? (
+        <div className="sheet-rows">
+          <p><span>09.12</span><strong>{isId ? "Staf mengunggah berkas" : "Staff uploaded file"}</strong></p>
+          <p><span>09.13</span><strong>{isId ? "Surat masuk arsip" : "Letter filed"}</strong></p>
+        </div>
+      ) : step === 4 ? (
+        <div className="sheet-rows">
+          <p><span>{isId ? "Perihal" : "Subject"}</span><strong>{isId ? "Undangan rapat" : "Meeting invitation"}</strong></p>
+          <p><span>{isId ? "Tempat" : "Location"}</span><strong>{isId ? "Ruang rapat 02" : "Meeting room 02"}</strong></p>
+        </div>
+      ) : (
+        <div className="sheet-rows">
+          <p><span>{isId ? "Lokasi" : "Location"}</span><strong>{step === 0
+            ? isId ? "Perangkat staf" : "Staff device"
+            : isId ? "Arsip digital" : "Digital archive"}</strong></p>
+          <p><span>{isId ? "Unggahan" : "Upload"}</span><strong>{step === 0
+            ? isId ? "Belum diunggah" : "Not uploaded"
+            : step === 1 ? "09.12" : isId ? "Selesai" : "Complete"}</strong></p>
+        </div>
+      )}
+      <div className="sheet-footer">
+        <strong>{file}</strong>
+        <span key={step} className="sheet-stamp">{status[step]}</span>
       </div>
-      <p className="text-recon-body" aria-live="polite">{steps[stepIdx].detail}</p>
     </div>
+  );
+}
+
+function InvoiceSheet({ isId, step }: { isId: boolean; step: number }) {
+  const amount = isId ? "Rp 2.400.000" : "IDR 2,400,000";
+  const zero = isId ? "Rp 0" : "IDR 0";
+  const settled = step === 3;
+  const status = isId
+    ? ["Draf", "PDF terbit", "Menunggu", "Lunas"]
+    : ["Draft", "PDF ready", "Pending", "Paid"];
+  return (
+    <div className="workflow-sheet invoice-sheet" data-step={step + 1}>
+      <div className="sheet-meta">
+        <span>o7ong</span>
+        <span>INV-DEMO-0042{step === 1 && ".pdf"}</span>
+      </div>
+      <p className="sheet-title">{isId ? "Tagihan" : "Invoice"}</p>
+      <div className="sheet-rows">
+        <p><span>{isId ? "Pembuatan web" : "Web development"}</span><strong>{amount}</strong></p>
+        <p><span>{step < 2 ? isId ? "Dibayar" : "Paid" : "Midtrans"}</span>
+          <strong>{step === 2 ? isId ? "Belum terkonfirmasi" : "Awaiting confirmation" : settled ? "− " + amount : zero}</strong>
+        </p>
+      </div>
+      <div className="sheet-footer">
+        <div>
+          <span>{isId ? "Sisa tagihan" : "Balance due"}</span>
+          <strong>{settled ? zero : amount}</strong>
+        </div>
+        <span key={step} className="sheet-stamp">{status[step]}</span>
+      </div>
+    </div>
+  );
+}
+
+function WorkflowDemo({ isId, invoice }: { isId: boolean; invoice: boolean }) {
+  const [step, setStep] = useState(0);
+  const steps = invoice
+    ? isId ? [
+        ["Draf", "Klien belum menerima tagihan. Semua rincian masih bisa disunting."],
+        ["Ekspor PDF", "PDF siap dikirim. Jumlah yang harus dibayar tetap sama."],
+        ["Cek pembayaran", "Dasbor menunggu konfirmasi Midtrans. Tagihan masih terbuka."],
+        ["Lunas", "Midtrans mengonfirmasi pembayaran penuh. Sisa tagihan menjadi Rp 0."],
+      ] : [
+        ["Draft", "The client hasn’t received the invoice yet. All details are editable."],
+        ["Export PDF", "The PDF is ready to send. The balance stays the same."],
+        ["Check payment", "The dashboard awaits confirmation from Midtrans. The invoice stays open."],
+        ["Paid", "Midtrans confirms the full payment. The balance drops to IDR 0."],
+      ]
+    : isId ? [
+        ["Pilih berkas", "Berkas masih di perangkat staf. Belum ada salinan di arsip."],
+        ["Unggah", "Surat muncul di dasbor dengan nomor arsip ARS-0042."],
+        ["Cek status", "Surat masuk arsip pukul 09.13, satu menit setelah diunggah."],
+        ["Log aktivitas", "Staf bisa menelusuri waktu unggah dan pencatatan surat yang sama."],
+        ["Buka kembali", "Staf membuka surat ARS-0042 untuk membaca lokasi rapat."],
+      ] : [
+        ["Choose file", "The file is still on the staff member’s device. The archive has no copy yet."],
+        ["Upload", "The letter appears on the dashboard under reference ARS-0042."],
+        ["Check status", "The letter was filed at 09:13, one minute after upload."],
+        ["Activity log", "Staff can trace when the same letter was uploaded and filed."],
+        ["Reopen", "Staff reopen ARS-0042 to check the meeting location."],
+      ];
+  const title = invoice
+    ? isId ? "Simulasi tagihan" : "Sample invoice"
+    : isId ? "Simulasi pengarsipan" : "Sample filing workflow";
+
+  return (
+    <>
+      <div className="workflow-controls">
+        <div className="workflow-count"><span>{title}</span><span>{step + 1} / {steps.length}</span></div>
+        <div className="workflow-steps" role="group" aria-label={title}>
+          {steps.map(([label], index) => (
+            <button key={label} type="button" aria-pressed={index === step} onClick={() => setStep(index)}>
+              <span aria-hidden="true">0{index + 1}</span>{label}
+            </button>
+          ))}
+        </div>
+        <p className="workflow-result" aria-live="polite" aria-atomic="true">{steps[step][1]}</p>
+      </div>
+      {invoice ? <InvoiceSheet isId={isId} step={step} /> : <ArchiveSheet isId={isId} step={step} />}
+    </>
   );
 }
 
@@ -462,15 +528,30 @@ function useGalleryZoom() {
 export default function ProjectsExhibition({
   projects,
   certificates,
+  controls,
   isId,
 }: {
+  controls: typeof import("@/messages/en.json").afterimage.controls;
   projects: ExhibitionProject[];
   certificates: CertificateData[];
   isId: boolean;
 }) {
-  const [{ activeIndex, imgIndex }, setSelection] = useState({ activeIndex: -1, imgIndex: 0 });
+  const [{ activeIndex, imgIndex }, setSelection] = useState({ activeIndex: 0, imgIndex: 0 });
+  const [showRecognition, setShowRecognition] = useState(true);
   const [photo, zoom] = useGalleryZoom();
-  const bellFrame = useRef<BellFrame | null>(null);
+  const [inspect, setInspect] = useState(false);
+  const inspectButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!inspect) return;
+    function exit(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open],.shell-overlay")) return;
+      setInspect(false);
+      inspectButton.current?.focus({preventScroll:true});
+    }
+    window.addEventListener("keydown",exit);
+    return () => window.removeEventListener("keydown",exit);
+  }, [inspect]);
+
   const viewer = useRef<HTMLDialogElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -478,15 +559,16 @@ export default function ProjectsExhibition({
     const safeIdx =
       ((idx % projects.length) + projects.length) % projects.length;
     setSelection({ activeIndex: safeIdx, imgIndex: 0 });
+    setShowRecognition(false);
     const target = projects[safeIdx];
     if (target && typeof window !== "undefined") {
       const hash = `#${target.slug}`;
       if (window.location.hash !== hash) {
         // A selection changes only the fragment. Keep the current route state.
-        window.history.replaceState(window.history.state, "", hash);
+        window.history.pushState(window.history.state, "", hash);
       }
     }
-    if (focusOption) {
+    if (focusOption && !inspect) {
       optionRefs.current[safeIdx]?.focus();
     }
   };
@@ -494,9 +576,10 @@ export default function ProjectsExhibition({
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash.replace(/^#(project-info-)?/, "");
+      setShowRecognition(!hash || hash === "security");
       const found = projects.findIndex((p) => p.slug === hash || p.id === hash);
       setSelection(current => {
-        const index = found >= 0 ? found : Math.max(0, current.activeIndex);
+        const index = found >= 0 ? found : !hash ? 0 : current.activeIndex;
         return index === current.activeIndex ? current : { activeIndex: index, imgIndex: 0 };
       });
     };
@@ -508,6 +591,10 @@ export default function ProjectsExhibition({
       window.removeEventListener("popstate", syncFromHash);
     };
   }, [projects]);
+
+  useEffect(() => {
+    if (location.hash === "#security") document.getElementById("security")?.scrollIntoView();
+  }, [showRecognition]);
 
   useVimKeys((key) => {
     if (viewer.current?.open) return false;
@@ -526,6 +613,7 @@ export default function ProjectsExhibition({
   if (!active) return null;
   const next = projects[(Math.max(0, activeIndex) + 1) % projects.length];
   const count = active.images.length;
+  const workflow = active.id === "project-2" || active.id === "project-3";
   const openGallery = (index: number) => {
     if (index !== imgIndex) setSelection({ activeIndex, imgIndex: index });
     viewer.current?.showModal();
@@ -546,45 +634,48 @@ export default function ProjectsExhibition({
     "project-3": "o7ong",
   };
   return (
-    <div className="editions" data-resolving={activeIndex < 0 || undefined}>
-      {/* Let CSS distinguish deep links before hydration without scrolling the list. */}
-      {projects.slice(1).map(({ id, slug }) => (
-        <span key={slug} hidden className="project-fragment" id={slug}>
-          {id !== slug && <span id={id} />}
-        </span>
-      ))}
-      <div className="river-map river-projects">
-        <Currents index={activeIndex} bellFrame={bellFrame} />
-        <h1>{isId ? "Proyek" : "Projects"}</h1>
-        <nav aria-label={isId ? "Pilih proyek" : "Choose a project"}>
-          {projects.map((project, i) => (
-            <button
-              type="button"
-              className="outlet"
-              key={project.id}
-              ref={(el) => {
-                optionRefs.current[i] = el;
-              }}
-              aria-pressed={activeIndex === i}
-              onClick={() => selectProject(i)}
-            >
-              <strong>{labels[project.id] ?? project.title}</strong>
-            </button>
-          ))}
-        </nav>
-        <figure className="editionPrint">
-          <button
-            type="button"
-            className="exposure"
-            aria-haspopup="dialog"
-            aria-label={
-              (isId ? "Perbesar gambar " : "Enlarge image of ") + active.title
+    <div className="editions">
+      <section className="display-case" data-work={activeIndex} data-inspect={inspect} aria-label={isId ? "Ruang proyek" : "Project room"}>
+        <div className="exhibit-index">
+          <h1 className="slug">{isId ? "Proyek" : "Projects"}</h1>
+          <nav aria-label={isId ? "Pilih proyek" : "Choose a project"} onKeyDown={e=>{
+            if(e.key==="ArrowLeft" || e.key==="ArrowRight"){
+              e.preventDefault();
+              selectProject(activeIndex+(e.key==="ArrowLeft"?-1:1), true);
             }
-            onClick={() => openGallery(imgIndex)}
-          >
-            {activeIndex >= 0 && <PelagicPreview frame={bellFrame} src={activeImageSrc} alt={activeImageAlt} />}
-            <Expand className="preview-expand" aria-hidden="true" size={20} />
-          </button>
+          }}>
+            {projects.map((item,i)=><button key={item.slug} id={item.slug} ref={node=>{optionRefs.current[i]=node}}
+              aria-pressed={i===activeIndex} onClick={()=>selectProject(i)}>
+              <span id={item.id!==item.slug ? item.id : undefined}>0{i+1}</span> {labels[item.id]??item.title}
+            </button>)}
+          </nav>
+        </div>
+        <div className="exhibit-type" aria-live="polite" aria-atomic="true">
+          <p className="slug">{active.type}</p>
+          <h2 key={active.slug} className="press" data-long={activeIndex===1 || activeIndex===2}>{labels[active.id]??active.title}</h2>
+          <p>{active.summary}</p>
+          <div>
+            <a className="action" href={"#project-info-"+active.slug}>
+              {isId ? "Kontribusi saya" : "My contribution"} ↓
+            </a>
+            <a className="action" href={active.url}>
+              {active.url.startsWith("https://github.com/") ? "GitHub" : active.actionLabel} ↗
+            </a>
+          </div>
+        </div>
+        <Showroom labels={controls} index={activeIndex} src={active.images[0]} alt={active.imageAlts[0]} isId={isId} inspect={inspect}>
+          <div className="inspect-tools">
+            <button ref={inspectButton} type="button" onClick={()=>setInspect(!inspect)} aria-expanded={inspect}>
+              {inspect ? <X aria-hidden="true"/> : <Expand aria-hidden="true"/>}
+              {inspect ? (isId ? "Semua karya" : "All work") : (isId ? "Lihat objek" : "Inspect")}
+            </button>
+            {[-1,1].map(step=><button key={step} type="button" onClick={()=>selectProject(activeIndex+step)}
+              aria-label={step<0?(isId?"Proyek sebelumnya":"Previous project"):(isId?"Proyek berikutnya":"Next project")}>
+              {step<0?<ChevronLeft/>:<ChevronRight/>}
+            </button>)}
+          </div>
+        </Showroom>
+      </section>
           <dialog
             ref={viewer}
             aria-modal="true"
@@ -613,6 +704,11 @@ export default function ProjectsExhibition({
           >
             <div className="proof-heading">
               <span>{activeImageAlt}</span>
+              {zoom.zoomed && (
+                <small className="proof-pan">
+                  {isId ? "Geser" : "Pan"} · {count > 1 && "Shift + "}← ↑ ↓ →
+                </small>
+              )}
               <button
                 type="button"
                 aria-label={zoom.zoomed
@@ -667,39 +763,15 @@ export default function ProjectsExhibition({
               </div>
             )}
           </dialog>
-          <figcaption>
-            <span className="project-summary" aria-live="polite" aria-atomic="true">
-              <span key={active.slug}>{active.summary}</span>
-            </span>
-            <span>{active.type.replaceAll(" · ", "\u00a0· ")}</span>
-            {active.images.length > 1 && (
-              <div>
-                {active.images.map((src, i) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setSelection({ activeIndex, imgIndex: i })}
-                    aria-label={isId ? `Gambar ${i + 1}` : `Image ${i + 1}`}
-                    aria-pressed={i === imgIndex}
-                  >
-                    0{i + 1}
-                  </button>
-                ))}
-              </div>
-            )}
-          </figcaption>
-        </figure>
-        <div className="river-jumps">
-          <a href={`#project-info-${active.slug}`}>
-            {isId ? "Detail proyek" : "Project details"} ↓
-          </a>
-          <a href="#security">{isId ? "Apresiasi" : "Recognition"} ↘</a>
-        </div>
-      </div>
-
       <article id="project-info">
         {projects.map(project => (
-          <span key={project.id} id={`project-info-${project.slug}`} className="project-anchor" aria-hidden="true" />
+          <Fragment key={project.id}>
+            <span id={`project-info-${project.slug}`} className="project-anchor" aria-hidden="true" />
+            <noscript><section className="text-case">
+              <h2>{project.title}</h2><p>{project.description}</p><p>{project.techStack.join(" · ")}</p>
+              <a href={project.url}>{project.actionLabel} ↗</a>
+            </section></noscript>
+          </Fragment>
         ))}
         <div className="editionLead">
           <div>
@@ -715,11 +787,12 @@ export default function ProjectsExhibition({
             </h2>
             <p className="case-takeaway">{active.takeaway}</p>
           </div>
-          <div>
+          <div className="case-role">
+            <h3 className="slug">{isId ? "Kontribusi saya" : "My contribution"}</h3>
             <p>{active.description}</p>
             <p>{active.techStack.join("\u00a0· ")}</p>
             <div className="case-actions">
-              <a href={active.url} target="_blank" rel="noopener noreferrer">
+              <a href={active.url}>
                 {active.actionLabel} ↗
               </a>
               <button type="button" aria-haspopup="dialog" onClick={() => openGallery(imgIndex)}>
@@ -730,19 +803,30 @@ export default function ProjectsExhibition({
             </div>
           </div>
         </div>
-        <div className="editionDemo">
-          {active.id === "creed" && <CreedExhibit isId={isId} compact />}
-          {active.id === "riffkernel" && <RiffKernelWaveformDemo isId={isId} />}
-          {active.id === "posestrip" && (
-            <PoseStripDemo
-              images={active.images}
-              alts={active.imageAlts}
-              onExpand={openGallery}
-              isId={isId}
-            />
+        <div className={workflow ? "case-proof editionDemo" : "case-proof"} data-project={active.id} key={active.slug}>
+          <div className="case-caption">
+            <h3>{active.proof.title}</h3>
+            <p>{active.proof.detail}</p>
+            {active.proof.note && (
+              <Link href={active.proof.note.href}>{active.proof.note.label} →</Link>
+            )}
+          </div>
+          {workflow ? (
+            <WorkflowDemo isId={isId} invoice={active.id === "project-3"} />
+          ) : (
+            <div className="editionDemo">
+              {active.id === "creed" && <CreedExhibit isId={isId} compact />}
+              {active.id === "riffkernel" && <RiffKernelWaveformDemo isId={isId} />}
+              {active.id === "posestrip" && (
+                <PoseStripDemo
+                  images={active.images}
+                  alts={active.imageAlts}
+                  onExpand={openGallery}
+                  isId={isId}
+                />
+              )}
+            </div>
           )}
-          {active.id === "project-2" && <ArchiveDemo isId={isId} />}
-          {active.id === "project-3" && <InvoicingWorkflowDemo isId={isId} />}
         </div>
         <div className="case-footer">
           <Link href="/contact" prefetch={false}>
@@ -755,7 +839,7 @@ export default function ProjectsExhibition({
         </div>
       </article>
 
-      {certificates.map((cert) => (
+      {showRecognition && certificates.map((cert) => (
         <section
           key={cert.id}
           id="security"
@@ -767,13 +851,14 @@ export default function ProjectsExhibition({
               height={1241}
               src={cert.image}
               alt={cert.imageAlt ?? cert.title}
-              unoptimized
+              sizes="(max-width:950px) 90vw, 42vw" fetchPriority="low"
             />
           )}
           <div>
-            <span className="security-label">{isId ? "Penghargaan · Keamanan web" : "Recognition · Web security"}</span>
+            <span className="security-label">{isId ? "Laporan pribadi · Keamanan web" : "Personal disclosure · Web security"}</span>
             <h2 id="security-evidence-heading">{cert.title}</h2>
             <p>{cert.description}</p>
+            {!isId && <p>BMKG is Indonesia’s Meteorology, Climatology and Geophysics Agency.</p>}
             {cert.url && (
               <a href={cert.url}>
                 {isId ? "Buka sertifikat PDF" : "Open certificate PDF"} ↗

@@ -1,4 +1,114 @@
 {
+  "afterimage": {
+    "exhibition": {
+      "creed": "Alat CLI berbasis Rust untuk melacak kredensial di riwayat Git.",
+      "riffkernel": "Ampli di browser yang menyimpan setelan gitar untuk latihan berikutnya.",
+      "posestrip": "Bilik foto yang memadukan jepretan baru dengan foto dari galeri.",
+      "project-2": "Arsip surat masuk dan keluar untuk staf Dinas Sosial Kubu Raya.",
+      "project-3": "Dasbor untuk mengirim tagihan dan memantau pembayaran klien."
+    },
+    "contact": "Kontak",
+    "start": "Lanjut ke CREED",
+    "question": "Apa yang dihapus Shift+D?",
+    "role": "Pengembang full-stack",
+    "projects": "Detail",
+    "back": "Ke awal",
+    "creed": {
+      "title": "CREED",
+      "meta": "Keamanan web · Rust, Tokio",
+      "lead": "Baris 02 sudah kosong. Ke mana kunci API tadi?",
+      "link": "Kode CREED",
+      "body": "Saya ikut mengembangkan CREED untuk menemukan kredensial yang terekspos di repositori publik GitHub."
+    },
+    "riffkernel": {
+      "title": "RiffKernel",
+      "meta": "Audio · Rust, WebAssembly",
+      "lead": "Putar riff, lalu aktifkan Drive.",
+      "link": "Kode RiffKernel",
+      "body": "Ampli yang saya tulis dalam Rust menyimpan setelan latihan saya."
+    },
+    "posestrip": {
+      "title": "PoseStrip",
+      "meta": "Proyek tim · Next.js",
+      "lead": "Satu strip dari foto lama dan jepretan baru.",
+      "link": "Coba PoseStrip",
+      "image": "Bingkai",
+      "body": "Di tim PoseStrip, saya membuat layar kamera dan pemilih bingkai. Hasilnya bisa disimpan sebagai PNG atau JPEG."
+    },
+    "dinsos": {
+      "title": "Arsip Dinsos Kubu Raya",
+      "meta": "Magang · Frontend",
+      "link": "Kode frontend",
+      "image": "Layar masuk",
+      "body": "Saat magang, saya membuat layar arsip agar staf bisa melacak status surat dan melihat riwayatnya sejak diunggah."
+    },
+    "o7ong": {
+      "title": "Tagihan o7ong",
+      "meta": "Full-stack · Midtrans",
+      "link": "Kode o7ong",
+      "image": "Formulir",
+      "body": "PDF sudah siap. Kapan tagihannya lunas? Saya merancang basis data dan dasbor o7ong untuk mencatat konfirmasi pembayaran dari Midtrans."
+    },
+    "beta": "Versi beta ini masih perlu diuji dengan gitar dan antarmuka audio fisik.",
+    "guitar": "Ilustrasi senar gitar",
+    "pluck": "Petik senar.",
+    "syntheticAudio": "Simulasi tanpa mikrofon.",
+    "bio": "Saat membuka <editor>Neovim</editor>, saya disambut Saturnus. Saat beralih ke gitar, saya memakai ampli buatan saya di browser.",
+    "security": "BMKG memberi saya <letter>sertifikat apresiasi</letter> atas laporan celah keamanan yang saya kirim ke tim CSIRT.",
+    "email": "Ceritakan apa yang ingin Anda bangun dan siapa yang akan memakainya.",
+    "reach": "Hubungi saya",
+    "controls": {
+      "on": "Gerak aktif",
+      "off": "Gerak mati",
+      "motion": "Gerak",
+      "open": "Buka revisi lama",
+      "close": "Lihat revisi terkini",
+      "empty": "Demo lokal · baris 02 kosong",
+      "play": "Putar riff",
+      "stop": "Hentikan",
+      "driveOn": "Matikan Drive",
+      "driveOff": "Aktifkan Drive",
+      "error": "Audio tidak tersedia di browser ini.",
+      "print": "Cetak contoh",
+      "undoPrint": "Tarik kembali",
+      "photo": "Foto lokal · tanpa kamera",
+      "printing": "Mencetak strip…",
+      "scanning": "Memindai surat…",
+      "attaching": "Melampirkan PDF…",
+      "printed": "Strip siap · 3 bingkai",
+      "file": "Arsipkan surat",
+      "undoFile": "Kembalikan surat",
+      "inbox": "Simulasi · surat masuk",
+      "saved": "ARS-0042 · tersimpan",
+      "printInvoice": "Cetak tagihan",
+      "retractInvoice": "Tarik kembali",
+      "preview": "Draf simulasi",
+      "receipt": "Tercetak · tanpa transaksi",
+      "sampleTotal": "Total contoh   Rp 2.400.000",
+      "bill": "Lampirkan PDF",
+      "undoBill": "Lepas lampiran",
+      "draft": "Simulasi · tanpa pengiriman",
+      "sent": "PDF terlampir · belum lunas",
+      "previous": "revisi sebelumnya",
+      "current": "versi terkini",
+      "simulation": "CREED    /    SIMULASI LOKAL",
+      "history": "RIWAYAT",
+      "letter": "KUBU RAYA   /   CONTOH SURAT MASUK",
+      "meeting": "Undangan rapat",
+      "synthetic": "Dokumen simulasi · tanpa data warga",
+      "incoming": "Surat masuk",
+      "archive": "Arsip digital",
+      "filed": "TERSIMPAN",
+      "invoice": "o7ong     /     CONTOH TAGIHAN",
+      "web": "Pekerjaan web",
+      "design": "Desain dan pengembangan",
+      "attachment": "INV-DEMO-0042    /    PDF"
+    },
+    "copy": "Salin email",
+    "copied": "Alamat disalin",
+    "copyError": "Pilih alamat untuk menyalin.",
+    "pluckKeys": "Tab untuk memilih, Enter untuk memetik."
+  },
   "hero": {
     "title": "FULL-STACK DEVELOPER",
     "firstName": "Adibayu",
@@ -12,14 +122,16 @@
   "about": {
     "label": "Tentang",
     "role": "Pengembang full-stack di Pontianak, Indonesia",
+    "intro": "Saya pengembang full-stack di Pontianak. Saya membuat aplikasi untuk mengelola surat dan tagihan. Untuk latihan gitar, saya membuat ampli di browser.",
+    "workspace": "Saat membuka Neovim, saya disambut Saturnus yang juga muncul di halaman Kontak. Saya menamai konfigurasi ini Event Horizon. Di Linux saya memakai Omarchy dan Hyprland, dengan tmux untuk berpindah dari editor ke shell Fish.",
     "workHeading": "Pengembangan web",
-    "bio1": "Saya membuat aplikasi web untuk instansi pemerintah dan UMKM. Saat magang di Dinas Sosial Kubu Raya, saya membuat antarmuka yang dipakai staf untuk mengarsipkan dokumen, memantau status berkas, dan mengatur hak akses.",
-    "projectLink": "Lihat proyek Dinsos",
+    "bio1": "Apa yang terjadi setelah tombol unggah ditekan? Di Dinsos Kubu Raya, saya membuat dasbor agar staf bisa menemukan surat yang baru diunggah dan memeriksa statusnya. Di o7ong, mengirim tagihan juga baru langkah awal. Saya merancang basis data dan menghubungkan dasbor ke Midtrans agar pengguna bisa melihat tagihan yang sudah dibayar.",
+    "projectLink": "Alur surat Dinsos",
     "securityHeading": "Keamanan web",
-    "bio2": "Saya juga mempelajari keamanan web. Saya menerima sertifikat apresiasi dari BMKG setelah melaporkan celah keamanan kepada tim tanggap insiden siber mereka.",
-    "bio3": "Saya membuat RiffKernel untuk bereksperimen dengan efek gitar di browser. Di situs ini, saya memakai WebGL untuk membuat ubur-ubur yang berdenyut saat kamu memilih proyek.",
-    "audioLink": "Lihat RiffKernel",
-    "certificateLink": "Lihat sertifikat BMKG",
+    "bio2": "Saat belajar keamanan web, saya menemukan celah dan melaporkannya ke tim tanggap insiden Badan Meteorologi, Klimatologi, dan Geofisika (BMKG). Tim itu memberi saya sertifikat apresiasi.",
+    "bio3": "Saya ingin melanjutkan latihan gitar tanpa menyetel ulang ampli. RiffKernel menyimpan setelan itu di browser. Saya menulis pengolah efeknya dalam Rust dan mengompilasinya ke WebAssembly. Setiap kali mengubah kode efek, saya bisa mendengar bedanya.",
+    "audioLink": "Buka RiffKernel",
+    "certificateLink": "Sertifikat apresiasi BMKG",
     "resumeLink": "Buka CV",
     "techStack1Title": "Teknologi utama",
     "techStack2Title": "Framework dan alat"
@@ -56,11 +168,19 @@
         "id": "posestrip",
         "title": "PoseStrip",
         "type": "Proyek tim · Bilik foto",
-        "takeaway": "Foto tetap di perangkatmu sejak kamu memotret hingga strip siap dicetak.",
+        "takeaway": "Selama strip disusun, foto tetap berada di perangkat Anda.",
         "summary": "Susun foto jadi strip siap cetak di browser.",
-        "description": "Saya ikut membuat tampilan kamera dan fitur pemilihan bingkai. Kamu bisa memotret atau memilih foto dari galeri, menyusunnya menjadi strip, lalu menyimpannya sebagai PNG atau JPEG.",
-        "imageAlts": ["Beranda PoseStrip dengan contoh strip foto", "Bilik foto dengan kamera dan pratinjau strip", "Galeri bingkai dengan contoh strip foto"],
-        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
+        "description": "Bagian saya di PoseStrip adalah layar kamera dan pemilih bingkai. Setelah memilih bingkai dan menyusun foto, Anda bisa menyimpan strip sebagai PNG atau JPEG.",
+        "imageAlts": [
+          "Beranda PoseStrip dengan contoh strip foto",
+          "Bilik foto dengan kamera dan pratinjau strip",
+          "Galeri bingkai dengan contoh strip foto"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Tailwind CSS"
+        ]
       },
       {
         "id": "riffkernel",
@@ -68,9 +188,16 @@
         "type": "Perangkat lunak audio · Beta eksperimental",
         "takeaway": "Main gitar dengan musik pengiring tanpa memasang aplikasi audio.",
         "summary": "Coba efek gitar dan atur ampli di browser.",
-        "description": "Saya membuat RiffKernel agar kamu bisa menyetel ampli dan menyimpan pengaturan suara di browser. Kode Rust yang dikompilasi ke WebAssembly memproses audio langsung di perangkatmu.",
-        "imageAlts": ["Pedalboard dan kontrol ampli di RiffKernel Studio", "Banner proyek RiffKernel"],
-        "techStack": ["Rust", "WebAssembly", "Web Audio API"]
+        "description": "Saya menulis pengolah audio dalam Rust dan mengompilasinya ke WebAssembly agar suara bisa diproses langsung di browser. Versi beta ini masih perlu diuji dengan gitar dan antarmuka audio fisik.",
+        "imageAlts": [
+          "Pedalboard dan kontrol ampli di RiffKernel Studio",
+          "Banner proyek RiffKernel"
+        ],
+        "techStack": [
+          "Rust",
+          "WebAssembly",
+          "Web Audio API"
+        ]
       },
       {
         "id": "creed",
@@ -78,19 +205,31 @@
         "type": "Alat keamanan · CLI Rust",
         "takeaway": "Kunci API bisa tertinggal di riwayat commit meski sudah dihapus dari kode.",
         "summary": "Cek kebocoran kredensial di repositori publik GitHub.",
-        "description": "Saya ikut mengembangkan CREED, alat audit berbasis Rust yang berjalan di terminal. CREED menandai kredensial yang terekspos di repositori publik GitHub dan melaporkan masalah konfigurasi situs web.",
-        "imageAlts": ["Logo CREED"],
-        "techStack": ["Rust", "Tokio"]
+        "description": "Saya ikut mengembangkan CREED, alat terminal yang ditulis dalam Rust. CREED memeriksa paparan kredensial di repositori publik GitHub dan masalah konfigurasi situs.",
+        "imageAlts": [
+          "Logo CREED"
+        ],
+        "techStack": [
+          "Rust",
+          "Tokio"
+        ]
       },
       {
         "id": "project-2",
         "title": "Arsip Dinsos Kubu Raya",
         "type": "Magang · Frontend",
         "takeaway": "Staf bisa melihat surat masuk dan surat keluar di satu dasbor.",
-        "summary": "Staf bisa mengunggah berkas dan memantau statusnya.",
-        "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat halaman untuk mengunggah dokumen, memeriksa status berkas, dan mengelola akun pengguna.",
-        "imageAlts": ["Dasbor arsip dokumen Dinsos Kubu Raya", "Halaman awal aplikasi Dinsos Kubu Raya"],
-        "techStack": ["Next.js", "TypeScript", "Tailwind CSS"]
+        "summary": "Staf Dinsos Kubu Raya bisa mengunggah surat dan memantau statusnya.",
+        "description": "Saat magang di Dinas Sosial Kubu Raya, saya membuat halaman unggah, pelacakan status berkas dan pengelolaan akun staf. Saya juga menambahkan log aktivitas dan pembatasan akses ke halaman internal.",
+        "imageAlts": [
+          "Dasbor arsip dokumen Dinsos Kubu Raya",
+          "Halaman awal aplikasi Dinsos Kubu Raya"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Tailwind CSS"
+        ]
       },
       {
         "id": "project-3",
@@ -98,16 +237,27 @@
         "type": "Proyek pribadi · Full-stack",
         "takeaway": "Pantau tagihan dari draf hingga lunas.",
         "summary": "Buat tagihan, kirim ke klien, dan pantau pembayaran.",
-        "description": "Saya membuat o7ong untuk pekerja lepas dan UMKM. Mereka bisa mengunduh tagihan sebagai PDF atau mengirimkannya langsung ke klien lewat email. Saya mengintegrasikan Midtrans untuk memproses pembayaran.",
-        "imageAlts": ["Halaman awal o7ong", "Dasbor tagihan", "Formulir tagihan baru"],
-        "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Midtrans", "Tailwind CSS"]
+        "description": "Untuk o7ong, saya merancang skema basis data dan dasbor tagihan serta mengintegrasikan Midtrans. Pekerja lepas dan UMKM bisa mengirim tagihan lewat email, mengunduh PDF dan memantau pembayaran.",
+        "imageAlts": [
+          "Halaman awal o7ong",
+          "Dasbor tagihan",
+          "Formulir tagihan baru"
+        ],
+        "techStack": [
+          "Next.js",
+          "TypeScript",
+          "Prisma",
+          "PostgreSQL",
+          "Midtrans",
+          "Tailwind CSS"
+        ]
       }
     ]
   },
   "contact": {
     "label": "Kontak",
-    "heading": "Mari bicara",
-    "description": "Butuh situs atau aplikasi web? Ceritakan rencana proyek dan kebutuhan penggunanya lewat email. Saya juga terbuka untuk posisi full-stack dan backend.",
+    "heading": "Tulis ke saya",
+    "description": "Saya terbuka untuk posisi full-stack atau backend dan proyek web lepas. Ceritakan peran yang Anda butuhkan atau masalah yang ingin Anda selesaikan.",
     "emailAction": "Kirim email ke",
     "profiles": "Tautan lain",
     "emailLabel": "Email",
@@ -117,9 +267,19 @@
   },
   "blog": {
     "heading": "Catatan",
-    "empty": "Di sini saya akan menulis tentang pengembangan web dan keamanan. Catatan pertama saya belum terbit.",
-    "projectsLink": "Lihat proyek saya",
-    "readMore": "Baca catatan"
+    "archive": "Arsip pribadi Adibayu",
+    "intro": "Saya menulis tentang sistem yang saya bangun, kesalahan yang saya temukan, dan keputusan teknis di baliknya.",
+    "empty": "Belum ada artikel yang terbit.",
+    "projectsLink": "Jelajahi karya saya",
+    "turn": "Kenapa tombol D?",
+    "close": "Lihat sketsa",
+    "sketch": "Sketsa pembuka",
+    "key": "Jejak baris 02",
+    "delete": "Di mode normal Neovim, <keys>Shift+D</keys> menghapus teks dari posisi kursor sampai akhir baris.",
+    "revision": "Saya kompilasi ulang demo.rs. Terminal tak lagi menampilkan kunci, tapi baris yang mencetaknya masih ada di commit 9f2a1c0.",
+    "trace": "Lihat riwayat di CREED",
+    "readMore": "Baca catatan",
+    "sketchIntro": "Saya menghapus println! di baris 02. Kenapa CREED masih menemukan kuncinya?"
   },
   "ide": {
     "explorer": {
@@ -147,7 +307,7 @@
       "languageLabel": "Bahasa",
       "switchToEnglish": "EN · Gunakan bahasa Inggris",
       "switchToIndonesian": "ID · Gunakan bahasa Indonesia",
-      "avatarAlt": "Potret Adibayu Luthfiansyah"
+      "avatarAlt": "Potret Adibayu Luthfiansyah Setyawan"
     },
     "tree": {
       "title": "FILE-TREE",
@@ -180,7 +340,11 @@
       "telemetry": "Latar belakang full-stack, EN/ID"
     },
     "menu": {
-      "about": { "key": "a", "label": "Tentang Saya", "desc": "Profil, pekerjaan full-stack, dan hal yang saya pelajari tentang keamanan siber" },
+      "about": {
+        "key": "a",
+        "label": "Tentang Saya",
+        "desc": "Profil, pekerjaan full-stack, dan hal yang saya pelajari tentang keamanan siber"
+      },
       "projects": {
         "key": "p",
         "label": "Proyek Unggulan",
@@ -196,9 +360,21 @@
         "label": "Teknologi Inti",
         "desc": "Teknologi full-stack dan hal yang saya pelajari tentang keamanan siber"
       },
-      "contact": { "key": "c", "label": "Hubungi Saya", "desc": "Email dan Instagram" },
-      "resume": { "key": "r", "label": "Curriculum Vitae", "desc": "Halaman CV dan tautan unduhan PDF" },
-      "writing": { "key": "b", "label": "Tulisan Teknis", "desc": "Catatan tentang perangkat lunak dan keamanan siber" }
+      "contact": {
+        "key": "c",
+        "label": "Hubungi Saya",
+        "desc": "Email dan Instagram"
+      },
+      "resume": {
+        "key": "r",
+        "label": "Curriculum Vitae",
+        "desc": "Halaman CV dan tautan unduhan PDF"
+      },
+      "writing": {
+        "key": "b",
+        "label": "Tulisan Teknis",
+        "desc": "Catatan tentang perangkat lunak dan keamanan siber"
+      }
     },
     "hints": {
       "select": "'<Enter>' pilih",
@@ -213,13 +389,14 @@
   },
   "notFound": {
     "label": "Error 404",
-    "title": "File tidak ditemukan.",
-    "description": "Periksa alamatnya atau kembali ke beranda.",
-    "backHome": "Kembali ke beranda"
+    "title": "Halaman tidak ditemukan",
+    "description": "Periksa alamatnya atau buka halaman lain.",
+    "backHome": "Beranda",
+    "work": "Lihat karya"
   },
   "metadata": {
-    "homeTitle": "Adibayu Luthfiansyah | Pengembang Full-Stack",
-    "homeDescription": "Portofolio Adibayu Luthfiansyah, pengembang full-stack di Pontianak yang membuat aplikasi web dan alat keamanan.",
+    "homeTitle": "Adibayu Luthfiansyah Setyawan · MORN1NGST4R | Pengembang Full-Stack",
+    "homeDescription": "Adibayu Luthfiansyah Setyawan, pengembang full-stack di Pontianak. Karya di bidang backend, keamanan web, arsip digital, penagihan dan audio gitar.",
     "homeOgDescription": "Proyek Adibayu Luthfiansyah, termasuk CREED, RiffKernel, PoseStrip, o7ong, dan aplikasi arsip Dinas Sosial Kubu Raya.",
     "scrollingText": "FULL-STACK DEVELOPER • BELAJAR KEAMANAN SIBER • ",
     "ariaHero": "Adibayu dan proyek pilihan",
@@ -231,7 +408,7 @@
     "pages": {
       "about": {
         "title": "Tentang Saya",
-        "description": "Adibayu Luthfiansyah adalah full-stack developer di Pontianak. Ia mengerjakan dasbor arsip Dinas Sosial Kubu Raya dan mendapat apresiasi dari BMKG atas laporan celah keamanan."
+        "description": "Tentang Adibayu, pengembang full-stack di Pontianak, dari pekerjaan frontend di Dinsos Kubu Raya hingga pengolahan audio gitar di browser."
       },
       "contact": {
         "title": "Kontak",
@@ -247,7 +424,7 @@
       },
       "blog": {
         "title": "Catatan",
-        "description": "Catatan Adibayu tentang pengembangan web dan keamanan.",
+        "description": "Catatan Adibayu tentang tombol D di Neovim, bunyi senar di browser dan animasi pembuka AFTERIMAGE.",
         "postFallbackDescription": "Catatan oleh Adibayu Luthfiansyah."
       }
     }

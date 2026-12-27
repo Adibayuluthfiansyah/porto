@@ -1,0 +1,27 @@
+---
+title: "The empty line in the editor"
+topic: "Neovim / Rust"
+description: "Why the red D key leaves a gap on the monitor, and what that gap tells you about the file."
+---
+
+Watch the line numbers on the monitor when the red key goes down. Line 03 stays where it is. The cursor sits in the space above it.
+
+## What the D key leaves behind
+
+I use Neovim. In normal mode, pressing `Shift+D` deletes everything from the cursor to the end of the line. In the opening scene, the cursor starts on the first character of line 02. That leaves an empty line.
+
+If I used `dd`, the closing brace of `main` would move up to line 02. I left the gap so you can compare the two versions at a glance.
+
+<RustLines />
+
+## Why the terminal goes quiet
+
+The Rust file on the monitor is called `demo.rs`. Line 02 reads `println!("key=****");`. The four asterisks are sample data. With that line in place, the program prints `key=****` every time it runs.
+
+I delete the line, save the file and recompile with `rustc demo.rs`. When I run `./demo`, the prompt comes straight back. An empty `main` is valid Rust.
+
+In this scene, Cargo runs a local audit program for the CREED simulation. Its report points to `demo.rs:2` in the sample commit `9f2a1c0`. The line that printed the key is still there. Saving my edits only changed the working copy.
+
+I helped build CREED, a Rust command-line tool that checks for exposed credentials. Open the earlier revision on the homepage and watch the gap between lines 01 and 03.
+
+[Compare the two versions in CREED](/en#creed)

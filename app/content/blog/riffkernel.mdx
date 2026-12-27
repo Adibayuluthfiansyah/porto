@@ -1,0 +1,25 @@
+---
+title: "A guitar string made of noise"
+topic: "Web Audio / Strings"
+description: "The guitar on my homepage starts with a handful of random numbers. Here’s how a pluck gets its pitch."
+---
+
+You can play the strings on my homepage without plugging in a guitar. Try the thickest string first. Listen to the scratch at the beginning of the note and the lower, steadier sound that follows it.
+
+## A loop short enough to hear as pitch
+
+Each pluck starts with a short buffer of random samples. The browser reads through it in a loop, blending each sample with its neighbour and losing a little energy on each pass. As the rough edges soften, a pitch comes through.
+
+The length of the loop sets that pitch. At a sample rate of 48,000 samples a second, the low E string takes about 582 samples to make a round trip. The high E takes about 146. Both start with noise, but the second loop repeats about four times as fast.
+
+<StringLoops />
+
+On the homepage, try switching on Drive while a note rings out. The effect bends the peaks of the waveform more sharply. You can hear the change even as the note fades.
+
+## What I still need to hear
+
+The homepage uses Web Audio to make those plucks. RiffKernel is the browser amp I built for practice. I wrote its audio engine in Rust and compiled it to WebAssembly. The browser saves my amp settings between sessions.
+
+A synthetic string gives me a way to demonstrate an effect to anyone with speakers. It leaves an important question open. How does the amp feel when I play softly, dig in with a pick or mute the strings with my palm? Testing the beta with a physical guitar and an audio interface is still on my list.
+
+[Try the strings on the homepage](/en#riffkernel)

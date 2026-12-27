@@ -31,17 +31,17 @@ export default async function BlogMainPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   const posts = getBlogSlugs()
     .flatMap((slug) => {
-      const filePath = getBlogPostPath(slug);
+      const filePath = getBlogPostPath(slug, locale);
       if (!filePath) return [];
       const fileContent = fs.readFileSync(filePath, "utf-8");
       const { data } = matter(fileContent);
 
       return [{
         slug,
-        title: data.title,
+        title: data.title || slug,
+        topic: data.topic,
         date: getBlogDate(data.date),
-        description: data.description,
-        image: data.image || "/hero-og.png",
+        description: data.description || "",
       }];
     })
     .sort((a, b) => (Date.parse(b.date ?? "") || 0) - (Date.parse(a.date ?? "") || 0));

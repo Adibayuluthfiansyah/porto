@@ -17,6 +17,7 @@ export function useVimKeys(handler: (key: string) => boolean) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
       const target = e.target;
       if (target instanceof HTMLElement) {
         if (target.isContentEditable || target.closest(INTERACTIVE_SELECTOR)) return;

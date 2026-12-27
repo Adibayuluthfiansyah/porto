@@ -1,5 +1,6 @@
 import IdeShell from "@/components/ide/IdeShell";
-import DashboardHero from "@/components/ide/DashboardHero";
+
+import Journey from "@/components/afterimage/Journey";
 import { buildPageMetadata } from "@/lib/seo";
 import { Metadata } from "next";
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -22,13 +23,5 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'metadata' });
-
-  return (
-    <IdeShell>
-      <div id="home" aria-label={t('ariaHero')}>
-        <DashboardHero />
-      </div>
-    </IdeShell>
-  );
+  return <IdeShell journey><Journey locale={locale} /></IdeShell>;
 }

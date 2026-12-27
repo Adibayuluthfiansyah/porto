@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" fill="none">
+  <defs>
+    <radialGradient id="sky"><stop stop-color="#952c18"/><stop offset="1" stop-color="#060706" stop-opacity="0"/></radialGradient>
+    <radialGradient id="globe" cx=".72" cy=".73" r=".82">
+      <stop offset=".56" stop-color="#040506"/><stop offset=".68" stop-color="#190906"/>
+      <stop offset=".84" stop-color="#94301c"/><stop offset=".97" stop-color="#ff7450"/><stop offset="1" stop-color="#ffebcc"/>
+    </radialGradient>
+    <linearGradient id="ring" x2="1" y2="0"><stop stop-color="#43180d"/><stop offset=".27" stop-color="#ffc095"/><stop offset=".7" stop-color="#7b2917"/><stop offset="1" stop-color="#3f1409"/></linearGradient>
+    <g id="belt" stroke="url(#ring)">
+      <ellipse rx="448" ry="94" stroke-width="36"/>
+      <ellipse rx="476" ry="101" stroke-width="7"/>
+      <ellipse rx="411" ry="85" stroke-width="15" opacity=".6"/>
+      <ellipse rx="391" ry="78" stroke-width="4"/>
+    </g>
+    <clipPath id="near"><path d="M-500 0H500V150H-500Z"/></clipPath>
+  </defs>
+  <ellipse cx="386" cy="249" rx="385" ry="342" fill="url(#sky)"/>
+  <g transform="translate(500 320) rotate(-23)">
+    <use href="#belt" opacity=".4"/>
+    <circle r="232" fill="url(#globe)"/>
+    <circle cx="123" cy="-20" r="20" fill="url(#globe)"/>
+    <use href="#belt" clip-path="url(#near)"/>
+  </g>
+</svg>
