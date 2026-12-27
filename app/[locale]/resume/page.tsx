@@ -1,5 +1,5 @@
 import "./cv.css";
-import localFont from "next/font/local";
+import { Link } from "@/i18n/routing";
 import {
   Github,
   Linkedin,
@@ -7,15 +7,8 @@ import {
 } from "lucide-react";
 import IdeShell from "@/components/ide/IdeShell";
 import ResumeSectionNav from "@/components/recon/ResumeSectionNav";
+import { techStack } from "@/lib/tech-stack";
 import { setRequestLocale } from "next-intl/server";
-
-const upright = localFont({
-  src: "../../fonts/Newsreader-Regular.woff2",
-  weight: "400",
-  style: "normal",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-});
 
 export default async function Resume({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -27,13 +20,13 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
     role: isId ? "Pengembang full-stack" : "Full-stack developer",
     profileTitle: isId ? "Profil" : "Profile",
     profileText: isId
-      ? "Saya membuat aplikasi web untuk instansi pemerintah dan usaha lokal di Pontianak. Saya juga menerima sertifikat apresiasi dari BMKG setelah melaporkan celah keamanan web ke tim CSIRT mereka."
-      : "I build web apps for government agencies and local businesses in Pontianak. I received a certificate of appreciation from BMKG for reporting a web vulnerability to its incident response team.",
+      ? "Saya membangun antarmuka arsip surat Dinsos Kubu Raya. Di o7ong, saya merancang skema PostgreSQL dan menghubungkan sistem penagihan ke Midtrans."
+      : "I built the document archive interface for Kubu Raya Social Services. For o7ong, I designed the PostgreSQL schema and integrated Midtrans, an Indonesian payment gateway.",
     experienceTitle: isId ? "Pengalaman" : "Experience",
     projectsTitle: isId ? "Proyek pilihan" : "Selected projects",
     educationTitle: isId ? "Pendidikan" : "Education",
-    availableFor: isId ? "Ketersediaan" : "Availability",
-    fullTimeRoles: isId ? "Posisi purnawaktu" : "Full-time roles",
+    availableFor: isId ? "Bidang kerja" : "Areas of work",
+    fullTimeRoles: isId ? "Peran" : "Roles",
     fullTimeDesc: isId
       ? "Full-Stack atau Backend Engineer"
       : "Full-Stack or Backend Engineer",
@@ -42,20 +35,18 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
       ? "Pengembangan aplikasi web untuk tim produk dan bisnis"
       : "Web applications for product teams and businesses",
     linksTitle: isId ? "Tautan" : "Links",
-    techStackTitle: isId ? "Teknologi" : "Tech stack",
-    toolsTitle: isId ? "Alat" : "Tools",
   };
 
   return (
     <IdeShell>
       <article className="cv-sheet">
         <div className="cv-index">
-          <span aria-hidden="true">CV</span>
+          <span className="press" aria-hidden="true">CV</span>
           <ResumeSectionNav isId={isId} downloadLabel={copy.downloadPdf} />
         </div>
         <div>
-          <h1><span className={upright.className}>Adibayu Luthfiansyah</span> <i>Setyawan</i></h1>
-          <p>{copy.role} · Pontianak, Indonesia</p>
+          <h1 className="press">Adibayu<br/> Luthfiansyah Setyawan</h1>
+          <p>{copy.role} <span>Pontianak, Indonesia</span></p>
           <a href="mailto:adibayu@adibayuluthfiansyah.dev">adibayu@adibayuluthfiansyah.dev</a>
           <div className="cv-record">
             <div>
@@ -73,34 +64,26 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                   {copy.experienceTitle}
                 </h2>
 
-                <div>
-                  <div>
-
-                    <div>
-                      <h3>
-                        {isId ? "Magang sebagai frontend developer" : "Frontend Developer Intern"}
-                      </h3>
-                      <span>
-                        {isId ? "November 2025 – Januari 2026" : "November 2025 – January 2026"}
-                      </span>
-                    </div>
-                    <p>
-                      Dinas Sosial Kabupaten Kubu Raya, Pontianak, Indonesia
-                    </p>
-                    <ul>
-                      <li>
-                        {isId
-                          ? "Membuat antarmuka aplikasi arsip untuk mengunggah dokumen, memantau status berkas, dan mengelola akun staf."
-                          : "Built an interface that lets staff upload documents, track their status, and manage accounts."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Menambahkan log aktivitas untuk audit dan membatasi akses ke halaman internal."
-                          : "Added activity logs for audits and route guards to restrict access to internal pages."}
-                      </li>
-                    </ul>
-                  </div>
-                </div>
+                <h3>{isId ? "Magang sebagai frontend developer" : "Frontend Developer Intern"}</h3>
+                <p className="cv-employer">Dinas Sosial Kabupaten Kubu Raya</p>
+                <span>
+                  <time dateTime="2025-11">Nov 2025</time> – <time dateTime="2026-01">Jan 2026</time>
+                </span>
+                <ul>
+                  <li>
+                    {isId
+                      ? "Membuat layar arsip agar staf bisa mengunggah surat, memeriksa statusnya, dan mengelola akun."
+                      : "Built the screens staff use to upload letters, check their status and manage accounts."}
+                  </li>
+                  <li>
+                    {isId
+                      ? "Menambahkan riwayat aktivitas agar staf bisa menelusuri waktu unggah setiap surat. Membatasi akses ke halaman internal."
+                      : "Added an activity log so staff can trace when each letter was uploaded. Restricted access to internal pages with route guards."}
+                  </li>
+                </ul>
+                <Link className="cv-proof" prefetch={false} href="/projects#project-info-dinsos-kubu-raya">
+                  {isId ? "Lihat alur pengarsipan surat" : "See how staff file a letter"} ↗
+                </Link>
               </section>
 
               <section id="cv-projects">
@@ -110,12 +93,8 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
 
                 <div>
                   <div>
-                    <div>
-                      <h3>CREED</h3>
-                      <span>
-                        {isId ? "Alat keamanan" : "Security tooling"}
-                      </span>
-                    </div>
+                    <h3><Link prefetch={false} href="/projects#project-info-creed">CREED ↗</Link></h3>
+                    <span>{isId ? "Kontributor · Proyek sumber terbuka" : "Contributor · Open source"}</span>
                     <p className="cv-stack">Rust · Tokio</p>
                     <p>
                       {isId
@@ -123,17 +102,21 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                         : "Contributed to a Rust CLI that checks public GitHub repositories for exposed credentials and reviews website configurations."}
                     </p>
                   </div>
-
                   <div>
-
-                    <div>
-                      <h3>
-                        {isId ? "o7ong · Penagihan" : "o7ong · Invoicing"}
-                      </h3>
-                      <span>
-                        {isId ? "Proyek pribadi" : "Personal project"}
-                      </span>
-                    </div>
+                    <h3><Link prefetch={false} href="/projects#project-info-riffkernel">RiffKernel ↗</Link></h3>
+                    <span>{isId ? "Proyek pribadi · Audio · Beta" : "Personal project · Audio · Beta"}</span>
+                    <p className="cv-stack">Rust · WebAssembly · Web Audio API</p>
+                    <p>
+                      {isId
+                        ? "Saya menulis pengolah efek gitar dalam Rust dan mengompilasinya ke WebAssembly agar audio bisa diproses langsung di browser. Pengujian dengan gitar dan antarmuka audio fisik masih diperlukan."
+                        : "I wrote the guitar effects engine in Rust and compiled it to WebAssembly to process audio in the browser. Testing with a physical guitar and audio interface is still pending."}
+                    </p>
+                  </div>
+                  <div>
+                    <h3>
+                      <Link prefetch={false} href="/projects#project-info-o7ong-invoicing">{isId ? "o7ong · Penagihan" : "o7ong · Invoicing"} ↗</Link>
+                    </h3>
+                    <span>{isId ? "Proyek pribadi · Full-stack" : "Personal project · Full-stack"}</span>
                     <p className="cv-stack">
                       Next.js · TypeScript · Prisma · PostgreSQL · Midtrans ·
                       Server Actions
@@ -146,13 +129,8 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                       </li>
                       <li>
                         {isId
-                          ? "Mengintegrasikan Midtrans untuk pembayaran tagihan."
-                          : "Integrated Midtrans for invoice payments."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Merancang skema basis data dan membuat dasbor penagihan."
-                          : "Designed the database schema and built the billing dashboard."}
+                          ? "Membuat dasbor untuk membedakan tagihan yang masih terbuka dari pembayaran yang sudah dikonfirmasi Midtrans."
+                          : "Built a dashboard that distinguishes outstanding invoices from payments confirmed by Midtrans."}
                       </li>
                     </ul>
                   </div>
@@ -211,6 +189,11 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
               </section>
 
               <section>
+                <h2>{isId?"Apresiasi":"Recognition"}</h2>
+                <p>{isId ? "Saya melaporkan celah keamanan web kepada tim CSIRT BMKG." : "I reported a web vulnerability to BMKG’s incident response team."}</p>
+                <a className="cv-certificate" href="/CSIRT-BMKG.pdf">{isId ? "Sertifikat apresiasi" : "Certificate of appreciation"} (PDF) ↗</a>
+              </section>
+              <section>
                 <h2>
                   {copy.linksTitle}
                 </h2>
@@ -254,32 +237,12 @@ export default async function Resume({ params }: { params: Promise<{ locale: str
                 </div>
               </section>
 
-              <section>
-                <h2>
-                  {copy.techStackTitle}
-                </h2>
-                <p>
-                  {[
-                    "Go (Golang)",
-                    "TypeScript",
-                    "JavaScript",
-                    "Next.js",
-                    "React",
-                    "Node.js",
-                    "PostgreSQL",
-                    "Prisma",
-                  ].join(" · ")}
-                </p>
-              </section>
-
-              <section>
-                <h2>
-                  {copy.toolsTitle}
-                </h2>
-                <p>
-                  {["Docker", "Nginx", "Git", "Bruno"].join(" · ")}
-                </p>
-              </section>
+              {techStack(isId).map(({ field, label, value }) => (
+                <section key={field}>
+                  <h2>{label}</h2>
+                  <p>{value}</p>
+                </section>
+              ))}
             </div>
           </div>
         </div>

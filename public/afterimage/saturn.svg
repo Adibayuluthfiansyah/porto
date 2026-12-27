@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="ink" x1="24" y1="8" x2="64" y2="84" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff9780"/>
+      <stop offset=".31" stop-color="#ff4c34"/>
+      <stop offset=".72" stop-color="#ef3226"/>
+      <stop offset="1" stop-color="#a81818"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="56" y1="81" x2="67" y2="104" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#811115"/>
+      <stop offset=".44" stop-color="#dd2a21"/>
+      <stop offset="1" stop-color="#ff4936"/>
+    </linearGradient>
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#ef2c20"/>
+      <stop offset=".42" stop-color="#ff7252"/>
+      <stop offset=".55" stop-color="#ffb08a"/>
+      <stop offset=".8" stop-color="#ff402c"/>
+      <stop offset="1" stop-color="#b9221e"/>
+    </linearGradient>
+  </defs>
+  <path fill="#701317" d="M25 78V34L17 10 63 43 110 5 102 31V43L83 55V45L63 66 44 47V76L25 82ZM25 96 44 90V113L17 125V122L25 104ZM83 73 102 60V100L109 115V118L83 108Z"/>
+  <path fill="url(#ink)" d="M17 10 63 43 110 5 102 29V40L83 52V41L63 63 44 44V73L25 79V31Z"/>
+  <path fill="url(#shade)" d="M25 96 44 90V110L17 122 25 104ZM83 73 102 60V100L109 115 83 105Z"/>
+  <path fill="#ffb097" d="M17 10 63 43 110 5 63 46Z"/>
+  <path fill="url(#orbit)" d="M1 93Q-4 83 21 64L11 77C-9 106 98 57 123 25L107 28 128 17C126 42 46 98 1 93Z"/>
+</svg>

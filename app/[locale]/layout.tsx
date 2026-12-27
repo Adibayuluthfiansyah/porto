@@ -9,12 +9,18 @@ import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import TransitionProvider from "@/components/recon/TransitionProvider";
 
+const barlow = localFont({
+  src: "../fonts/BarlowCondensed-Black.woff2",
+  variable: "--barlow",
+  adjustFontFallback: false,
+});
 const newsreader = localFont({
   src: [
     { path: "../fonts/Newsreader-Italic.woff2", weight: "400", style: "italic" },
   ],
   variable: "--font-newsreader",
   display: "swap",
+  preload: false,
   adjustFontFallback: "Times New Roman",
 });
 
@@ -26,7 +32,6 @@ const jetbrainsMono = localFont({
   display: "swap",
   adjustFontFallback: false,
   fallback: ["monospace"],
-  preload: false,
 });
 
 const hostGrotesk = localFont({
@@ -88,7 +93,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#061115" />
+        <meta name="theme-color" content="#070707" />
         {gaId && (
           <>
             <Script
@@ -108,7 +113,7 @@ export default async function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${hostGrotesk.variable} ${newsreader.variable} ${jetbrainsMono.variable} bg-recon-bg font-sans text-recon-fg antialiased`}
+        className={`${barlow.variable} ${hostGrotesk.variable} ${newsreader.variable} ${jetbrainsMono.variable} bg-recon-bg font-sans text-recon-fg antialiased`}
       >
         <NextIntlClientProvider messages={{ ide: { header, status } }}>
           <TransitionProvider>{children}</TransitionProvider>

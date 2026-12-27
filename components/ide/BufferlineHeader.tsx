@@ -3,14 +3,7 @@
 import { Link, usePathname } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
 
-export const TMUX_WINDOWS = [
-  { key: "1", en: "Home", id: "Home", href: "/" },
-  { key: "2", en: "About", id: "Profil", href: "/about" },
-  { key: "3", en: "Projects", id: "Proyek", href: "/projects" },
-  { key: "4", en: "CV", id: "CV", href: "/resume" },
-  { key: "5", en: "Contact", id: "Kontak", href: "/contact" },
-  { key: "6", en: "Notes", id: "Catatan", href: "/blog" },
-] as const;
+import { shortcuts as TMUX_WINDOWS } from "@/components/afterimage/navigation";
 
 export default function BufferlineHeader({
   onOpenCommand,

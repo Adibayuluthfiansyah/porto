@@ -13,6 +13,7 @@ export async function GET(request: Request) {
     () => null,
   );
 
+  const mark = await readFile(join(process.cwd(), "public", "icon-192.png"), "base64");
   const label = locale === "id" ? "Pengembang full-stack" : "Full-stack developer";
   const tagline = "Pontianak, Indonesia";
 
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
         width: "100%",
         display: "flex",
         flexDirection: "row",
-        background: "#061115",
+        background: "#070807",
         color: "#EBE7E2",
         fontFamily: "sans-serif",
       }}
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
             style={{
               width: "100%",
               height: "100%",
-              background: "#0b2026",
+              background: "#110908",
               display: "flex",
             }}
           />
@@ -68,7 +69,7 @@ export async function GET(request: Request) {
             right: 0,
             width: "60%",
             height: "100%",
-            background: "linear-gradient(to right, transparent, #061115)",
+            background: "linear-gradient(to right, transparent, #070807)",
             display: "flex",
           }}
         />
@@ -80,7 +81,7 @@ export async function GET(request: Request) {
             left: 0,
             width: "100%",
             height: "30%",
-            background: "linear-gradient(to bottom, transparent, #061115)",
+            background: "linear-gradient(to bottom, transparent, #070807)",
             display: "flex",
           }}
         />
@@ -99,21 +100,23 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 14,
-            color: "#e1ee98",
+            color: "#ff7864",
+            alignItems: "center",
             letterSpacing: "0.2em",
             textTransform: "uppercase",
             marginBottom: 16,
             display: "flex",
           }}
         >
-          {label}
+          <img src={`data:image/png;base64,${mark}`} width={42} height={42} alt="" style={{ marginRight: 16 }} />
+          MORN1NGST4R · {label}
         </div>
 
         <div
           style={{
             width: 120,
             height: "3px",
-            background: "#75c4b3",
+            background: "#ff604c",
             marginBottom: 28,
             display: "flex",
           }}
@@ -139,7 +142,7 @@ export async function GET(request: Request) {
             fontStyle: "italic",
             lineHeight: 0.95,
             letterSpacing: "-0.03em",
-            color: "#c4d8d4",
+            color: "#e9e6db",
             display: "flex",
           }}
         >
@@ -174,7 +177,7 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 18,
-            color: "#9ebbb9",
+            color: "#cfcbc0",
             lineHeight: 1.4,
             marginBottom: 24,
             display: "flex",
@@ -186,7 +189,7 @@ export async function GET(request: Request) {
         <div
           style={{
             fontSize: 14,
-            color: "#9ebbb9",
+            color: "#cfcbc0",
             letterSpacing: "0.08em",
             display: "flex",
           }}

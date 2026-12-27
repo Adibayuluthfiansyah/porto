@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { demoCommit, demoFile, demoOutput } from "@/components/afterimage/demo";
 import { Link } from "@/i18n/routing";
 
 function subscribeReduced(cb: () => void) {
@@ -18,7 +19,7 @@ interface ReplayStep {
 
 const SYNTHETIC_FILES = [
   { name: ".env.example", status: "FINDING", note: "line 14" },
-  { name: "config/db.toml", status: "FINDING", note: "commit 9f2a1c0" },
+  { name: demoFile, status: "FINDING", note: `commit ${demoCommit}` },
   { name: "README.md", status: "CLEAN", note: "0 matches" },
 ] as const;
 
@@ -32,8 +33,8 @@ const SYNTHETIC_STEPS: ReplayStep[] = [
   },
   {
     tag: "FINDING",
-    file: "config/db.toml",
-    text: "[FINDING] commit 9f2a1c0   config/db.toml  DUMMY_TOKEN=[…]",
+    file: demoFile,
+    text: `[FINDING] commit ${demoCommit}   ${demoFile}:2  ${demoOutput}`,
   },
   {
     tag: "OK",
@@ -122,7 +123,7 @@ export default function CreedExhibit({
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <button
                 type="button"
-                onClick={() => setPlaying((p) => !p)}
+                onClick={effectiveCount === SYNTHETIC_STEPS.length ? handleReplay : () => setPlaying((p) => !p)}
                 className="min-h-8 cursor-pointer border border-recon-border px-2.5 text-recon-fg transition-colors hover:border-recon-amber hover:text-recon-amber"
               >
                 {playing ? (isId ? "Jeda" : "Pause") : (isId ? "Putar" : "Play")}
@@ -147,7 +148,7 @@ export default function CreedExhibit({
 
         <div className="grid bg-recon-bg md:grid-cols-[13.5rem_minmax(0,1fr)]">
           {/* Synthetic Fixture Tree */}
-          <div className="border-b border-recon-border bg-[#0c0f14] p-3 font-mono text-[11px] md:border-r md:border-b-0">
+          <div className="border-b border-recon-border bg-[#141312] p-3 font-mono text-[11px] md:border-r md:border-b-0">
             <p className="mb-2 text-[10px] tracking-wider text-recon-muted uppercase">
               dummy-fixture/
             </p>
@@ -215,7 +216,7 @@ export default function CreedExhibit({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-recon-border bg-recon-surface px-4 py-2.5 font-mono text-[11px] text-recon-muted">
           <span>
             {isId
-              ? "Simulasi ini memakai data contoh. Perangkatmu tidak dipindai."
+              ? "Simulasi ini memakai data contoh. Perangkat Anda tidak dipindai."
               : "This example uses fictional data. It doesn’t scan your device."}
           </span>
           <span className="tabular-nums text-recon-amber">

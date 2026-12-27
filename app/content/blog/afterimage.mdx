@@ -1,0 +1,29 @@
+---
+title: "The desk that moved"
+topic: "WebGL / Navigation"
+description: "After a second visit to the homepage, the monitor changed angle. The first second of the recording explained why."
+---
+
+Open the homepage, let the camera pull back from the keyboard, then go to another page. Click the logo to come home. For a moment, the monitor used to sit at an angle. Then the whole desk shifted under it.
+
+A screenshot of the finished scene looked fine. The useful pictures came from the first second.
+
+## The gap between two frames
+
+The homepage has a flat version of the desk for browsers that can’t render the 3D scene. The two views put the keyboard in slightly different places. At 100 milliseconds into one return visit, the flat version was already visible. By the time the 3D scene appeared, the monitor had straightened up.
+
+<DeskFrames />
+
+The code remembered that the opening had already played. That memory survived a trip to another page, so the next visit skipped the keyboard close-up. The flat desk filled the gap while the renderer got ready.
+
+There was a second way to miss the opening. Coming back from a long CV, the first scroll reading still belonged to the previous page. It showed 1,179 pixels. By the next animation frame it was zero.
+
+## Two ways to come home
+
+Clicking the logo on the CV takes you to the start. With motion on, the red key stays in view until the camera can move. The first frame and the animation now show the same subject.
+
+The browser’s Back button has a different job. If you left while comparing revisions in CREED, you should see the same version when you return. The page keeps the chapter position and the state of line 02 together in that history entry.
+
+That gives me a simple test. Open the earlier revision, visit the CV, then go back. Look at the second line before you touch anything.
+
+[Open CREED and try the return trip](/en#creed)

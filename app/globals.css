@@ -57,7 +57,7 @@ html {
   --color-outline: var(--recon-muted);
   --color-outline-variant: var(--recon-border);
   --color-primary: var(--recon-amber);
-  --color-on-primary: #061115;
+  --color-on-primary: #070707;
   --color-secondary: var(--recon-muted);
   --color-border: var(--recon-border);
   --color-ring: var(--recon-amber);
@@ -69,15 +69,15 @@ html {
   --tmux-topbar: 2.75rem;
   --tmux-statusline: 2.25rem;
 
-  --recon-bg: #061115;
-  --recon-surface: #0b2026;
-  --recon-elevated: #113038;
-  --recon-border: #345158;
-  --recon-fg: #f1efe3;
-  --recon-body: #c4d8d4;
-  --recon-muted: #9ebbb9;
-  --recon-amber: #e1ee98;
-  --recon-ok: #5ce08a;
+  --recon-bg: #070707;
+  --recon-surface: #10100f;
+  --recon-elevated: #1e1d1a;
+  --recon-border: #454440;
+  --recon-fg: #f0eee3;
+  --recon-body: #d1cfc7;
+  --recon-muted: #aba9a2;
+  --recon-amber: #ff6956;
+  --recon-ok: #f0eee3;
   --recon-alert: #f25c54;
 
   --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
@@ -188,7 +188,7 @@ html {
   .recon-btn-primary {
     border: 1px solid var(--recon-amber);
     background-color: var(--recon-amber);
-    color: #061115;
+    color: #070707;
     font-weight: 600;
   }
 
@@ -224,7 +224,7 @@ html {
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #061115;
+    color: #070707;
     border-radius: 2px;
     transition: background-color 160ms var(--ease-out-ui), transform 140ms var(--ease-out-ui);
   }
@@ -274,7 +274,7 @@ html {
     justify-content: space-between;
     gap: 0.75rem;
     border-bottom: 1px solid var(--recon-border);
-    background-color: #061e21;
+    background-color: #171614;
     padding: 0.5rem 0.9rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;

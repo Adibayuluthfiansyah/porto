@@ -1,0 +1,103 @@
+.inside {
+  --paper: #f0eee3;
+  --red: #ff6753;
+  --line: #f0eee333;
+  --mono: var(--font-jetbrains-mono), monospace;
+  --gutter: 5vw;
+  --head: max(83px,6.7vw);
+  color: var(--paper);
+  background:#080807;
+  font: 400 clamp(16px,1.22vw,21px)/1.55 var(--font-host-grotesk),sans-serif;
+}
+.inside #main { min-height:calc(100svh - 85px); padding-top: var(--head); isolation:isolate }
+.inside :is(section,article,aside,h2,h3,[id]) {scroll-margin-top:var(--head)}
+.inside #main, .inside #top {scroll-margin-top:0}
+.inside :is(button,summary) {cursor:pointer;touch-action:manipulation}
+.inside main :is(a,button),.colophon a{transition:color .18s,border-color .18s,background-color .18s}
+.inside main :is(a,button):hover,.colophon a:hover {color:var(--red)}
+.inside .press {
+  margin:0;
+  font:normal clamp(72px,12vw,235px)/.85 var(--barlow), Impact, sans-serif;
+  text-transform:uppercase;
+  letter-spacing:-.032em;
+  margin-left:-.025em;
+  background:var(--paper) url(/afterimage/grit.svg) center/460px;
+  background-clip:text;
+  color:transparent;
+  padding-block:.04em .09em;
+}
+.inside .slug, .colophon {
+  text-transform:uppercase;
+  font:500 clamp(11px,.89vw,15px)/1.55 var(--mono);
+  letter-spacing:.07em;
+}
+.inside .slug {color:var(--red)}
+.inside .action {
+  display:inline-flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1.2rem;
+  min-height:46px;
+  padding:10px 0;
+  font:500 clamp(13px,1vw,17px)/1.4 var(--mono);
+  border-bottom:1px solid var(--red);
+}
+.inside .action:hover {border-color:currentColor}
+.colophon {
+  margin-inline:var(--gutter);
+  min-height:85px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border-top:1px solid var(--line);
+}
+.colophon a{padding-block:14px}
+.inside ::selection{color:black;background:#ff8976}
+@media(max-width:700px){
+  .inside{--head:72px}
+  .colophon{font-size:10px;letter-spacing:.01em}
+}
+@media(max-height:520px) and (orientation:landscape){.inside{--head:56px}}
+@media(prefers-reduced-motion:no-preference){
+  .inside main > :is(section,article):first-of-type {animation:shutter-open .46s ease-out}
+  @keyframes shutter-open {from{opacity:.62}to{opacity:1}}
+}
+@media(forced-colors:active){.inside .press{color:CanvasText}}
+@media print {
+  .inside header:first-child,.colophon,.shell-overlay{display:none!important}
+  .inside #main{padding:0}
+}
+.interruption{padding:6vw 5vw;min-height:75svh;background:url(/afterimage/eclipse.svg) 110% center / 68vw auto no-repeat}
+.interruption h1.press {margin-block:24px;font-size:clamp(130px,20vw,350px)}
+.interruption h2,.interruption h1:not(.press){font-size:clamp(27px,3vw,70px);line-height:1.15;margin:18px 0}
+.interruption .action{margin:18px 20px 0 0}
+@media(max-width:700px){.interruption{background-position:100% 100%;background-size:75vw;min-height:80svh}}
+.lost{display:grid;justify-items:center;align-content:center;text-align:center;background:none;padding:2vw 5vw 5vw;min-height:calc(100svh - var(--head) - 85px)}
+.lost h1:not(.press){display:flex;align-items:center;margin:0}
+.lost h1 .press{font-size:min(32vw,46svh);padding-right:.05em}
+.lost i{display:block;width:min(49vw,69svh);aspect-ratio:1.5625;margin-inline:-5vw;background:url(/afterimage/eclipse.svg) center/contain no-repeat}
+.lost .action{margin-inline:0;gap:.6em}
+.lost .action span{color:var(--red)}
+.lost p{text-wrap:balance;color:#d5d3cc}
+.lost-links{display:flex;justify-content:center;gap:clamp(16px,3vw,44px);flex-wrap:wrap}
+@media(max-height:520px) and (orientation:landscape){
+ .inside .lost{padding-block:8px;min-height:calc(100svh - var(--head))}
+ .lost h1 .press{font-size:28svh}
+ .lost i{width:44svh;margin-inline:-3vw}
+ .lost h2{margin-block:6px}
+ .lost .action{margin-top:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lost i{animation:missing-orbit 1.6s var(--ease-out-ui)}
+ .lost .action span{transition:transform .18s var(--ease-out-ui)}
+ .lost .action:first-child:is(:hover,:focus-visible) span{transform:translateX(-.24em)}
+ .lost .action:last-child:is(:hover,:focus-visible) span{transform:translateX(.24em)}
+ @keyframes missing-orbit{from{transform:rotate(-24deg)}}
+}
+#instrument[data-unavailable] > :not(#audioState),
+#riffkernel:has(#instrument[data-unavailable]) .lead {display:none}
+@media(scripting:none){
+ #riffkernel .lead {display:none}
+ .inside #skills button,.inside .copy-email{display:none}
+}

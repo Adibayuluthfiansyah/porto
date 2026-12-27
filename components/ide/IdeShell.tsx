@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, routing, usePathname, useRouter } from "@/i18n/routing";
+import { Link, routing, usePathname } from "@/i18n/routing";
 import { useReconTransition } from "@/components/recon/TransitionProvider";
-import { TMUX_WINDOWS } from "./BufferlineHeader";
-import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
-import "./estuary.css";
-import "./motion.css";
+import { pages, isCurrent, returnToOpening } from "@/components/afterimage/navigation";
+
+import Bar, { currentChapter } from "@/components/afterimage/Bar";
+import "../afterimage/inside.css";
 import "./terminal.css";
 import dynamic from "next/dynamic";
 import { useVimKeys } from "./useVimKeys";
@@ -16,34 +16,56 @@ const TerminalShell = dynamic(() => import("./TerminalShell"), {
   loading: () => <p role="status" className="command-guide">$ …</p>,
 });
 
-export default function IdeShell({ children }: { children: React.ReactNode }) {
+export default function IdeShell({ children, journey = false }: { children: React.ReactNode; journey?: boolean }) {
   const t = useTranslations("ide.header");
   const locale = useLocale();
   const isId = locale === "id";
   const { navigate } = useReconTransition();
   const [cmdOpen, setCmdOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [section, setSection] = useState("");
   const dismiss = () => {
     setCmdOpen(false);
     setClosing(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   };
   const path = usePathname();
-  const router = useRouter();
+
+  useEffect(() => {
+    const entry = window.history.state;
+    const route = window.location.href.split("#")[0];
+    function retainRoute(event: HashChangeEvent) {
+      if (!entry || window.history.state !== null) return;
+      if (event.oldURL.split("#")[0] !== route || event.newURL.split("#")[0] !== route) return;
+      window.history.replaceState(entry, "");
+    }
+    window.addEventListener("hashchange", retainRoute);
+    return () => window.removeEventListener("hashchange", retainRoute);
+  }, [path]);
+
   const cmdBtnRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
+  const origin = useRef<HTMLElement | null>(null);
+  const open = useCallback(() => {
+    if (dialogRef.current?.closest('[aria-modal="true"]:not([inert])')) return;
+    document.querySelector<HTMLDialogElement>("dialog[data-navigation][open]")?.close();
+    const active = document.activeElement;
+    origin.current = active instanceof HTMLElement && active !== document.body ? active : cmdBtnRef.current;
+    setSection(journey ? currentChapter() : document.querySelector(".exhibit-index button[aria-pressed=true]")?.id ?? "");
+    setClosing(false);
+    setCmdOpen(true);
+  }, [journey]);
   useEffect(() => {
-    const onOpenShell = () => setCmdOpen(true);
-    window.addEventListener("recon:open-shell", onOpenShell);
-    return () => window.removeEventListener("recon:open-shell", onOpenShell);
-  }, []);
+    window.addEventListener("recon:open-shell", open);
+    return () => window.removeEventListener("recon:open-shell", open);
+  }, [open]);
 
   useVimKeys((key) => {
     if (key === ":" || key === "/") {
-      setCmdOpen(true);
+      open();
       return true;
     }
-    const targetWindow = TMUX_WINDOWS.find((w) => w.key === key);
+    const targetWindow = pages.find((w) => w.key === key);
     if (targetWindow) {
       const urlLocale = window.location.pathname.split("/")[1];
       const activeLocale =
@@ -61,7 +83,10 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
   }, [closing]);
   useEffect(() => {
     if (!cmdOpen) return;
-    const trigger = cmdBtnRef.current;
+    const trigger = origin.current;
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    root.style.overflow = "hidden";
     if (
       window.matchMedia("(pointer: coarse)").matches ||
       !dialogRef.current?.contains(document.activeElement)
@@ -74,12 +99,21 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
     }
 
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.key === "Escape") {
         e.preventDefault();
         dismiss();
         return;
       }
-      if (!e.defaultPrevented && e.key === "Tab" && dialogRef.current) {
+      if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.repeat && !(e.target instanceof HTMLInputElement)) {
+        const page = pages.find(page => page.key === e.key);
+        if (page) {
+          e.preventDefault();
+          dialogRef.current?.querySelector<HTMLAnchorElement>(`nav a[aria-keyshortcuts="${page.key}"]`)?.click();
+          return;
+        }
+      }
+      if (e.key === "Tab" && dialogRef.current) {
         const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
         );
@@ -96,15 +130,20 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
       }
     };
 
+    window.addEventListener("popstate", dismiss);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("popstate", dismiss);
       document.removeEventListener("keydown", onKey);
-      if (trigger?.getClientRects().length) trigger.focus();
+      root.style.overflow = overflow;
+      if (trigger?.getClientRects().length && (document.activeElement === document.body || document.activeElement?.closest(".shell-overlay"))) {
+        trigger.focus({ preventScroll: true });
+      }
     };
   }, [cmdOpen]);
 
   return (
-    <div className="estuary">
+    <div className={journey ? undefined : "inside"}>
       <a
         inert={cmdOpen}
         href="#main"
@@ -113,64 +152,20 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
         {t("skipToContent")}
       </a>
 
-      <header inert={cmdOpen} className="riverhead">
-        <Link
-          href="/"
-          prefetch={false}
-          onPointerEnter={() => router.prefetch("/")}
-          onFocus={() => router.prefetch("/")}
-          aria-label={isId ? "Beranda" : "Home"}
-          className="riverbrand"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="-55 -45 590 550"
-            stroke="currentColor"
-            fill="none"
-            strokeWidth="6"
-          >
-            {Array.from({ length: 9 }, (_, i) => (
-              <path
-                key={i}
-                transform={`rotate(${(i - 4) * 2} 240 240) translate(${(i - 4) * 8} 0)`}
-                d="M380 82Q319 42 276 48C141 57 29 195 24 335C21 421 61 464 128 453Q214 441 300 282L280 369C257 483 354 487 457 353L449 344Q347 434 385 316L472 32L403 58ZM354 123C324 247 217 401 158 392C82 379 192 74 297 78Q354 77 354 123Z"
-              />
-            ))}
-          </svg>
-        </Link>
-        <nav className="river-nav" aria-label={t("menuLabel")}>
-          {TMUX_WINDOWS.map((win) => (
-            <Link
-              key={win.key}
-              href={win.href}
-              prefetch={false}
-              onPointerEnter={() => router.prefetch(win.href)}
-              onFocus={() => router.prefetch(win.href)}
-              aria-current={path === win.href ? "page" : undefined}
-            >
-              {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
-            </Link>
-          ))}
-        </nav>
-        <div className="river-tools">
-          <LanguageSwitcher />
-          <button
-            ref={cmdBtnRef}
-            onClick={() => setCmdOpen(true)}
-            aria-haspopup="dialog"
-          >
-            <span aria-hidden="true">: </span>Terminal
-          </button>
-        </div>
-      </header>
+      <Bar journey={journey} inert={cmdOpen} trigger={cmdBtnRef} open={open} />
       <main inert={cmdOpen} id="main" tabIndex={-1}>
         <span id="top" />
         {children}
       </main>
+      {!journey && <footer className="colophon" inert={cmdOpen}>
+        <Link href="/" prefetch={false}>MORN1NGST4R</Link>
+        <a href="#main">{isId ? "Kembali ke atas" : "Back to top"} ↑</a>
+        <Link href={path === "/contact" ? "/projects" : "/contact"} prefetch={false}>{path === "/contact" ? (isId ? "Karya" : "Work") : (isId ? "Kontak" : "Contact")} ↗</Link>
+      </footer>}
       {(cmdOpen || closing) && (
         <div
           inert={!cmdOpen}
-          className="shell-overlay fixed inset-0 z-[100] flex items-start justify-center px-3 pt-14 sm:pt-20"
+          className="shell-overlay"
           role="dialog"
           aria-modal="true"
           aria-label={
@@ -190,30 +185,34 @@ export default function IdeShell({ children }: { children: React.ReactNode }) {
           >
             <div className="command-heading">
               <h2>Terminal</h2>
-              <span>~{path}</span>
-              <button type="button" onClick={dismiss} aria-label={isId ? "Tutup terminal" : "Close terminal"}>
-                <span className="hidden sm:inline">Esc</span> ×
+              <span>~{path}{section && section !== "home" && "#" + section}</span>
+              <button type="button" onClick={dismiss} aria-keyshortcuts="Escape">
+                <span className="sr-only">{isId ? "Tutup terminal " : "Close terminal "}</span>
+                <kbd className="hidden sm:inline">Esc</kbd> <span aria-hidden="true">×</span>
               </button>
             </div>
             <nav aria-label={t("menuLabel")}>
-              {TMUX_WINDOWS.map((win) => (
+              {pages.map((win) => (
                 <Link
                   key={win.href}
-                  href={win.href}
-                  onClick={dismiss}
-                  aria-current={path === win.href ? "page" : undefined}
+                  href={win.href} prefetch={false}
+                  onNavigate={event => {
+                    dismiss();
+                    if (win.href === "/" && returnToOpening()) event.preventDefault();
+                  }}
+                  aria-current={isCurrent(path, win.href) ? "page" : undefined}
+                  aria-keyshortcuts={win.key}
+                  title={isId ? "Pintasan " + win.key : "Shortcut " + win.key}
                 >
-                  <span aria-hidden="true" className="text-recon-muted">
-                    {win.key}
-                  </span>
-                  {isId ? (win.key === "1" ? "Beranda" : win.id) : win.en}
+                  {isId ? win.id : win.en}
                 </Link>
               ))}
             </nav>
             <TerminalShell
               compact
               autoFocus
-              onNavigate={() => setCmdOpen(false)}
+              section={section}
+              onNavigate={dismiss}
             />
           </div>
         </div>
